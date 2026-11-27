@@ -18,7 +18,7 @@ public:
     std::any execute(FeatureContext& context) override
     {
         return file::importModels(context, "VTK XML mesh file", [](const std::filesystem::path& path) {
-            return io::VtkXmlModelHandler().readModel(path);
+            return io::VtkXmlModelHandler().readComponents(path);
         });
     }
 };

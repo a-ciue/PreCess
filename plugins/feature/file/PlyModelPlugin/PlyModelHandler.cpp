@@ -4,6 +4,7 @@
  *        
  */
 #include "PlyModelHandler.h"
+#include "Core.h"
 #include "MeshData.h"
 #include "ComponentData.h"
 #include "ModelLayer.h"
@@ -85,18 +86,18 @@ uint32_t parse_vertex_count_with_check(const uint8_t* src, size_t& offset, size_
     return parse_vertex_count<T>(src, offset);
 }
 
-std::optional<ModelPayload> PlyModelHandler::readModel(const fs::path& path)
+std::optional<ComponentDatas> PlyModelHandler::readComponents(const fs::path& path)
 {
     try {
         std::ifstream ss(path, std::ios::binary);
         if (!ss) {
-            spdlog::error("PlyModelHandler: cannot open file {}", path.string().c_str());
+            spdlog::error("PlyModelHandler: cannot open file {}", core::pathUtf8(path));
             return std::nullopt;
         }
 
         tinyply::PlyFile file;
         if (!file.parse_header(ss)) {
-            spdlog::error("PlyModelHandler: malformed PLY header in {}", path.string().c_str());
+            spdlog::error("PlyModelHandler: malformed PLY header in {}", core::pathUtf8(path));
             return std::nullopt;
         }
 
@@ -181,7 +182,7 @@ std::optional<ModelPayload> PlyModelHandler::readModel(const fs::path& path)
                         mesh->face_vertices_offset_.push_back(static_cast<Index>(mesh->face_vertices_.size()));
                     }
                 } else {
-                    spdlog::error("PlyModelHandler: face listSizes not available for {}, falling back to buffer counts", path.string().c_str());
+                    spdlog::error("PlyModelHandler: face listSizes not available for {}, falling back to buffer counts", core::pathUtf8(path));
                     size_t testOffset = 0;
                     bool ok = true;
                     try {
@@ -215,10 +216,10 @@ std::optional<ModelPayload> PlyModelHandler::readModel(const fs::path& path)
                         }
                     } catch (const std::exception& e) {
                         ok = false;
-                        spdlog::error("PlyModelHandler: fallback parsing failed for {}: {}", path.string().c_str(), e.what());
+                        spdlog::error("PlyModelHandler: fallback parsing failed for {}: {}", core::pathUtf8(path), e.what());
                     }
                     if (!ok) {
-                        spdlog::error("PlyModelHandler: cannot parse faces for {}", path.string().c_str());
+                        spdlog::error("PlyModelHandler: cannot parse faces for {}", core::pathUtf8(path));
                     }
                 }
             } else if (prop_is_list && prop_list_count > 0) {
@@ -241,7 +242,7 @@ std::optional<ModelPayload> PlyModelHandler::readModel(const fs::path& path)
                     mesh->face_vertices_offset_.push_back(static_cast<Index>(mesh->face_vertices_.size()));
                 }
             } else {
-                spdlog::error("PlyModelHandler: cannot determine face vertex count/type for {}", path.string().c_str());
+                spdlog::error("PlyModelHandler: cannot determine face vertex count/type for {}", core::pathUtf8(path));
             }
         }
 
@@ -253,10 +254,10 @@ std::optional<ModelPayload> PlyModelHandler::readModel(const fs::path& path)
         ComponentDatas comps;
         comps.push_back(std::move(c));
 
-        return ModelPayload{path.filename().u8string(), std::move(comps)};
+        return comps;
 
     } catch (const std::exception& e) {
-        spdlog::error("PlyModelHandler: error reading {}: {}", path.string().c_str(), e.what());
+        spdlog::error("PlyModelHandler: error reading {}: {}", core::pathUtf8(path), e.what());
         return std::nullopt;
     }
 }
@@ -344,7 +345,7 @@ void PlyModelHandler::writeComponents(const ModelLayer& mgr,
 
         std::ofstream ofs(path, std::ios::binary);
         if (!ofs) {
-            spdlog::error("PlyModelHandler: cannot create file {}", path.string().c_str());
+            spdlog::error("PlyModelHandler: cannot create file {}", core::pathUtf8(path));
             return;
         }
 
@@ -354,12 +355,12 @@ void PlyModelHandler::writeComponents(const ModelLayer& mgr,
 
         ofs.flush();
         if (ofs.fail()) {
-            spdlog::error("PlyModelHandler: write failed for {}", path.string().c_str());
+            spdlog::error("PlyModelHandler: write failed for {}", core::pathUtf8(path));
             throw std::runtime_error("Failed to write PLY file");
         }
 
     } catch (const std::exception& e) {
-        spdlog::error("PlyModelHandler: error writing {}: {}", path.string().c_str(), e.what());
+        spdlog::error("PlyModelHandler: error writing {}: {}", core::pathUtf8(path), e.what());
     }
 }
 

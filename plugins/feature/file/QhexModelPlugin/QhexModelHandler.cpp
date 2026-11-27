@@ -8,6 +8,7 @@
  *   VTK_HEXAHEDRON 约定（下底面 v1-v4，上底面 v5-v8，右手法则外向）
  */
 #include "QhexModelHandler.h"
+#include "Core.h"
 
 #include "ComponentData.h"
 #include "MeshData.h"
@@ -226,7 +227,7 @@ bool writeQhex(const std::filesystem::path& path, const MeshData& mesh)
 {
     std::ofstream output(path, std::ios::binary | std::ios::trunc);
     if (!output) {
-        spdlog::error("QhexModelHandler: failed to open file '{}' for writing", path.string());
+        spdlog::error("QhexModelHandler: failed to open file '{}' for writing", core::pathUtf8(path));
         return false;
     }
 
@@ -251,12 +252,12 @@ bool writeQhex(const std::filesystem::path& path, const MeshData& mesh)
 
     output.flush();
     if (!output) {
-        spdlog::error("QhexModelHandler: failed to write file '{}'", path.string());
+        spdlog::error("QhexModelHandler: failed to write file '{}'", core::pathUtf8(path));
         return false;
     }
 
     spdlog::info("QhexModelHandler: wrote Qhex file '{}' ({} vertices, {} hexahedra)",
-        path.string(), vertex_count, solid_count);
+        core::pathUtf8(path), vertex_count, solid_count);
     return true;
 }
 
@@ -264,7 +265,7 @@ bool writeQhex(const std::filesystem::path& path, const MeshData& mesh)
 
 namespace systems::io {
 
-std::optional<ModelPayload> QhexModelHandler::readModel(const fs::path& path)
+std::optional<ComponentDatas> QhexModelHandler::readComponents(const fs::path& path)
 {
     // Qhex 只承载点与六面体，读入结果是一个网格组件
     auto mesh = std::make_unique<MeshData>();
@@ -272,11 +273,11 @@ std::optional<ModelPayload> QhexModelHandler::readModel(const fs::path& path)
     // 二进制打开：行尾 '\r' 由 trimLine 处理
     std::ifstream input(path, std::ios::binary);
     if (!input) {
-        spdlog::error("QhexModelHandler: failed to open file '{}'", path.string());
+        spdlog::error("QhexModelHandler: failed to open file '{}'", core::pathUtf8(path));
         return std::nullopt;
     }
     if (!readQhex(input, *mesh)) {
-        spdlog::error("QhexModelHandler: failed to read Qhex file: {}", path.string());
+        spdlog::error("QhexModelHandler: failed to read Qhex file: {}", core::pathUtf8(path));
         return std::nullopt;
     }
 
@@ -288,7 +289,7 @@ std::optional<ModelPayload> QhexModelHandler::readModel(const fs::path& path)
     ComponentDatas components;
     components.push_back(std::move(component));
 
-    return ModelPayload { path.filename().u8string(), std::move(components) };
+    return components;
 }
 
 void QhexModelHandler::writeComponents(const ModelLayer& mgr,
@@ -328,9 +329,9 @@ void QhexModelHandler::writeComponents(const ModelLayer& mgr,
 
     merged.vertex_count_ = static_cast<Index>(merged.vertex_positions_.size());
     if (writeQhex(path, merged)) {
-        spdlog::info("QhexModelHandler: wrote Qhex file: {} (components_merged={})", path.string(), merged_count);
+        spdlog::info("QhexModelHandler: wrote Qhex file: {} (components_merged={})", core::pathUtf8(path), merged_count);
     } else {
-        spdlog::error("QhexModelHandler: failed to write Qhex file: {}", path.string());
+        spdlog::error("QhexModelHandler: failed to write Qhex file: {}", core::pathUtf8(path));
     }
 }
 

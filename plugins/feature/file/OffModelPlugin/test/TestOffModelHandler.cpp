@@ -5,7 +5,6 @@
 #include "ComponentData.h"
 #include "MeshData.h"
 #include "ModelLayer.h"
-#include "ModelPayload.h"
 #include "OffModelHandler.h"
 #include "TempFile.h"
 
@@ -66,18 +65,18 @@ std::vector<Index> addMeshComponent(ModelLayer& layer, std::unique_ptr<MeshData>
 }
 
 /**
- * @brief 读回文件并返回 payload 本体
+ * @brief 读回文件并保留组件所有权
  *
- * 按值返回：组件由 unique_ptr 持有，返回裸指针会随局部 payload 析构而悬空。
+ * 按值返回：组件由 unique_ptr 持有，返回裸指针会随局部组件列表析构而悬空。
  */
-ModelPayload requireReadPayload(systems::io::OffModelHandler& handler, const fs::path& path)
+ComponentDatas requireReadComponents(systems::io::OffModelHandler& handler, const fs::path& path)
 {
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = handler.readModel(path));
-    REQUIRE(payload.has_value());
-    REQUIRE(!payload->components.empty());
-    REQUIRE(payload->components.front()->mesh);
-    return std::move(*payload);
+    std::optional<ComponentDatas> read_components;
+    REQUIRE_NOTHROW(read_components = handler.readComponents(path));
+    REQUIRE(read_components.has_value());
+    REQUIRE(!read_components->empty());
+    REQUIRE(read_components->front()->mesh);
+    return std::move(*read_components);
 }
 } // namespace
 
@@ -97,8 +96,8 @@ TEST_CASE("OffModelHandler writeComponents merges components with point offset")
     REQUIRE_NOTHROW(handler.writeComponents(layer, component_ids, out));
     REQUIRE(fs::exists(out));
 
-    const ModelPayload payload = requireReadPayload(handler, out);
-    const MeshData* mesh = payload.components.front()->mesh.get();
+    const ComponentDatas read_components = requireReadComponents(handler, out);
+    const MeshData* mesh = read_components.front()->mesh.get();
     REQUIRE(mesh->vertex_positions_.size() == 8);
     REQUIRE(mesh->face_vertices_offset_.size() == 9); // 8 个面
     REQUIRE(mesh->face_vertices_.size() == 24);
@@ -152,8 +151,8 @@ TEST_CASE("OffModelHandler writeComponents skips dirty and degenerate faces")
     REQUIRE_NOTHROW(handler.writeComponents(layer, component_ids, out));
     REQUIRE(fs::exists(out));
 
-    const ModelPayload payload = requireReadPayload(handler, out);
-    const MeshData* read_mesh = payload.components.front()->mesh.get();
+    const ComponentDatas read_components = requireReadComponents(handler, out);
+    const MeshData* read_mesh = read_components.front()->mesh.get();
     REQUIRE(read_mesh->vertex_positions_.size() == 3);
     REQUIRE(read_mesh->face_vertices_ == std::vector<Index> { 0, 1, 2 });
     REQUIRE(read_mesh->face_vertices_offset_ == std::vector<Index> { 0, 3 });

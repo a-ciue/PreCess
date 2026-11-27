@@ -18,7 +18,7 @@ public:
     std::any execute(FeatureContext& context) override
     {
         return file::importModels(context, "VTK Simple Legacy Formats", [](const std::filesystem::path& path) {
-            return io::VtkLegacyModelHandler().readModel(path);
+            return io::VtkLegacyModelHandler().readComponents(path);
         });
     }
 };

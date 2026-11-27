@@ -18,7 +18,7 @@ public:
     std::any execute(FeatureContext& context) override
     {
         return file::importModels(context, "Gamma Mesh Format @Medit", [](const std::filesystem::path& path) {
-            return io::MeshMeditModelHandler().readModel(path);
+            return io::MeshMeditModelHandler().readComponents(path);
         });
     }
 };

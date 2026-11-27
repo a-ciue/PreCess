@@ -18,7 +18,7 @@ public:
     std::any execute(FeatureContext& context) override
     {
         return file::importModels(context, "IGES", [](const std::filesystem::path& path) {
-            return io::IgesModelHandler().readModel(path);
+            return io::IgesModelHandler().readComponents(path);
         });
     }
 };

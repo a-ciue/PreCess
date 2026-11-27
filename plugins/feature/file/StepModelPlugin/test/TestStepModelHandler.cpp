@@ -12,7 +12,6 @@
 #include "ComponentData.h"
 #include "GeometryData.h"
 #include "ModelLayer.h"
-#include "ModelPayload.h"
 #include "TempFile.h"
 
 #include <BRepBuilderAPI_Copy.hxx>
@@ -87,12 +86,12 @@ static std::vector<Index> addModelAndGetComponentIds(
     return componentIds;
 }
 
-static void requireReadableGeometryModel(const ModelPayload& payload)
+static void requireReadableGeometryModel(const ComponentDatas& read_components)
 {
-    REQUIRE(!payload.components.empty());
+    REQUIRE(!read_components.empty());
 
     bool hasValidGeometry = false;
-    for (const auto& component : payload.components) {
+    for (const auto& component : read_components) {
         if (component
             && component->geometry
             && component->geometry->rootShape
@@ -139,7 +138,7 @@ static Handle(TDocStd_Document) makeAssemblyDocument()
  * @param doc 待导出的 XDE 文档，写出后由此函数关闭。
  * @return 导入后的模型载荷。
  */
-static ModelPayload readAssemblyDocument(const Handle(TDocStd_Document) & doc)
+static ComponentDatas readAssemblyDocument(const Handle(TDocStd_Document) & doc)
 {
     const auto shape_tool = XCAFDoc_DocumentTool::ShapeTool(doc->Main());
     shape_tool->UpdateAssemblies();
@@ -156,9 +155,9 @@ static ModelPayload readAssemblyDocument(const Handle(TDocStd_Document) & doc)
     XCAFApp_Application::GetApplication()->Close(doc);
 
     systems::io::StepModelHandler io;
-    auto payload = io.readModel(out);
-    REQUIRE(payload.has_value());
-    return std::move(*payload);
+    auto read_components = io.readComponents(out);
+    REQUIRE(read_components.has_value());
+    return std::move(*read_components);
 }
 
 /**
@@ -215,15 +214,15 @@ static bool isSameVertexSet(const std::vector<gp_Pnt>& actual, const std::vector
 
 /**
  * @brief 验证每个导入组件都对应一个预期的长方体实例。
- * @param payload 导入后的模型载荷。
+ * @param read_components 导入后的模型载荷。
  * @param expected_vertices 各实例的预期世界坐标顶点集合。
  */
-static void requirePlacedBoxes(const ModelPayload& payload,
+static void requirePlacedBoxes(const ComponentDatas& read_components,
     const std::vector<std::vector<gp_Pnt>>& expected_vertices)
 {
-    REQUIRE(payload.components.size() == expected_vertices.size());
+    REQUIRE(read_components.size() == expected_vertices.size());
     std::vector<bool> matched(expected_vertices.size(), false);
-    for (const auto& component : payload.components) {
+    for (const auto& component : read_components) {
         REQUIRE(component);
         REQUIRE(component->geometry);
         REQUIRE(component->geometry->rootShape);
@@ -248,7 +247,7 @@ static void requirePlacedBoxes(const ModelPayload& payload,
     }
 }
 
-TEST_CASE("StepModelHandler::readModel() preserves placements of repeated part instances", "[step][assembly]")
+TEST_CASE("StepModelHandler::readComponents() preserves placements of repeated part instances", "[step][assembly]")
 {
     const auto doc = makeAssemblyDocument();
     const auto shape_tool = XCAFDoc_DocumentTool::ShapeTool(doc->Main());
@@ -261,11 +260,11 @@ TEST_CASE("StepModelHandler::readModel() preserves placements of repeated part i
     shape_tool->AddComponent(assembly, part, TopLoc_Location(first));
     shape_tool->AddComponent(assembly, part, TopLoc_Location(second));
 
-    const auto payload = readAssemblyDocument(doc);
-    requirePlacedBoxes(payload, { makePlacedBoxVertices({ first }), makePlacedBoxVertices({ second }) });
+    const auto read_components = readAssemblyDocument(doc);
+    requirePlacedBoxes(read_components, { makePlacedBoxVertices({ first }), makePlacedBoxVertices({ second }) });
 }
 
-TEST_CASE("StepModelHandler::readModel() composes nested assembly placements", "[step][assembly]")
+TEST_CASE("StepModelHandler::readComponents() composes nested assembly placements", "[step][assembly]")
 {
     const auto doc = makeAssemblyDocument();
     const auto shape_tool = XCAFDoc_DocumentTool::ShapeTool(doc->Main());
@@ -283,8 +282,8 @@ TEST_CASE("StepModelHandler::readModel() composes nested assembly placements", "
     shape_tool->AddComponent(assembly, subassembly, TopLoc_Location(first_parent));
     shape_tool->AddComponent(assembly, subassembly, TopLoc_Location(second_parent));
 
-    const auto payload = readAssemblyDocument(doc);
-    requirePlacedBoxes(payload, { makePlacedBoxVertices({ local, first_parent }), makePlacedBoxVertices({ local, second_parent }) });
+    const auto read_components = readAssemblyDocument(doc);
+    requirePlacedBoxes(read_components, { makePlacedBoxVertices({ local, first_parent }), makePlacedBoxVertices({ local, second_parent }) });
 }
 
 TEST_CASE("StepXdeComponentBuilder preserves located assembly definitions", "[step][assembly]")
@@ -315,9 +314,9 @@ TEST_CASE("StepXdeComponentBuilder preserves located assembly definitions", "[st
         shape_tool->GetShape(reference).Location().Transformation());
     CHECK(actual_origin.Distance(expected_origin) < 1e-6);
 
-    const auto payload = systems::io::StepXdeComponentBuilder::buildModelData(*doc, u8"located_assembly");
-    REQUIRE(payload.has_value());
-    requirePlacedBoxes(*payload, { makePlacedBoxVertices({ local, definition, instance }) });
+    const auto read_components = systems::io::StepXdeComponentBuilder::buildComponents(*doc);
+    REQUIRE(read_components.has_value());
+    requirePlacedBoxes(*read_components, { makePlacedBoxVertices({ local, definition, instance }) });
     XCAFApp_Application::GetApplication()->Close(doc);
 }
 
@@ -367,7 +366,7 @@ TEST_CASE("CAD export topology copies share geometry and isolate BRep discretiza
     CHECK(BRep_Tool::Triangulation(source_face, source_location) == source_mesh);
 }
 
-TEST_CASE("StepModelHandler::writeComponents()/readModel() - English path (box)")
+TEST_CASE("StepModelHandler::writeComponents()/readComponents() - English path (box)")
 {
     systems::io::StepModelHandler io;
     ModelLayer layer;
@@ -383,24 +382,21 @@ TEST_CASE("StepModelHandler::writeComponents()/readModel() - English path (box)"
     REQUIRE_NOTHROW(io.writeComponents(layer, componentIds, out));
     REQUIRE(fs::exists(out));
 
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = io.readModel(out));
-    REQUIRE(payload.has_value());
+    std::optional<ComponentDatas> read_components;
+    REQUIRE_NOTHROW(read_components = io.readComponents(out));
+    REQUIRE(read_components.has_value());
 
-    requireReadableGeometryModel(*payload);
-
-    // model_name 应被设置为文件名
-    REQUIRE(payload->model_name == out.filename().u8string());
+    requireReadableGeometryModel(*read_components);
 }
 
-TEST_CASE("StepModelHandler::writeComponents()/readModel() - Chinese filename")
+TEST_CASE("StepModelHandler::writeComponents()/readComponents() - Chinese filename")
 {
-    // 验证中文路径支持（pathUtf8()）
+    // 用当前窄字符代码页可能无法表示的字符验证路径往返。
     systems::io::StepModelHandler io;
     ModelLayer layer;
 
     fs::path out = core::TempFile::instance().path();
-    out.replace_filename("中文_测试_" + out.stem().string() + ".stp");
+    out.replace_filename(u8"中文_测试_\U00020000_" + out.stem().u8string() + u8".stp");
 
     TopoDS_Shape box = BRepPrimAPI_MakeBox(15.0, 25.0, 35.0);
     REQUIRE(!box.IsNull());
@@ -412,21 +408,21 @@ TEST_CASE("StepModelHandler::writeComponents()/readModel() - Chinese filename")
     REQUIRE_NOTHROW(io.writeComponents(layer, componentIds, out));
     REQUIRE(fs::exists(out));
 
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = io.readModel(out));
-    REQUIRE(payload.has_value());
+    std::optional<ComponentDatas> read_components;
+    REQUIRE_NOTHROW(read_components = io.readComponents(out));
+    REQUIRE(read_components.has_value());
 
-    requireReadableGeometryModel(*payload);
+    requireReadableGeometryModel(*read_components);
 }
 
-TEST_CASE("StepModelHandler::writeComponents()/readModel() - Chinese full path")
+TEST_CASE("StepModelHandler::writeComponents()/readComponents() - Chinese full path")
 {
     systems::io::StepModelHandler io;
     ModelLayer layer;
 
     fs::path out = core::TempFile::instance().path();
-    out = out.parent_path() / "测试数据目录" / "子目录_模型"
-        / ("中文_" + out.stem().string() + ".stp");
+    out = out.parent_path() / u8"测试数据目录" / u8"子目录_模型"
+        / (u8"中文_" + out.stem().u8string() + u8".stp");
     fs::create_directories(out.parent_path());
 
     TopoDS_Shape box = BRepPrimAPI_MakeBox(12.0, 22.0, 32.0);
@@ -439,14 +435,14 @@ TEST_CASE("StepModelHandler::writeComponents()/readModel() - Chinese full path")
     REQUIRE_NOTHROW(io.writeComponents(layer, componentIds, out));
     REQUIRE(fs::exists(out));
 
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = io.readModel(out));
-    REQUIRE(payload.has_value());
+    std::optional<ComponentDatas> read_components;
+    REQUIRE_NOTHROW(read_components = io.readComponents(out));
+    REQUIRE(read_components.has_value());
 
-    requireReadableGeometryModel(*payload);
+    requireReadableGeometryModel(*read_components);
 }
 
-TEST_CASE("StepModelHandler::writeComponents()/readModel() - sphere")
+TEST_CASE("StepModelHandler::writeComponents()/readComponents() - sphere")
 {
     systems::io::StepModelHandler io;
     ModelLayer layer;
@@ -474,14 +470,14 @@ TEST_CASE("StepModelHandler::writeComponents()/readModel() - sphere")
     BRepGProp::VolumeProperties(sphere, source_after);
     CHECK(source_after.Mass() == Catch::Approx(expected.Mass()).epsilon(1e-12));
 
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = io.readModel(out));
-    REQUIRE(payload.has_value());
+    std::optional<ComponentDatas> read_components;
+    REQUIRE_NOTHROW(read_components = io.readComponents(out));
+    REQUIRE(read_components.has_value());
 
-    requireReadableGeometryModel(*payload);
+    requireReadableGeometryModel(*read_components);
 
     double volume = 0.0;
-    for (const auto& component : payload->components) {
+    for (const auto& component : *read_components) {
         GProp_GProps actual;
         BRepGProp::VolumeProperties(*component->geometry->rootShape, actual);
         volume += actual.Mass();
@@ -489,13 +485,13 @@ TEST_CASE("StepModelHandler::writeComponents()/readModel() - sphere")
     CHECK(volume == Catch::Approx(expected.Mass()).epsilon(1e-6));
 }
 
-TEST_CASE("StepModelHandler::readModel() - non-existent file")
+TEST_CASE("StepModelHandler::readComponents() - non-existent file")
 {
     systems::io::StepModelHandler io;
     fs::path bad = core::TempFile::instance().path().string() + "_not_exist.stp";
 
-    // 文件不存在，readModel 应返回 nullopt（而不是崩溃）
-    std::optional<ModelPayload> model;
-    REQUIRE_NOTHROW(model = io.readModel(bad));
+    // 文件不存在时返回空结果。
+    std::optional<ComponentDatas> model;
+    REQUIRE_NOTHROW(model = io.readComponents(bad));
     REQUIRE(!model.has_value());
 }

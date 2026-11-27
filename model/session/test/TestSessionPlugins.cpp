@@ -199,7 +199,7 @@ TEST_CASE("Separate OFF plugins import and export through Feature jobs", "[sessi
 
     QTemporaryDir directory;
     REQUIRE(directory.isValid());
-    QFile off(directory.filePath(QStringLiteral("三角形.off")));
+    QFile off(directory.filePath(QStringLiteral("三角形\U00020000.off")));
     REQUIRE(off.open(QIODevice::WriteOnly));
     REQUIRE(off.write("OFF\n3 1 0\n0 0 0\n1 0 0\n0 1 0\n3 0 1 2\n") > 0);
     off.close();
@@ -230,6 +230,8 @@ TEST_CASE("Separate OFF plugins import and export through Feature jobs", "[sessi
         REQUIRE(imported->state() == JobState::Done);
         const auto models = session.query().listModels();
         REQUIRE(models.size() == 2);
+        CHECK(models[0].name == "三角形\U00020000.off");
+        CHECK(models[1].name == "三角形\U00020000.off");
         auto selection = std::make_shared<Selection>();
         selection->type = ElementEnum::Component;
         selection->ids = { session.query().componentSummaries(models.front().model_id).front().component_id };

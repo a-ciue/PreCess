@@ -6,7 +6,7 @@
 #include "FeatureSystem.h"
 #include "JobRunner.h"
 #include "ModelLayer.h"
-#include "ModelPayload.h"
+#include "ModelData.h"
 #include "UndoStack.h"
 
 namespace systems::feature {
@@ -94,7 +94,7 @@ std::any FeatureContext::runFileImport(std::string label,
 {
     const auto install = [](ModelLayer& layer, std::vector<ModelPayload>& models, systems::job::ProgressFn) {
         for (auto& payload : models)
-            layer.addModel(u8Narrow(payload.model_name), std::move(payload.components));
+            layer.addModel(payload.model_name, std::move(payload.components));
     };
 #ifndef __EMSCRIPTEN__
     if (system_.job_runner_) {

@@ -16,6 +16,7 @@
  * UnstructuredGrid（边/面/体全量）。非 ASCII 路径经临时文件中转。
  */
 #include "VtkXmlModelHandler.h"
+#include "Core.h"
 
 #include "ComponentData.h"
 #include "MeshData.h"
@@ -108,7 +109,7 @@ std::filesystem::path prepareAsciiPath(const std::filesystem::path& path, const 
     std::filesystem::copy_file(path, temp, std::filesystem::copy_options::overwrite_existing, copy_error);
     if (copy_error) {
         spdlog::error("VtkXmlModelHandler: failed to stage non-ascii path '{}': {}",
-            path.string(), copy_error.message());
+            core::pathUtf8(path), copy_error.message());
         return {};
     }
     return temp;
@@ -492,7 +493,7 @@ bool writeVtu(const std::filesystem::path& path, const MeshData& mesh)
 
 namespace systems::io {
 
-std::optional<ModelPayload> VtkXmlModelHandler::readModel(const fs::path& path)
+std::optional<ComponentDatas> VtkXmlModelHandler::readComponents(const fs::path& path)
 {
     // vtp/vtu 承载点与边/面/体单元，读入结果是一个网格组件
     auto mesh = std::make_unique<MeshData>();
@@ -502,12 +503,12 @@ std::optional<ModelPayload> VtkXmlModelHandler::readModel(const fs::path& path)
         // VTK（expat）解析前的字节级预检：拒绝 DOCTYPE/ENTITY，探测数据集类型
         const std::string bytes = readAllBytes(path);
         if (bytes.empty()) {
-            spdlog::error("VtkXmlModelHandler: failed to open file '{}'", path.string());
+            spdlog::error("VtkXmlModelHandler: failed to open file '{}'", core::pathUtf8(path));
             return std::nullopt;
         }
         const DatasetKind kind = preflightCheck(bytes);
         if (kind == DatasetKind::Unsupported) {
-            spdlog::error("VtkXmlModelHandler: failed to read VTK XML file: {}", path.string());
+            spdlog::error("VtkXmlModelHandler: failed to read VTK XML file: {}", core::pathUtf8(path));
             return std::nullopt;
         }
 
@@ -532,7 +533,7 @@ std::optional<ModelPayload> VtkXmlModelHandler::readModel(const fs::path& path)
             ok = meshFromUnstructuredGrid(reader->GetOutput(), *mesh);
         }
         if (!ok) {
-            spdlog::error("VtkXmlModelHandler: failed to read VTK XML file: {}", path.string());
+            spdlog::error("VtkXmlModelHandler: failed to read VTK XML file: {}", core::pathUtf8(path));
             return std::nullopt;
         }
 
@@ -542,7 +543,7 @@ std::optional<ModelPayload> VtkXmlModelHandler::readModel(const fs::path& path)
             std::filesystem::remove(effective_path, remove_error);
         }
     } catch (const std::exception& e) {
-        spdlog::error("VtkXmlModelHandler: exception reading '{}': {}", path.string(), e.what());
+        spdlog::error("VtkXmlModelHandler: exception reading '{}': {}", core::pathUtf8(path), e.what());
         return std::nullopt;
     }
 
@@ -554,7 +555,7 @@ std::optional<ModelPayload> VtkXmlModelHandler::readModel(const fs::path& path)
     ComponentDatas components;
     components.push_back(std::move(component));
 
-    return ModelPayload { path.filename().u8string(), std::move(components) };
+    return components;
 }
 
 void VtkXmlModelHandler::writeComponents(const ModelLayer& mgr,
@@ -612,7 +613,7 @@ void VtkXmlModelHandler::writeComponents(const ModelLayer& mgr,
     const bool want_poly_data = path.extension() == ".vtp";
     const bool written = want_poly_data ? writeVtp(effective_path, merged) : writeVtu(effective_path, merged);
     if (!written) {
-        spdlog::error("VtkXmlModelHandler: failed to write VTK XML file: {}", path.string());
+        spdlog::error("VtkXmlModelHandler: failed to write VTK XML file: {}", core::pathUtf8(path));
         return;
     }
     if (!temp_out.empty()) {
@@ -622,13 +623,13 @@ void VtkXmlModelHandler::writeComponents(const ModelLayer& mgr,
         std::filesystem::remove(temp_out, remove_error);
         if (copy_error) {
             spdlog::error("VtkXmlModelHandler: failed to move output to '{}': {}",
-                path.string(), copy_error.message());
+                core::pathUtf8(path), copy_error.message());
             return;
         }
     }
 
     spdlog::info("VtkXmlModelHandler: wrote {} file: {} (components_merged={})",
-        want_poly_data ? "vtp" : "vtu", path.string(), merged_count);
+        want_poly_data ? "vtp" : "vtu", core::pathUtf8(path), merged_count);
 }
 
 }

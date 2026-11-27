@@ -3,6 +3,7 @@
  * @author 张家僮(htxz_6a6@163.com)
  */
 #include "VtkLegacyModelHandler.h"
+#include "Core.h"
 #include "MeshData.h"
 #include "ModelData.h"
 #include "UGridModel.h"
@@ -181,10 +182,10 @@ static void add_cells_from_mesh(vtkUnstructuredGrid& ugrid,
     }
 }
 
-std::optional<ModelPayload> VtkLegacyModelHandler::readModel(const fs::path& path)
+std::optional<ComponentDatas> VtkLegacyModelHandler::readComponents(const fs::path& path)
 {
     vtkNew<vtkDataSetReader> reader;
-    auto path_string = pathUtf8(path);
+    auto path_string = core::pathUtf8(path);
     reader->SetFileName(path_string.c_str());
     reader->ReadAllColorScalarsOn();
     reader->ReadAllScalarsOn();
@@ -248,7 +249,7 @@ std::optional<ModelPayload> VtkLegacyModelHandler::readModel(const fs::path& pat
     ComponentDatas comps;
     comps.push_back(std::move(c));
 
-    return ModelPayload { path.filename().u8string(), std::move(comps)};
+    return comps;
 }
 
 void VtkLegacyModelHandler::writeComponents(const ModelLayer& mgr,
@@ -314,7 +315,7 @@ void VtkLegacyModelHandler::writeComponents(const ModelLayer& mgr,
 
     const int ok = writer->Write();
     if (!ok) {
-        spdlog::error("VtkLegacyModelHandler: writer->Write() failed, out={}", real_out.string());
+        spdlog::error("VtkLegacyModelHandler: writer->Write() failed, out={}", core::pathUtf8(real_out));
         return;
     }
 
@@ -326,7 +327,7 @@ void VtkLegacyModelHandler::writeComponents(const ModelLayer& mgr,
         std::filesystem::remove(tmp_out, ec);
         if (ec) {
             spdlog::error("VtkLegacyModelHandler: copy temp -> target failed, target={}, err={}",
-                path.string(), ec.message());
+                core::pathUtf8(path), ec.message());
         }
     }
 }

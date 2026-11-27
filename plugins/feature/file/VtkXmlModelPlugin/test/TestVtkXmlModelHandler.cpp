@@ -6,7 +6,6 @@
 #include "ComponentData.h"
 #include "MeshData.h"
 #include "ModelLayer.h"
-#include "ModelPayload.h"
 #include "TempFile.h"
 #include "VtkXmlModelHandler.h"
 
@@ -171,18 +170,18 @@ MeshData makeMixedMesh()
 }
 
 /**
- * @brief 读回文件并返回 payload 本体
+ * @brief 读回文件并保留组件所有权
  *
- * 按值返回：组件由 unique_ptr 持有，返回裸指针会随局部 payload 析构而悬空。
+ * 按值返回：组件由 unique_ptr 持有，返回裸指针会随局部组件列表析构而悬空。
  */
-ModelPayload requireReadPayload(systems::io::VtkXmlModelHandler& handler, const fs::path& path)
+ComponentDatas requireReadComponents(systems::io::VtkXmlModelHandler& handler, const fs::path& path)
 {
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = handler.readModel(path));
-    REQUIRE(payload.has_value());
-    REQUIRE(!payload->components.empty());
-    REQUIRE(payload->components.front()->mesh);
-    return std::move(*payload);
+    std::optional<ComponentDatas> read_components;
+    REQUIRE_NOTHROW(read_components = handler.readComponents(path));
+    REQUIRE(read_components.has_value());
+    REQUIRE(!read_components->empty());
+    REQUIRE(read_components->front()->mesh);
+    return std::move(*read_components);
 }
 } // namespace
 
@@ -202,8 +201,8 @@ TEST_CASE("VtkXmlModelHandler reads ascii vtp with lines and polys")
     const fs::path input = core::TempFile::instance().path().string() + "_read.vtp";
 
     writeFile(input, kAsciiVtp);
-    const ModelPayload payload = requireReadPayload(handler, input);
-    const MeshData* mesh = payload.components.front()->mesh.get();
+    const ComponentDatas read_components = requireReadComponents(handler, input);
+    const MeshData* mesh = read_components.front()->mesh.get();
 
     REQUIRE(mesh->vertex_count_ == 4);
     REQUIRE(mesh->face_vertices_ == std::vector<Index> { 0, 1, 2, 0, 2, 3 });
@@ -217,8 +216,8 @@ TEST_CASE("VtkXmlModelHandler reads ascii vtu and dispatches cell types")
     const fs::path input = core::TempFile::instance().path().string() + "_read.vtu";
 
     writeFile(input, kAsciiVtu);
-    const ModelPayload payload = requireReadPayload(handler, input);
-    const MeshData* mesh = payload.components.front()->mesh.get();
+    const ComponentDatas read_components = requireReadComponents(handler, input);
+    const MeshData* mesh = read_components.front()->mesh.get();
 
     REQUIRE(mesh->vertex_count_ == 5);
     // 线段 (0,1)、三角形 (0,1,2)、四面体 (0,1,2,3) 各归其位
@@ -273,8 +272,8 @@ TEST_CASE("VtkXmlModelHandler reads inline binary and appended vtp")
 
         const fs::path input = core::TempFile::instance().path().string() + "_inline.vtp";
         writeFile(input, content);
-        const ModelPayload payload = requireReadPayload(handler, input);
-        REQUIRE(payload.components.front()->mesh->vertex_count_ == 3);
+        const ComponentDatas read_components = requireReadComponents(handler, input);
+        REQUIRE(read_components.front()->mesh->vertex_count_ == 3);
     }
 
     SECTION("appended with continuous encoding")
@@ -297,8 +296,8 @@ TEST_CASE("VtkXmlModelHandler reads inline binary and appended vtp")
 
         const fs::path input = core::TempFile::instance().path().string() + "_appended.vtp";
         writeFile(input, content);
-        const ModelPayload payload = requireReadPayload(handler, input);
-        const MeshData* mesh = payload.components.front()->mesh.get();
+        const ComponentDatas read_components = requireReadComponents(handler, input);
+        const MeshData* mesh = read_components.front()->mesh.get();
         REQUIRE(mesh->vertex_count_ == 3);
         REQUIRE(mesh->vertex_positions_[1] == std::array<double, 3> { 1.0, 0.0, 0.0 });
     }
@@ -341,8 +340,8 @@ TEST_CASE("VtkXmlModelHandler reads raw appended binary and point-only datasets"
 
         const fs::path input = core::TempFile::instance().path().string() + "_raw.vtp";
         writeFile(input, content);
-        const ModelPayload payload = requireReadPayload(handler, input);
-        const MeshData* mesh = payload.components.front()->mesh.get();
+        const ComponentDatas read_components = requireReadComponents(handler, input);
+        const MeshData* mesh = read_components.front()->mesh.get();
         REQUIRE(mesh->vertex_count_ == 3);
         REQUIRE(mesh->vertex_positions_[1] == std::array<double, 3> { 1.0, 0.0, 0.0 });
         REQUIRE(mesh->face_vertices_ == std::vector<Index> { 0, 1, 2 });
@@ -361,8 +360,8 @@ TEST_CASE("VtkXmlModelHandler reads raw appended binary and point-only datasets"
             "  </PolyData>\n"
             "</VTKFile>\n");
 
-        const ModelPayload payload = requireReadPayload(handler, input);
-        const MeshData* mesh = payload.components.front()->mesh.get();
+        const ComponentDatas read_components = requireReadComponents(handler, input);
+        const MeshData* mesh = read_components.front()->mesh.get();
         // 顶点即数据：无任何单元也读入
         REQUIRE(mesh->vertex_count_ == 2);
         REQUIRE(mesh->face_vertices_.empty());
@@ -376,7 +375,7 @@ TEST_CASE("VtkXmlModelHandler reads raw appended binary and point-only datasets"
             "<VTKFile type=\"PolyData\" version=\"1.0\" byte_order=\"LittleEndian\" compressor=\"vtkZLibDataCompressor\">\n"
             "  <PolyData/>\n"
             "</VTKFile>\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 }
 
@@ -391,7 +390,7 @@ TEST_CASE("VtkXmlModelHandler rejects DOCTYPE and ENTITY declarations")
             "<?xml version=\"1.0\"?>\n"
             "<!DOCTYPE VTKFile SYSTEM \"http://evil.example.com/vtk.dtd\">\n"
                 + std::string(kAsciiVtp));
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("ENTITY declaration")
@@ -401,7 +400,7 @@ TEST_CASE("VtkXmlModelHandler rejects DOCTYPE and ENTITY declarations")
             "<?xml version=\"1.0\"?>\n"
             "<!DOCTYPE VTKFile [<!ENTITY xxe SYSTEM \"file:///etc/passwd\">]>\n"
                 + std::string(kAsciiVtp));
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("undefined entity reference in content")
@@ -412,7 +411,7 @@ TEST_CASE("VtkXmlModelHandler rejects DOCTYPE and ENTITY declarations")
         REQUIRE(pos != std::string::npos);
         content.replace(pos, 3, "&xx;");
         writeFile(input, content);
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 }
 
@@ -429,7 +428,7 @@ TEST_CASE("VtkXmlModelHandler rejects corrupt files")
             "    <Piece NumberOfPoints=\"0\" NumberOfPolys=\"0\"/>\n"
             "  </PolyData>\n"
             "</VTKFile>\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("cell references point out of range")
@@ -448,7 +447,7 @@ TEST_CASE("VtkXmlModelHandler rejects corrupt files")
             "    </Piece>\n"
             "  </PolyData>\n"
             "</VTKFile>\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("unsupported dataset type")
@@ -458,13 +457,13 @@ TEST_CASE("VtkXmlModelHandler rejects corrupt files")
             "<VTKFile type=\"StructuredGrid\" version=\"0.1\">\n"
             "  <StructuredGrid/>\n"
             "</VTKFile>\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("missing file")
     {
         const fs::path input = core::TempFile::instance().path().string() + "_missing.vtp";
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("deeply nested tags overflow guard")
@@ -480,7 +479,7 @@ TEST_CASE("VtkXmlModelHandler rejects corrupt files")
         }
         const fs::path input = core::TempFile::instance().path().string() + "_deep.vtp";
         writeFile(input, content);
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("inline binary prefix shorter than header size")
@@ -495,7 +494,7 @@ TEST_CASE("VtkXmlModelHandler rejects corrupt files")
             "    </Piece>\n"
             "  </PolyData>\n"
             "</VTKFile>\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("raw appended offset near size_t max")
@@ -515,7 +514,7 @@ TEST_CASE("VtkXmlModelHandler rejects corrupt files")
             "  </PolyData>\n"
             "  <AppendedData encoding=\"raw\">_\n</AppendedData>\n"
             "</VTKFile>\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 }
 
@@ -532,8 +531,8 @@ TEST_CASE("VtkXmlModelHandler writeComponents round-trips vtu and vtp")
         REQUIRE_NOTHROW(handler.writeComponents(layer, component_ids, out));
         REQUIRE(fs::exists(out));
 
-        const ModelPayload payload = requireReadPayload(handler, out);
-        const MeshData* mesh = payload.components.front()->mesh.get();
+        const ComponentDatas read_components = requireReadComponents(handler, out);
+        const MeshData* mesh = read_components.front()->mesh.get();
         REQUIRE(mesh->vertex_count_ == 4);
         REQUIRE(mesh->edge_vertices_ == std::vector<Index> { 0, 1 });
         REQUIRE(mesh->face_vertices_ == std::vector<Index> { 0, 1, 2 });
@@ -550,8 +549,8 @@ TEST_CASE("VtkXmlModelHandler writeComponents round-trips vtu and vtp")
         REQUIRE_NOTHROW(handler.writeComponents(layer, component_ids, out));
         REQUIRE(fs::exists(out));
 
-        const ModelPayload payload = requireReadPayload(handler, out);
-        const MeshData* mesh = payload.components.front()->mesh.get();
+        const ComponentDatas read_components = requireReadComponents(handler, out);
+        const MeshData* mesh = read_components.front()->mesh.get();
         REQUIRE(mesh->face_vertices_ == std::vector<Index> { 0, 1, 2 });
         REQUIRE(mesh->edge_vertices_ == std::vector<Index> { 0, 1 });
         REQUIRE(mesh->solid_types_.empty());
@@ -574,8 +573,8 @@ TEST_CASE("VtkXmlModelHandler writeComponents merges components with point offse
     REQUIRE_NOTHROW(handler.writeComponents(layer, component_ids, out));
     REQUIRE(fs::exists(out));
 
-    const ModelPayload payload = requireReadPayload(handler, out);
-    const MeshData* mesh = payload.components.front()->mesh.get();
+    const ComponentDatas read_components = requireReadComponents(handler, out);
+    const MeshData* mesh = read_components.front()->mesh.get();
     REQUIRE(mesh->vertex_count_ == 8);
     REQUIRE(mesh->solid_types_.size() == 2);
     REQUIRE(mesh->solid_vertices_[4] >= 4);

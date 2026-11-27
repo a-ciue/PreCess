@@ -18,7 +18,7 @@ public:
     std::any execute(FeatureContext& context) override
     {
         return file::importModels(context, "Gmsh mesh file", [](const std::filesystem::path& path) {
-            return io::GmshModelHandler().readModel(path);
+            return io::GmshModelHandler().readComponents(path);
         });
     }
 };

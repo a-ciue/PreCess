@@ -3,6 +3,7 @@
  * @author 张家僮(htxz_6a6@163.com)
  */
 #include "MModelHandler.h"
+#include "Core.h"
 #include "MeshData.h"
 #include "ModelData.h"
 #include "ModelLayer.h"
@@ -221,11 +222,11 @@ void writeTrait(std::ostream& os, const std::vector<MAttribute>& attributes, siz
 }
 
 namespace systems::io {
-std::optional<ModelPayload> MModelHandler::readModel(const fs::path& path)
+std::optional<ComponentDatas> MModelHandler::readComponents(const fs::path& path)
 try {
     std::ifstream ifs(path);
     if (!ifs) {
-        spdlog::error("MModelHandler: failed to open input file: {}", path.string());
+        spdlog::error("MModelHandler: failed to open input file: {}", core::pathUtf8(path));
         return std::nullopt;
     }
 
@@ -236,14 +237,14 @@ try {
 
     ComponentDatas comps;
     comps.push_back(std::move(c));
-    return ModelPayload { path.filename().u8string(), std::move(comps) };
+    return comps;
 } catch (const std::exception& e) {
     // 插件入口收口内部异常，避免传播到宿主，并丢弃未完成的模型数据。
-    spdlog::error("MModelHandler::readModel: {}", e.what());
+    spdlog::error("MModelHandler::readComponents: {}", e.what());
     return std::nullopt;
 } catch (...) {
     // 未知异常同样转换为读取失败，宿主不会收到部分模型。
-    spdlog::error("MModelHandler::readModel: unknown exception while reading input file");
+    spdlog::error("MModelHandler::readComponents: unknown exception while reading input file");
     return std::nullopt;
 }
 
@@ -321,13 +322,13 @@ std::unique_ptr<MeshData> MModelHandler::readMesh(std::istream& ifs, const fs::p
         // Edge 在第二遍处理，其余行（Corner 等记录）暂不支持。
     }
     if (ifs.bad())
-        throw std::runtime_error("MModelHandler: failed to read input file: " + path.string());
+        throw std::runtime_error("MModelHandler: failed to read input file: " + core::pathUtf8(path));
 
     // 清除 EOF 并回到文件开头，第二遍按记录顺序流式读边，支持 Edge 先于 Vertex。
     ifs.clear();
     ifs.seekg(0, std::ios::beg);
     if (!ifs)
-        throw std::runtime_error("MModelHandler: failed to rewind input file: " + path.string());
+        throw std::runtime_error("MModelHandler: failed to rewind input file: " + core::pathUtf8(path));
     while (std::getline(ifs, line)) {
         // 先识别完整 Edge 关键词，仅对边行构造解析流，避免重复解析顶点和面。
         const size_t keyword_begin = line.find_first_not_of(" \t\r\n\f\v");
@@ -362,7 +363,7 @@ std::unique_ptr<MeshData> MModelHandler::readMesh(std::istream& ifs, const fs::p
             edge_index);
     }
     if (ifs.bad())
-        throw std::runtime_error("MModelHandler: failed to read input file: " + path.string());
+        throw std::runtime_error("MModelHandler: failed to read input file: " + core::pathUtf8(path));
 
     mesh_data->vertex_count_ = static_cast<Index>(mesh_data->vertex_positions_.size());
     // 属性数组补齐：未声明该属性的元素补 0
@@ -408,7 +409,7 @@ void MModelHandler::writeComponents(const ModelLayer& mgr,
     const MeshData& mesh = *comp->mesh;
     std::ofstream ofs(path);
     if (!ofs) {
-        spdlog::error("MModelHandler: failed to open output file: {}", path.string());
+        spdlog::error("MModelHandler: failed to open output file: {}", core::pathUtf8(path));
         return;
     }
 

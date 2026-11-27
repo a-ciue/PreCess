@@ -12,7 +12,6 @@
 #include "ComponentData.h"
 #include "MeshData.h"
 #include "ModelLayer.h"
-#include "ModelPayload.h"
 #include "TempFile.h"
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_string.hpp>
@@ -83,7 +82,7 @@ public:
     }
 
 protected:
-    /** @brief 将真实解析器连接到故障流，仍由 readModel 负责捕获异常 */
+    /** @brief 将真实解析器连接到故障流，仍由 readComponents 负责捕获异常 */
     std::unique_ptr<MeshData> readMesh(std::istream&, const fs::path& path) override
     {
         FaultingInputBuffer buffer(phase_);
@@ -157,9 +156,9 @@ std::vector<Index> addMeshModelAndGetComponentIds(
     return componentIds;
 }
 
-const MeshData* requireReadableMeshModel(const ModelPayload& payload)
+const MeshData* requireReadableMeshModel(const ComponentDatas& read_components)
 {
-    const auto& components = payload.components;
+    const auto& components = read_components;
     REQUIRE(!components.empty());
 
     for (const auto& component : components) {
@@ -173,7 +172,7 @@ const MeshData* requireReadableMeshModel(const ModelPayload& payload)
 }
 } // namespace
 
-TEST_CASE("MModelHandler::writeComponents()/readModel() round-trip")
+TEST_CASE("MModelHandler::writeComponents()/readComponents() round-trip")
 {
     systems::io::MModelHandler io;
 
@@ -197,11 +196,11 @@ TEST_CASE("MModelHandler::writeComponents()/readModel() round-trip")
     REQUIRE_NOTHROW(io.writeComponents(layer, componentIds, out));
     REQUIRE(fs::exists(out));
 
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = io.readModel(out));
-    REQUIRE(payload.has_value());
+    std::optional<ComponentDatas> read_components;
+    REQUIRE_NOTHROW(read_components = io.readComponents(out));
+    REQUIRE(read_components.has_value());
 
-    const MeshData* read_mesh = requireReadableMeshModel(*payload);
+    const MeshData* read_mesh = requireReadableMeshModel(*read_components);
 
     const MeshData ref = MakeSurfaceTriMesh();
     // 顶点数应一致
@@ -248,11 +247,11 @@ TEST_CASE("MModelHandler::attribute round-trip")
     REQUIRE_NOTHROW(io.writeComponents(layer, componentIds, out));
     REQUIRE(fs::exists(out));
 
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = io.readModel(out));
-    REQUIRE(payload.has_value());
+    std::optional<ComponentDatas> read_components;
+    REQUIRE_NOTHROW(read_components = io.readComponents(out));
+    REQUIRE(read_components.has_value());
 
-    const MeshData* read_mesh = requireReadableMeshModel(*payload);
+    const MeshData* read_mesh = requireReadableMeshModel(*read_components);
     REQUIRE(read_mesh->vertex_attributes_.count("v_rgb_3") == 1);
     REQUIRE(read_mesh->vertex_attributes_.at("v_rgb_3") == ref_rgb);
     REQUIRE(read_mesh->face_attributes_.count("f_g_1") == 1);
@@ -280,35 +279,16 @@ TEST_CASE("MModelHandler::writeComponents() without patches preserves faces")
     REQUIRE(fs::exists(out));
 
     // 无 patch 时面数据仍应完整写出并读回
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = io.readModel(out));
-    REQUIRE(payload.has_value());
+    std::optional<ComponentDatas> read_components;
+    REQUIRE_NOTHROW(read_components = io.readComponents(out));
+    REQUIRE(read_components.has_value());
 
-    const MeshData* read_mesh = requireReadableMeshModel(*payload);
+    const MeshData* read_mesh = requireReadableMeshModel(*read_components);
     // 读回应保留写出的 1 个三角形面
     REQUIRE(read_mesh->face_vertices_offset_.size() == 2);
 }
 
-TEST_CASE("MModelHandler::readModel() - model_name preserved")
-{
-    systems::io::MModelHandler io;
-    fs::path out = core::TempFile::instance().path().string() + "_name.m";
-
-    ModelLayer layer;
-    std::vector<Index> componentIds = addMeshModelAndGetComponentIds(
-        layer,
-        std::make_unique<MeshData>(MakeSurfaceTriMesh()));
-
-    REQUIRE_NOTHROW(io.writeComponents(layer, componentIds, out));
-    REQUIRE(fs::exists(out));
-
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = io.readModel(out));
-    REQUIRE(payload.has_value());
-    REQUIRE(payload->model_name == out.filename().u8string());
-}
-
-TEST_CASE("MModelHandler::readModel() preserves Edge attributes", "[MModelHandler][Edge]")
+TEST_CASE("MModelHandler::readComponents() preserves Edge attributes", "[MModelHandler][Edge]")
 {
     systems::io::MModelHandler io;
     const fs::path path = core::TempFile::instance().path().string() + "_edges.m";
@@ -340,9 +320,9 @@ TEST_CASE("MModelHandler::readModel() preserves Edge attributes", "[MModelHandle
     }
     output.close();
 
-    const auto payload = io.readModel(path);
-    REQUIRE(payload.has_value());
-    const MeshData* mesh = requireReadableMeshModel(*payload);
+    const auto read_components = io.readComponents(path);
+    REQUIRE(read_components.has_value());
+    const MeshData* mesh = requireReadableMeshModel(*read_components);
     const std::vector<Index> expected_edges = { 2, 0, 0, 1, 1, 2, 1, 0 };
     REQUIRE(mesh->edge_vertices_ == expected_edges);
     REQUIRE(mesh->vertex_count_ == 3);
@@ -374,9 +354,9 @@ TEST_CASE("MModelHandler::readModel() preserves Edge attributes", "[MModelHandle
     const auto component_ids = addMeshModelAndGetComponentIds(layer, mesh->clone());
     const fs::path exported_path = core::TempFile::instance().path().string() + "_edges_exported.m";
     io.writeComponents(layer, component_ids, exported_path);
-    const auto exported_payload = io.readModel(exported_path);
-    REQUIRE(exported_payload.has_value());
-    const MeshData* exported_mesh = requireReadableMeshModel(*exported_payload);
+    const auto exported_components = io.readComponents(exported_path);
+    REQUIRE(exported_components.has_value());
+    const MeshData* exported_mesh = requireReadableMeshModel(*exported_components);
     REQUIRE(exported_mesh->edge_vertices_ == mesh->edge_vertices_);
     REQUIRE(exported_mesh->edge_attributes_ == mesh->edge_attributes_);
     REQUIRE(exported_mesh->face_attributes_ == mesh->face_attributes_);
@@ -409,9 +389,9 @@ TEST_CASE("MModelHandler::writeComponents() preserves edges without attributes",
     }
     REQUIRE(edge_lines == 1);
 
-    const auto payload = io.readModel(path);
-    REQUIRE(payload.has_value());
-    const MeshData* read_mesh = requireReadableMeshModel(*payload);
+    const auto read_components = io.readComponents(path);
+    REQUIRE(read_components.has_value());
+    const MeshData* read_mesh = requireReadableMeshModel(*read_components);
     const std::vector<Index> expected_edges = { 1, 0 };
     REQUIRE(read_mesh->edge_vertices_ == expected_edges);
     REQUIRE(read_mesh->edge_attributes_.empty());
@@ -419,7 +399,7 @@ TEST_CASE("MModelHandler::writeComponents() preserves edges without attributes",
     REQUIRE(read_mesh->vertex_positions_ == expected_positions);
 }
 
-TEST_CASE("MModelHandler::readModel() skips invalid Edge records", "[MModelHandler][Edge]")
+TEST_CASE("MModelHandler::readComponents() skips invalid Edge records", "[MModelHandler][Edge]")
 {
     systems::io::MModelHandler io;
     const fs::path path = core::TempFile::instance().path().string() + "_invalid_edges.m";
@@ -433,9 +413,9 @@ TEST_CASE("MModelHandler::readModel() skips invalid Edge records", "[MModelHandl
               "Edge 10 20 {accepted=(1)}\n";
     output.close();
 
-    const auto payload = io.readModel(path);
-    REQUIRE(payload.has_value());
-    const MeshData* mesh = requireReadableMeshModel(*payload);
+    const auto read_components = io.readComponents(path);
+    REQUIRE(read_components.has_value());
+    const MeshData* mesh = requireReadableMeshModel(*read_components);
     const std::vector<Index> expected_edges = { 0, 1 };
     REQUIRE(mesh->edge_vertices_ == expected_edges);
     REQUIRE(mesh->edge_attributes_.size() == 1);
@@ -459,9 +439,9 @@ TEST_CASE("MModelHandler::boolean flags round-trip", "[MModelHandler][Attributes
               "Edge 4 42\n";
     output.close();
 
-    const auto payload = io.readModel(path);
-    REQUIRE(payload.has_value());
-    const MeshData* mesh = requireReadableMeshModel(*payload);
+    const auto read_components = io.readComponents(path);
+    REQUIRE(read_components.has_value());
+    const MeshData* mesh = requireReadableMeshModel(*read_components);
     const std::map<std::string, std::vector<double>> expected_vertex_attributes = {
         { "v_corner_1", { 1.0, 0.0, 0.0 } }
     };
@@ -503,16 +483,16 @@ TEST_CASE("MModelHandler::boolean flags round-trip", "[MModelHandler][Attributes
     REQUIRE(has_sharp_true);
     REQUIRE(has_sharp_false);
 
-    const auto exported_payload = io.readModel(exported_path);
-    REQUIRE(exported_payload.has_value());
-    const MeshData* exported_mesh = requireReadableMeshModel(*exported_payload);
+    const auto exported_components = io.readComponents(exported_path);
+    REQUIRE(exported_components.has_value());
+    const MeshData* exported_mesh = requireReadableMeshModel(*exported_components);
     REQUIRE(exported_mesh->vertex_attributes_ == expected_vertex_attributes);
     REQUIRE(exported_mesh->face_attributes_ == expected_face_attributes);
     REQUIRE(exported_mesh->edge_attributes_ == expected_edge_attributes);
     REQUIRE(exported_mesh->edge_vertices_ == mesh->edge_vertices_);
 }
 
-TEST_CASE("MModelHandler::readModel() filters malformed flag names", "[MModelHandler][Attributes]")
+TEST_CASE("MModelHandler::readComponents() filters malformed flag names", "[MModelHandler][Attributes]")
 {
     systems::io::MModelHandler io;
     const fs::path path = core::TempFile::instance().path().string() + "_invalid_flags.m";
@@ -526,9 +506,9 @@ TEST_CASE("MModelHandler::readModel() filters malformed flag names", "[MModelHan
               "Edge 4 6911 {a b(1) sharp loop_id=(9)}\n";
     output.close();
 
-    const auto payload = io.readModel(path);
-    REQUIRE(payload.has_value());
-    const MeshData* mesh = requireReadableMeshModel(*payload);
+    const auto read_components = io.readComponents(path);
+    REQUIRE(read_components.has_value());
+    const MeshData* mesh = requireReadableMeshModel(*read_components);
     const std::map<std::string, std::vector<double>> expected_vertex_attributes = {
         { "v_corner_1", { 1.0, 0.0, 0.0 } }, { "v__protected_1", { 1.0, 0.0, 0.0 } },
         { "v_flag2_1", { 1.0, 0.0, 0.0 } }, { "v_value.name_1", { 2.0, 0.0, 0.0 } }
@@ -544,7 +524,7 @@ TEST_CASE("MModelHandler::readModel() filters malformed flag names", "[MModelHan
     REQUIRE(mesh->edge_attributes_ == expected_edge_attributes);
 }
 
-TEST_CASE("MModelHandler::readModel() preserves many forward-referenced Edge records", "[MModelHandler][Edge]")
+TEST_CASE("MModelHandler::readComponents() preserves many forward-referenced Edge records", "[MModelHandler][Edge]")
 {
     systems::io::MModelHandler io;
     const fs::path path = core::TempFile::instance().path().string() + "_many_edges.m";
@@ -558,9 +538,9 @@ TEST_CASE("MModelHandler::readModel() preserves many forward-referenced Edge rec
     output << "Vertex 4 0 0 0\nVertex 6911 1 0 0";
     output.close();
 
-    const auto payload = io.readModel(path);
-    REQUIRE(payload.has_value());
-    const MeshData* mesh = requireReadableMeshModel(*payload);
+    const auto read_components = io.readComponents(path);
+    REQUIRE(read_components.has_value());
+    const MeshData* mesh = requireReadableMeshModel(*read_components);
     REQUIRE(mesh->edge_vertices_.size() == edge_count * 2);
     const auto& sequences = mesh->edge_attributes_.at("e_sequence_1");
     REQUIRE(sequences.size() == edge_count);
@@ -572,14 +552,14 @@ TEST_CASE("MModelHandler::readModel() preserves many forward-referenced Edge rec
     }
 }
 
-TEST_CASE("MModelHandler::readModel() returns nullopt when opening fails", "[MModelHandler][Errors]")
+TEST_CASE("MModelHandler::readComponents() returns nullopt when opening fails", "[MModelHandler][Errors]")
 {
     systems::io::MModelHandler io;
     const fs::path path = core::TempFile::instance().path().string() + "_missing.m";
     REQUIRE_FALSE(fs::exists(path));
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = io.readModel(path));
-    REQUIRE_FALSE(payload.has_value());
+    std::optional<ComponentDatas> read_components;
+    REQUIRE_NOTHROW(read_components = io.readComponents(path));
+    REQUIRE_FALSE(read_components.has_value());
 }
 
 TEST_CASE("MModelHandler::readMesh() reports stream failures", "[MModelHandler][Errors]")
@@ -607,7 +587,7 @@ TEST_CASE("MModelHandler::readMesh() reports stream failures", "[MModelHandler][
         Catch::Matchers::ContainsSubstring(expected_error));
 }
 
-TEST_CASE("MModelHandler::readModel() contains stream failures at plugin boundary", "[MModelHandler][Errors]")
+TEST_CASE("MModelHandler::readComponents() contains stream failures at plugin boundary", "[MModelHandler][Errors]")
 {
     ReadFailurePhase phase = ReadFailurePhase::FirstPass;
     SECTION("First pass fails after partial input")
@@ -631,13 +611,13 @@ TEST_CASE("MModelHandler::readModel() contains stream failures at plugin boundar
 
     FaultingMModelHandler io(phase);
     auto& entry = io;
-    std::optional<ModelPayload> payload;
+    std::optional<ComponentDatas> read_components;
     // 经宿主使用的虚接口进入文件入口，读取失败不能抛出或返回部分数据。
-    REQUIRE_NOTHROW(payload = entry.readModel(path));
-    REQUIRE_FALSE(payload.has_value());
+    REQUIRE_NOTHROW(read_components = entry.readComponents(path));
+    REQUIRE_FALSE(read_components.has_value());
 }
 
-TEST_CASE("MModelHandler::readModel() contains unknown exceptions at plugin boundary", "[MModelHandler][Errors]")
+TEST_CASE("MModelHandler::readComponents() contains unknown exceptions at plugin boundary", "[MModelHandler][Errors]")
 {
     const fs::path path = core::TempFile::instance().path().string() + "_unknown_exception.m";
     std::ofstream output(path);
@@ -647,12 +627,12 @@ TEST_CASE("MModelHandler::readModel() contains unknown exceptions at plugin boun
 
     UnknownExceptionMModelHandler io;
     auto& entry = io;
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = entry.readModel(path));
-    REQUIRE_FALSE(payload.has_value());
+    std::optional<ComponentDatas> read_components;
+    REQUIRE_NOTHROW(read_components = entry.readComponents(path));
+    REQUIRE_FALSE(read_components.has_value());
 }
 
-TEST_CASE("MModelHandler::readModel() matches complete Edge keywords", "[MModelHandler][Edge]")
+TEST_CASE("MModelHandler::readComponents() matches complete Edge keywords", "[MModelHandler][Edge]")
 {
     systems::io::MModelHandler io;
     const fs::path path = core::TempFile::instance().path().string() + "_keywords.m";
@@ -665,9 +645,9 @@ TEST_CASE("MModelHandler::readModel() matches complete Edge keywords", "[MModelH
               "# Edge 4 6911 {invalid}\n"
               "  \tEdge\t4 6911 {sequence=(7)}\n";
     output.close();
-    const auto payload = io.readModel(path);
-    REQUIRE(payload.has_value());
-    const MeshData* mesh = requireReadableMeshModel(*payload);
+    const auto read_components = io.readComponents(path);
+    REQUIRE(read_components.has_value());
+    const MeshData* mesh = requireReadableMeshModel(*read_components);
     const std::vector<Index> expected_edges = { 0, 1 };
     REQUIRE(mesh->edge_vertices_ == expected_edges);
     const std::map<std::string, std::vector<double>> expected_attributes = { { "e_sequence_1", { 7.0 } } };

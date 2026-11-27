@@ -2,7 +2,6 @@
 #include "ComponentData.h"
 #include "MeshData.h"
 #include "ModelLayer.h"
-#include "ModelPayload.h"
 #include "TempFile.h"
 #include "VtkLegacyModelHandler.h"
 
@@ -12,7 +11,7 @@
 #include <memory>
 #include <optional>
 
-TEST_CASE("VtkLegacyModelHandler::writeComponents()/readModel() over MakeMeshData()")
+TEST_CASE("VtkLegacyModelHandler::writeComponents()/readComponents() over MakeMeshData()")
 {
     systems::io::VtkLegacyModelHandler io;
     std::filesystem::path out;
@@ -46,11 +45,11 @@ TEST_CASE("VtkLegacyModelHandler::writeComponents()/readModel() over MakeMeshDat
     REQUIRE_NOTHROW(io.writeComponents(mgr, cids, out));
     REQUIRE(std::filesystem::exists(out));
 
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = io.readModel(out));
-    REQUIRE(payload.has_value());
+    std::optional<ComponentDatas> read_components;
+    REQUIRE_NOTHROW(read_components = io.readComponents(out));
+    REQUIRE(read_components.has_value());
 
-    const auto& read_comps = payload->components;
+    const auto& read_comps = *read_components;
     REQUIRE(!read_comps.empty());
     REQUIRE(read_comps[0]);
     REQUIRE(read_comps[0]->mesh);
@@ -93,10 +92,10 @@ TEST_CASE("VTK legacy export preserves double coordinates and text precision", "
     std::ifstream file(path);
     const std::string text((std::istreambuf_iterator<char>(file)), {});
     CHECK(text.find("POINTS 3 double") != std::string::npos);
-    const auto payload = handler.readModel(path);
-    REQUIRE(payload.has_value());
-    REQUIRE(payload->components.size() == 1);
-    const auto& result = *payload->components.front()->mesh;
+    const auto read_components = handler.readComponents(path);
+    REQUIRE(read_components.has_value());
+    REQUIRE(read_components->size() == 1);
+    const auto& result = *read_components->front()->mesh;
     CHECK(result.vertex_positions_ == expected);
     CHECK(result.face_vertices_ == std::vector<Index> { 0, 1, 2 });
     CHECK(result.face_vertices_offset_ == std::vector<Index> { 0, 3 });

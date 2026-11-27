@@ -5,7 +5,7 @@
 #ifndef QHEX_MODEL_HANDLER_H
 #define QHEX_MODEL_HANDLER_H
 #include "Core.h"
-#include "ModelPayload.h"
+#include "ComponentData.h"
 #include <filesystem>
 #include <optional>
 #include <vector>
@@ -23,7 +23,7 @@ class QhexModelHandler {
 public:
     QhexModelHandler() = default;
 
-    std::optional<ModelPayload> readModel(const fs::path& path);
+    std::optional<ComponentDatas> readComponents(const fs::path& path);
     void writeComponents(const ModelLayer& mgr,
         const std::vector<Index>& component_ids,
         const fs::path& path);

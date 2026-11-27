@@ -5,7 +5,7 @@
 #ifndef MESH_MEDIT_MODEL_HANDLER_H
 #define MESH_MEDIT_MODEL_HANDLER_H
 #include "Core.h"
-#include "ModelPayload.h"
+#include "ComponentData.h"
 #include <filesystem>
 #include <optional>
 #include <vector>
@@ -31,7 +31,7 @@ public:
      * @param path 读入文件路径。
      * @return 读取到的模型对象
      */
-    std::optional<ModelPayload> readModel(const fs::path& path);
+    std::optional<ComponentDatas> readComponents(const fs::path& path);
     void writeComponents(const ModelLayer& mgr,
         const std::vector<Index>& component_ids,
         const fs::path& path);

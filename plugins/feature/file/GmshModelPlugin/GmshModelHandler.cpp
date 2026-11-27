@@ -15,6 +15,7 @@
  * 写出固定 2.2 ASCII（tags 写 2 个占位 0）。
  */
 #include "GmshModelHandler.h"
+#include "Core.h"
 
 #include "ComponentData.h"
 #include "MeshData.h"
@@ -725,7 +726,7 @@ bool writeMsh2_2(const std::filesystem::path& path, const MeshData& mesh)
 {
     std::ofstream output(path, std::ios::binary | std::ios::trunc);
     if (!output) {
-        spdlog::error("GmshModelHandler: failed to open file '{}' for writing", path.string());
+        spdlog::error("GmshModelHandler: failed to open file '{}' for writing", core::pathUtf8(path));
         return false;
     }
     output << std::setprecision(17);
@@ -780,12 +781,12 @@ bool writeMsh2_2(const std::filesystem::path& path, const MeshData& mesh)
 
     output.flush();
     if (!output) {
-        spdlog::error("GmshModelHandler: failed to write file '{}'", path.string());
+        spdlog::error("GmshModelHandler: failed to write file '{}'", core::pathUtf8(path));
         return false;
     }
 
     spdlog::info("GmshModelHandler: wrote msh file '{}' ({} nodes, {} elements)",
-        path.string(), vertex_count, element_id);
+        core::pathUtf8(path), vertex_count, element_id);
     return true;
 }
 
@@ -793,7 +794,7 @@ bool writeMsh2_2(const std::filesystem::path& path, const MeshData& mesh)
 
 namespace systems::io {
 
-std::optional<ModelPayload> GmshModelHandler::readModel(const fs::path& path)
+std::optional<ComponentDatas> GmshModelHandler::readComponents(const fs::path& path)
 {
     // msh 承载点与一阶边/面/体单元，读入结果是一个网格组件
     auto mesh = std::make_unique<MeshData>();
@@ -802,7 +803,7 @@ std::optional<ModelPayload> GmshModelHandler::readModel(const fs::path& path)
         // 二进制打开：行尾 '\r' 由 trimLine 处理
         std::ifstream input(path, std::ios::binary);
         if (!input) {
-            spdlog::error("GmshModelHandler: failed to open file '{}'", path.string());
+            spdlog::error("GmshModelHandler: failed to open file '{}'", core::pathUtf8(path));
             return std::nullopt;
         }
 
@@ -818,13 +819,13 @@ std::optional<ModelPayload> GmshModelHandler::readModel(const fs::path& path)
                 / 2;
 
         if (!readGmsh(input, *mesh, max_count)) {
-            spdlog::error("GmshModelHandler: failed to read msh file: {}", path.string());
+            spdlog::error("GmshModelHandler: failed to read msh file: {}", core::pathUtf8(path));
             return std::nullopt;
         }
     } catch (const std::exception& e) {
         // 畸形输入可能触发的 std::length_error / std::bad_alloc 等在此兜底，
         // 不让异常逃逸出 IO 边界终止宿主进程
-        spdlog::error("GmshModelHandler: exception reading '{}': {}", path.string(), e.what());
+        spdlog::error("GmshModelHandler: exception reading '{}': {}", core::pathUtf8(path), e.what());
         return std::nullopt;
     }
 
@@ -836,7 +837,7 @@ std::optional<ModelPayload> GmshModelHandler::readModel(const fs::path& path)
     ComponentDatas components;
     components.push_back(std::move(component));
 
-    return ModelPayload { path.filename().u8string(), std::move(components) };
+    return components;
 }
 
 void GmshModelHandler::writeComponents(const ModelLayer& mgr,
@@ -880,9 +881,9 @@ void GmshModelHandler::writeComponents(const ModelLayer& mgr,
     merged.vertex_count_ = static_cast<Index>(merged.vertex_positions_.size());
     if (writeMsh2_2(path, merged)) {
         spdlog::info("GmshModelHandler: wrote msh file: {} (components_merged={})",
-            path.string(), merged_count);
+            core::pathUtf8(path), merged_count);
     } else {
-        spdlog::error("GmshModelHandler: failed to write msh file: {}", path.string());
+        spdlog::error("GmshModelHandler: failed to write msh file: {}", core::pathUtf8(path));
     }
 }
 

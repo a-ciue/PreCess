@@ -4,6 +4,7 @@
  * @author 范成通
  */
 #include "IgesModelHandler.h"
+#include "Core.h"
 #include "ComponentData.h"
 #include "GeometryData.h"
 #include "IgesXdeComponentBuilder.h"
@@ -25,7 +26,7 @@ namespace systems::io {
 /**
  * @brief 读取 IGES 文件
  */
-std::optional<ModelPayload> IgesModelHandler::readModel(const fs::path& path)
+std::optional<ComponentDatas> IgesModelHandler::readComponents(const fs::path& path)
 {
     Handle(TDocStd_Document) doc;
     Handle(XCAFApp_Application)::DownCast(XCAFApp_Application::GetApplication())
@@ -33,18 +34,18 @@ std::optional<ModelPayload> IgesModelHandler::readModel(const fs::path& path)
 
     IGESCAFControl_Reader reader;
     // 使用UTF-8编码字符串路径，配合C++17 std::filesystem处理中文路径
-    IFSelect_ReturnStatus stat = reader.ReadFile(pathUtf8(path).c_str());
+    IFSelect_ReturnStatus stat = reader.ReadFile(core::pathUtf8(path).c_str());
     if (stat != IFSelect_RetDone) {
-        spdlog::error("Failed to read IGES file: {}", path.string());
+        spdlog::error("Failed to read IGES file: {}", core::pathUtf8(path));
         return std::nullopt;
     }
 
     if (!reader.Transfer(doc)) {
-        spdlog::error("Failed to transfer IGES file: {}", path.string());
+        spdlog::error("Failed to transfer IGES file: {}", core::pathUtf8(path));
         return std::nullopt;
     }
 
-    return IgesXdeComponentBuilder::buildModelData(*doc, path.filename().u8string());
+    return IgesXdeComponentBuilder::buildComponents(*doc);
 }
 
 /**
@@ -107,13 +108,13 @@ void IgesModelHandler::writeComponents(const ModelLayer& mgr,
     writer.ComputeModel();
 
     // 写入文件，使用UTF-8编码字符串路径
-    Standard_Boolean writeStatus = writer.Write(pathUtf8(path).c_str());
+    Standard_Boolean writeStatus = writer.Write(core::pathUtf8(path).c_str());
     if (!writeStatus) {
-        spdlog::error("IgesModelHandler: Failed to write IGES file: {}", path.string());
+        spdlog::error("IgesModelHandler: Failed to write IGES file: {}", core::pathUtf8(path));
         return;
     }
 
-    spdlog::info("IgesModelHandler: Successfully wrote IGES file: {}", path.string());
+    spdlog::info("IgesModelHandler: Successfully wrote IGES file: {}", core::pathUtf8(path));
 }
 
 } // namespace systems::io

@@ -18,7 +18,7 @@ public:
     std::any execute(FeatureContext& context) override
     {
         return file::importModels(context, "Mesh .m file", [](const std::filesystem::path& path) {
-            return io::MModelHandler().readModel(path);
+            return io::MModelHandler().readComponents(path);
         });
     }
 };

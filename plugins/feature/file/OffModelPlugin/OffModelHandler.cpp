@@ -3,6 +3,7 @@
  * @brief OFF 模型文件处理器实现
  */
 #include "OffModelHandler.h"
+#include "Core.h"
 
 #include "ComponentData.h"
 #include "MeshData.h"
@@ -85,12 +86,12 @@ bool appendComponentMesh(const ComponentData& component, MeshData& merged, Index
 
 namespace systems::io {
 
-std::optional<ModelPayload> OffModelHandler::readModel(const fs::path& path)
+std::optional<ComponentDatas> OffModelHandler::readComponents(const fs::path& path)
 {
     // OFF 只承载点与面，读入结果是一个网格组件
     auto mesh = std::make_unique<MeshData>();
     if (!OffMeshIO::read(path, *mesh)) {
-        spdlog::error("OffModelHandler: failed to read OFF file: {}", path.string());
+        spdlog::error("OffModelHandler: failed to read OFF file: {}", core::pathUtf8(path));
         return std::nullopt;
     }
 
@@ -102,7 +103,7 @@ std::optional<ModelPayload> OffModelHandler::readModel(const fs::path& path)
     ComponentDatas components;
     components.push_back(std::move(component));
 
-    return ModelPayload { path.filename().u8string(), std::move(components) };
+    return components;
 }
 
 void OffModelHandler::writeComponents(const ModelLayer& mgr,
@@ -142,9 +143,9 @@ void OffModelHandler::writeComponents(const ModelLayer& mgr,
 
     merged.vertex_count_ = static_cast<Index>(merged.vertex_positions_.size());
     if (OffMeshIO::write(path, merged)) {
-        spdlog::info("OffModelHandler: wrote OFF file: {} (components_merged={})", path.string(), merged_count);
+        spdlog::info("OffModelHandler: wrote OFF file: {} (components_merged={})", core::pathUtf8(path), merged_count);
     } else {
-        spdlog::error("OffModelHandler: failed to write OFF file: {}", path.string());
+        spdlog::error("OffModelHandler: failed to write OFF file: {}", core::pathUtf8(path));
     }
 }
 

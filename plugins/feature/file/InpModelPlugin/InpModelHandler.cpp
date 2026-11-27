@@ -4,6 +4,7 @@
  *
  */
 #include "InpModelHandler.h"
+#include "Core.h"
 #include "MeshData.h"
 #include "ComponentData.h"
 #include "ModelLayer.h"
@@ -18,14 +19,14 @@
 
 namespace systems::io {
 
-std::optional<ModelPayload> InpModelHandler::readModel(const fs::path& path)
+std::optional<ComponentDatas> InpModelHandler::readComponents(const fs::path& path)
 {
     try {
-        if (path.string().find("..") != std::string::npos) {
-            spdlog::error("InpModelHandler::readModel: relative paths with .. are not allowed");
+        if (path.u8string().find(u8"..") != std::u8string::npos) {
+            spdlog::error("InpModelHandler::readComponents: relative paths with .. are not allowed");
             return std::nullopt;
         }
-        Mesh_meshIO abaqus_mesh = read_abaqus(path.string());
+        Mesh_meshIO abaqus_mesh = read_abaqus(path);
         auto mesh = std::make_unique<MeshData>();
         mesh->init();
         convert_abaqus_to_meshdata(abaqus_mesh, *mesh);
@@ -38,11 +39,11 @@ std::optional<ModelPayload> InpModelHandler::readModel(const fs::path& path)
         ComponentDatas comps;
         comps.push_back(std::move(c));
 
-        spdlog::debug("readModel: point_sets.size() = {}", abaqus_mesh.point_sets.size());
-        spdlog::debug("readModel: cell_sets.size() = {}", abaqus_mesh.cell_sets.size());
-        return ModelPayload{path.filename().u8string(), std::move(comps)};
+        spdlog::debug("readComponents: point_sets.size() = {}", abaqus_mesh.point_sets.size());
+        spdlog::debug("readComponents: cell_sets.size() = {}", abaqus_mesh.cell_sets.size());
+        return comps;
     } catch (const std::exception& e) {
-        spdlog::error("InpModelHandler::readModel: exception reading {}: {}", path.string(), e.what());
+        spdlog::error("InpModelHandler::readComponents: exception reading {}: {}", core::pathUtf8(path), e.what());
         return std::nullopt;
     }
 }
@@ -52,7 +53,7 @@ void InpModelHandler::writeComponents(const ModelLayer& mgr,
     const fs::path& path)
 {
     try {
-        if (path.string().find("..") != std::string::npos) {
+        if (path.u8string().find(u8"..") != std::u8string::npos) {
             spdlog::error("InpModelHandler::writeComponents: relative paths with .. are not allowed");
             return;
         }
@@ -200,11 +201,11 @@ void InpModelHandler::writeComponents(const ModelLayer& mgr,
             }
         }
 
-        write_abaqus(path.string(), abaqus_mesh);
-        spdlog::info("InpModelHandler::writeComponents: wrote Abaqus .inp to {}", path.string());
+        write_abaqus(path, abaqus_mesh);
+        spdlog::info("InpModelHandler::writeComponents: wrote Abaqus .inp to {}", core::pathUtf8(path));
         spdlog::info("writeComponents: abaqus_mesh.point_sets.size() = {}", abaqus_mesh.point_sets.size());
     } catch (const std::exception& e) {
-        spdlog::error("InpModelHandler::writeComponents: exception writing {}: {}", path.string(), e.what());
+        spdlog::error("InpModelHandler::writeComponents: exception writing {}: {}", core::pathUtf8(path), e.what());
     }
 }
 

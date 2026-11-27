@@ -69,9 +69,7 @@ static void collectLeafShapes(
     }
 }
 
-std::optional<ModelPayload> IgesXdeComponentBuilder::buildModelData(
-    TDocStd_Document& doc,
-    const std::u8string& modelName)
+std::optional<ComponentDatas> IgesXdeComponentBuilder::buildComponents(TDocStd_Document& doc)
 {
     Handle(XCAFDoc_ShapeTool) shapeTool = XCAFDoc_DocumentTool::ShapeTool(doc.Main());
     if (shapeTool.IsNull()) {
@@ -110,7 +108,7 @@ std::optional<ModelPayload> IgesXdeComponentBuilder::buildModelData(
         }
 
         if (!comps.empty()) {
-            return ModelPayload{modelName, std::move(comps)};
+            return comps;
         }
 
         spdlog::error("[IGES-XDE] no valid shape found");
@@ -141,10 +139,9 @@ std::optional<ModelPayload> IgesXdeComponentBuilder::buildModelData(
         ++leafIndex;
     }
 
-    spdlog::info("[IGES-XDE] model '{}' created {} components",
-        u8Narrow(modelName), comps.size());
+    spdlog::info("[IGES-XDE] created {} components", comps.size());
 
-    return ModelPayload{modelName, std::move(comps)};
+    return comps;
 }
 
 }

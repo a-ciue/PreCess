@@ -1,4 +1,5 @@
 #include "InpModelHandler.h"
+#include "Core.h"
 #include "MeshData.h"
 #include "ComponentData.h"
 #include "ModelLayer.h"
@@ -231,17 +232,17 @@ TEST_CASE("InpModelHandler plugin Read test.inp ")
     fs::path infile = dir / "test.inp";
     REQUIRE(fs::exists(infile));
 
-    auto payload_in = handler.readModel(infile);
-    REQUIRE(payload_in.has_value());
-    REQUIRE(!payload_in->components.empty());
-    spdlog::info("readModel success, components.size()={}", payload_in->components.size());
+    auto input_components = handler.readComponents(infile);
+    REQUIRE(input_components.has_value());
+    REQUIRE(!input_components->empty());
+    spdlog::info("readComponents success, components.size()={}", input_components->size());
 
-    fs::path outfile = dir / "test_out.inp";
+    fs::path outfile = dir / u8"test_out_\U00020000.inp";
     if (fs::exists(outfile))
         fs::remove(outfile);
 
     ModelLayer mgr;
-    mgr.addModel(u8Narrow(payload_in->model_name), std::move(payload_in->components));
+    mgr.addModel(core::pathUtf8(infile.filename()), std::move(*input_components));
     spdlog::info("addModel success");
     
     ComponentData* comp_in = mgr.findComponent(0);
@@ -266,11 +267,11 @@ TEST_CASE("InpModelHandler plugin Read test.inp ")
     handler.writeComponents(mgr, component_ids, outfile);
     REQUIRE(fs::exists(outfile));
 
-    auto payload_out = handler.readModel(outfile);
-    REQUIRE(payload_out.has_value());
-    REQUIRE(!payload_out->components.empty());
+    auto output_components = handler.readComponents(outfile);
+    REQUIRE(output_components.has_value());
+    REQUIRE(!output_components->empty());
 
-    ComponentData* comp_out = payload_out->components[0].get();
+    ComponentData* comp_out = (*output_components)[0].get();
     REQUIRE(comp_out != nullptr);
     REQUIRE(comp_out->hasMesh());
 
@@ -299,16 +300,16 @@ TEST_CASE("InpModelHandler ReadWrite test2.inp ")
     fs::path infile = dir / "test2.inp";
     REQUIRE(fs::exists(infile));
 
-    auto payload_in = handler.readModel(infile);
-    REQUIRE(payload_in.has_value());
-    REQUIRE(!payload_in->components.empty());
+    auto input_components = handler.readComponents(infile);
+    REQUIRE(input_components.has_value());
+    REQUIRE(!input_components->empty());
 
     fs::path outfile = dir / "test2_out.inp";
     if (fs::exists(outfile))
         fs::remove(outfile);
 
     ModelLayer mgr;
-    mgr.addModel(u8Narrow(payload_in->model_name), std::move(payload_in->components));
+    mgr.addModel(core::pathUtf8(infile.filename()), std::move(*input_components));
     
     ComponentData* comp_in = mgr.findComponent(0);
     REQUIRE(comp_in != nullptr);
@@ -320,11 +321,11 @@ TEST_CASE("InpModelHandler ReadWrite test2.inp ")
     handler.writeComponents(mgr, component_ids, outfile);
     REQUIRE(fs::exists(outfile));
 
-    auto payload_out = handler.readModel(outfile);
-    REQUIRE(payload_out.has_value());
-    REQUIRE(!payload_out->components.empty());
+    auto output_components = handler.readComponents(outfile);
+    REQUIRE(output_components.has_value());
+    REQUIRE(!output_components->empty());
 
-    ComponentData* comp_out = payload_out->components[0].get();
+    ComponentData* comp_out = (*output_components)[0].get();
     REQUIRE(comp_out != nullptr);
     REQUIRE(comp_out->hasMesh());
     const MeshData* mesh_out = comp_out->asMeshData();
@@ -344,16 +345,16 @@ TEST_CASE("InpModelHandler ReadWrite yuan.inp ")
     fs::path infile = dir / "yuan.inp";
     REQUIRE(fs::exists(infile));
 
-    auto payload_in = handler.readModel(infile);
-    REQUIRE(payload_in.has_value());
-    REQUIRE(!payload_in->components.empty());
+    auto input_components = handler.readComponents(infile);
+    REQUIRE(input_components.has_value());
+    REQUIRE(!input_components->empty());
 
     fs::path outfile = dir / "yuan_out.inp";
     if (fs::exists(outfile))
         fs::remove(outfile);
 
     ModelLayer mgr;
-    mgr.addModel(u8Narrow(payload_in->model_name), std::move(payload_in->components));
+    mgr.addModel(core::pathUtf8(infile.filename()), std::move(*input_components));
     
     ComponentData* comp_in = mgr.findComponent(0);
     REQUIRE(comp_in != nullptr);
@@ -365,11 +366,11 @@ TEST_CASE("InpModelHandler ReadWrite yuan.inp ")
     handler.writeComponents(mgr, component_ids, outfile);
     REQUIRE(fs::exists(outfile));
 
-    auto payload_out = handler.readModel(outfile);
-    REQUIRE(payload_out.has_value());
-    REQUIRE(!payload_out->components.empty());
+    auto output_components = handler.readComponents(outfile);
+    REQUIRE(output_components.has_value());
+    REQUIRE(!output_components->empty());
 
-    ComponentData* comp_out = payload_out->components[0].get();
+    ComponentData* comp_out = (*output_components)[0].get();
     REQUIRE(comp_out != nullptr);
     REQUIRE(comp_out->hasMesh());
     const MeshData* mesh_out = comp_out->asMeshData();
@@ -389,16 +390,16 @@ TEST_CASE("InpModelHandler ReadWrite wangGe4D.inp")
     fs::path infile = dir / "wangGe4D.inp";
     REQUIRE(fs::exists(infile));
 
-    auto payload_in = handler.readModel(infile);
-    REQUIRE(payload_in.has_value());
-    REQUIRE(!payload_in->components.empty());
+    auto input_components = handler.readComponents(infile);
+    REQUIRE(input_components.has_value());
+    REQUIRE(!input_components->empty());
 
     fs::path outfile = dir / "wangGe4D_out.inp";
     if (fs::exists(outfile))
         fs::remove(outfile);
 
     ModelLayer mgr;
-    mgr.addModel(u8Narrow(payload_in->model_name), std::move(payload_in->components));
+    mgr.addModel(core::pathUtf8(infile.filename()), std::move(*input_components));
     
     ComponentData* comp_in = mgr.findComponent(0);
     REQUIRE(comp_in != nullptr);
@@ -410,11 +411,11 @@ TEST_CASE("InpModelHandler ReadWrite wangGe4D.inp")
     handler.writeComponents(mgr, component_ids, outfile);
     REQUIRE(fs::exists(outfile));
 
-    auto payload_out = handler.readModel(outfile);
-    REQUIRE(payload_out.has_value());
-    REQUIRE(!payload_out->components.empty());
+    auto output_components = handler.readComponents(outfile);
+    REQUIRE(output_components.has_value());
+    REQUIRE(!output_components->empty());
 
-    ComponentData* comp_out = payload_out->components[0].get();
+    ComponentData* comp_out = (*output_components)[0].get();
     REQUIRE(comp_out != nullptr);
     REQUIRE(comp_out->hasMesh());
     const MeshData* mesh_out = comp_out->asMeshData();
@@ -434,16 +435,16 @@ TEST_CASE("InpModelHandler ReadWrite aTest.inp")
     fs::path infile = dir / "aTest.inp";
     REQUIRE(fs::exists(infile));
 
-    auto payload_in = handler.readModel(infile);
-    REQUIRE(payload_in.has_value());
-    REQUIRE(!payload_in->components.empty());
+    auto input_components = handler.readComponents(infile);
+    REQUIRE(input_components.has_value());
+    REQUIRE(!input_components->empty());
 
     fs::path outfile = dir / "aTest_out.inp";
     if (fs::exists(outfile))
         fs::remove(outfile);
 
     ModelLayer mgr;
-    mgr.addModel(u8Narrow(payload_in->model_name), std::move(payload_in->components));
+    mgr.addModel(core::pathUtf8(infile.filename()), std::move(*input_components));
     
     ComponentData* comp_in = mgr.findComponent(0);
     REQUIRE(comp_in != nullptr);
@@ -455,11 +456,11 @@ TEST_CASE("InpModelHandler ReadWrite aTest.inp")
     handler.writeComponents(mgr, component_ids, outfile);
     REQUIRE(fs::exists(outfile));
 
-    auto payload_out = handler.readModel(outfile);
-    REQUIRE(payload_out.has_value());
-    REQUIRE(!payload_out->components.empty());
+    auto output_components = handler.readComponents(outfile);
+    REQUIRE(output_components.has_value());
+    REQUIRE(!output_components->empty());
 
-    ComponentData* comp_out = payload_out->components[0].get();
+    ComponentData* comp_out = (*output_components)[0].get();
     REQUIRE(comp_out != nullptr);
     REQUIRE(comp_out->hasMesh());
     const MeshData* mesh_out = comp_out->asMeshData();
@@ -479,16 +480,16 @@ TEST_CASE("InpModelHandler ReadWrite allQuardLuoShuan.inp")
     fs::path infile = dir / "allQuardLuoShuan.inp";
     REQUIRE(fs::exists(infile));
 
-    auto payload_in = handler.readModel(infile);
-    REQUIRE(payload_in.has_value());
-    REQUIRE(!payload_in->components.empty());
+    auto input_components = handler.readComponents(infile);
+    REQUIRE(input_components.has_value());
+    REQUIRE(!input_components->empty());
 
     fs::path outfile = dir / "allQuardLuoShuan_out.inp";
     if (fs::exists(outfile))
         fs::remove(outfile);
 
     ModelLayer mgr;
-    mgr.addModel(u8Narrow(payload_in->model_name), std::move(payload_in->components));
+    mgr.addModel(core::pathUtf8(infile.filename()), std::move(*input_components));
     
     ComponentData* comp_in = mgr.findComponent(0);
     REQUIRE(comp_in != nullptr);
@@ -500,11 +501,11 @@ TEST_CASE("InpModelHandler ReadWrite allQuardLuoShuan.inp")
     handler.writeComponents(mgr, component_ids, outfile);
     REQUIRE(fs::exists(outfile));
 
-    auto payload_out = handler.readModel(outfile);
-    REQUIRE(payload_out.has_value());
-    REQUIRE(!payload_out->components.empty());
+    auto output_components = handler.readComponents(outfile);
+    REQUIRE(output_components.has_value());
+    REQUIRE(!output_components->empty());
 
-    ComponentData* comp_out = payload_out->components[0].get();
+    ComponentData* comp_out = (*output_components)[0].get();
     REQUIRE(comp_out != nullptr);
     REQUIRE(comp_out->hasMesh());
     const MeshData* mesh_out = comp_out->asMeshData();
@@ -524,16 +525,16 @@ TEST_CASE("InpModelHandler ReadWrite MixedTi_LuoShuan.inp")
     fs::path infile = dir / "MixedTi_LuoShuan.inp";
     REQUIRE(fs::exists(infile));
 
-    auto payload_in = handler.readModel(infile);
-    REQUIRE(payload_in.has_value());
-    REQUIRE(!payload_in->components.empty());
+    auto input_components = handler.readComponents(infile);
+    REQUIRE(input_components.has_value());
+    REQUIRE(!input_components->empty());
 
     fs::path outfile = dir / "MixedTi_LuoShuan_out.inp";
     if (fs::exists(outfile))
         fs::remove(outfile);
 
     ModelLayer mgr;
-    mgr.addModel(u8Narrow(payload_in->model_name), std::move(payload_in->components));
+    mgr.addModel(core::pathUtf8(infile.filename()), std::move(*input_components));
     
     ComponentData* comp_in = mgr.findComponent(0);
     REQUIRE(comp_in != nullptr);
@@ -547,11 +548,11 @@ TEST_CASE("InpModelHandler ReadWrite MixedTi_LuoShuan.inp")
     handler.writeComponents(mgr, component_ids, outfile);
     REQUIRE(fs::exists(outfile));
 
-    auto payload_out = handler.readModel(outfile);
-    REQUIRE(payload_out.has_value());
-    REQUIRE(!payload_out->components.empty());
+    auto output_components = handler.readComponents(outfile);
+    REQUIRE(output_components.has_value());
+    REQUIRE(!output_components->empty());
 
-    ComponentData* comp_out = payload_out->components[0].get();
+    ComponentData* comp_out = (*output_components)[0].get();
     REQUIRE(comp_out != nullptr);
     REQUIRE(comp_out->hasMesh());
     const MeshData* mesh_out = comp_out->asMeshData();

@@ -18,7 +18,7 @@ public:
     std::any execute(FeatureContext& context) override
     {
         return file::importModels(context, "Abaqus Input File", [](const std::filesystem::path& path) {
-            return io::InpModelHandler().readModel(path);
+            return io::InpModelHandler().readComponents(path);
         });
     }
 };

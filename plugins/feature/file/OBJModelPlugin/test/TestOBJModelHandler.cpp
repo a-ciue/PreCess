@@ -9,7 +9,6 @@
 #include "ComponentData.h"
 #include "MeshData.h"
 #include "ModelLayer.h"
-#include "ModelPayload.h"
 #include "OBJModelHandler.h"
 #include "TempFile.h"
 #include <catch2/catch_test_macros.hpp>
@@ -70,9 +69,9 @@ std::vector<Index> addMeshModelAndGetComponentIds(
     return componentIds;
 }
 
-const MeshData* requireReadableMeshModel(const ModelPayload& payload)
+const MeshData* requireReadableMeshModel(const ComponentDatas& read_components)
 {
-    const auto& components = payload.components;
+    const auto& components = read_components;
     REQUIRE(!components.empty());
 
     for (const auto& component : components) {
@@ -86,7 +85,7 @@ const MeshData* requireReadableMeshModel(const ModelPayload& payload)
 }
 } // namespace
 
-TEST_CASE("OBJModelHandler::writeComponents()/readModel() round-trip")
+TEST_CASE("OBJModelHandler::writeComponents()/readComponents() round-trip")
 {
     systems::io::OBJModelHandler io;
 
@@ -110,11 +109,11 @@ TEST_CASE("OBJModelHandler::writeComponents()/readModel() round-trip")
     REQUIRE_NOTHROW(io.writeComponents(layer, componentIds, out));
     REQUIRE(fs::exists(out));
 
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = io.readModel(out));
-    REQUIRE(payload.has_value());
+    std::optional<ComponentDatas> read_components;
+    REQUIRE_NOTHROW(read_components = io.readComponents(out));
+    REQUIRE(read_components.has_value());
 
-    const MeshData* read_mesh = requireReadableMeshModel(*payload);
+    const MeshData* read_mesh = requireReadableMeshModel(*read_components);
 
     const MeshData ref = MakeSurfaceMesh();
     // 顶点数应一致
@@ -132,26 +131,7 @@ TEST_CASE("OBJModelHandler::writeComponents()/readModel() round-trip")
     }
 }
 
-TEST_CASE("OBJModelHandler::readModel() - model_name preserved")
-{
-    systems::io::OBJModelHandler io;
-    fs::path out = core::TempFile::instance().path().string() + "_name.obj";
-
-    ModelLayer layer;
-    std::vector<Index> componentIds = addMeshModelAndGetComponentIds(
-        layer,
-        std::make_unique<MeshData>(MakeSurfaceMesh()));
-
-    REQUIRE_NOTHROW(io.writeComponents(layer, componentIds, out));
-    REQUIRE(fs::exists(out));
-
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = io.readModel(out));
-    REQUIRE(payload.has_value());
-    REQUIRE(payload->model_name == out.filename().u8string());
-}
-
-TEST_CASE("OBJModelHandler::readModel() - optionally splits OBJ groups")
+TEST_CASE("OBJModelHandler::readComponents() - optionally splits OBJ groups")
 {
     systems::io::OBJModelHandler io;
     fs::path in = core::TempFile::instance().path().string() + "_groups.obj";
@@ -165,10 +145,10 @@ TEST_CASE("OBJModelHandler::readModel() - optionally splits OBJ groups")
 
     SECTION("默认合并面分组并复用共享点")
     {
-        const auto payload = io.readModel(in);
-        REQUIRE(payload.has_value());
-        REQUIRE(payload->components.size() == 1);
-        const auto& mesh = *payload->components[0]->mesh;
+        const auto read_components = io.readComponents(in);
+        REQUIRE(read_components.has_value());
+        REQUIRE(read_components->size() == 1);
+        const auto& mesh = *(*read_components)[0]->mesh;
         REQUIRE(mesh.vertex_count_ == 4);
         REQUIRE(mesh.face_vertices_offset_.size() == 4);
         CHECK(mesh.face_attributes_.at(expected_group_attribute_name) == std::vector<double> { 288.0, 376.0, 376.0 });
@@ -176,13 +156,13 @@ TEST_CASE("OBJModelHandler::readModel() - optionally splits OBJ groups")
 
     SECTION("显式指定按 g 拆分")
     {
-        const auto payload = io.readModel(in, true);
-        REQUIRE(payload.has_value());
-        REQUIRE(payload->components.size() == 2);
+        const auto read_components = io.readComponents(in, true);
+        REQUIRE(read_components.has_value());
+        REQUIRE(read_components->size() == 2);
 
         // 每个组件只持有组内实际引用的顶点，面使用组件内局部索引。
-        const auto& first = payload->components[0];
-        const auto& second = payload->components[1];
+        const auto& first = (*read_components)[0];
+        const auto& second = (*read_components)[1];
         REQUIRE(first->name == "patch_288");
         REQUIRE(second->name == "patch_376");
         REQUIRE(first->mesh->face_vertices_offset_.size() == 2);

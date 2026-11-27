@@ -6,7 +6,6 @@
 #include "GmshModelHandler.h"
 #include "MeshData.h"
 #include "ModelLayer.h"
-#include "ModelPayload.h"
 #include "TempFile.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -127,18 +126,18 @@ MeshData makeMixedMesh()
 }
 
 /**
- * @brief 读回文件并返回 payload 本体
+ * @brief 读回文件并保留组件所有权
  *
- * 按值返回：组件由 unique_ptr 持有，返回裸指针会随局部 payload 析构而悬空。
+ * 按值返回：组件由 unique_ptr 持有，返回裸指针会随局部组件列表析构而悬空。
  */
-ModelPayload requireReadPayload(systems::io::GmshModelHandler& handler, const fs::path& path)
+ComponentDatas requireReadComponents(systems::io::GmshModelHandler& handler, const fs::path& path)
 {
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = handler.readModel(path));
-    REQUIRE(payload.has_value());
-    REQUIRE(!payload->components.empty());
-    REQUIRE(payload->components.front()->mesh);
-    return std::move(*payload);
+    std::optional<ComponentDatas> read_components;
+    REQUIRE_NOTHROW(read_components = handler.readComponents(path));
+    REQUIRE(read_components.has_value());
+    REQUIRE(!read_components->empty());
+    REQUIRE(read_components->front()->mesh);
+    return std::move(*read_components);
 }
 } // namespace
 
@@ -148,8 +147,8 @@ TEST_CASE("GmshModelHandler reads msh 2.2 with arbitrary node tags")
     const fs::path input = core::TempFile::instance().path().string() + "_read22.msh";
 
     writeFile(input, kMsh2_2);
-    const ModelPayload payload = requireReadPayload(handler, input);
-    const MeshData* mesh = payload.components.front()->mesh.get();
+    const ComponentDatas read_components = requireReadComponents(handler, input);
+    const MeshData* mesh = read_components.front()->mesh.get();
 
     // 文件 tag 3,1,4,7,9 按出现顺序换算为局部点 0..4
     REQUIRE(mesh->vertex_count_ == 5);
@@ -174,8 +173,8 @@ TEST_CASE("GmshModelHandler reads msh 4.1 with entity blocks")
     const fs::path input = core::TempFile::instance().path().string() + "_read41.msh";
 
     writeFile(input, kMsh4_1);
-    const ModelPayload payload = requireReadPayload(handler, input);
-    const MeshData* mesh = payload.components.front()->mesh.get();
+    const ComponentDatas read_components = requireReadComponents(handler, input);
+    const MeshData* mesh = read_components.front()->mesh.get();
 
     // 两个 block 共 8 点：block1 tag 1..4（局部 0..3），block2 tag 5..8（局部 4..7）
     REQUIRE(mesh->vertex_count_ == 8);
@@ -197,7 +196,7 @@ TEST_CASE("GmshModelHandler rejects unsupported and corrupt files")
     {
         const fs::path input = core::TempFile::instance().path().string() + "_bin.msh";
         writeFile(input, "$MeshFormat\n4.1 1 8\n$EndMeshFormat\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("unknown node tag reference")
@@ -207,7 +206,7 @@ TEST_CASE("GmshModelHandler rejects unsupported and corrupt files")
             "$MeshFormat\n2.2 0 8\n$EndMeshFormat\n"
             "$Nodes\n1\n1 0 0 0\n$EndNodes\n"
             "$Elements\n1\n1 2 2 0 0 1 2 3\n$EndElements\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("element node list truncated")
@@ -217,7 +216,7 @@ TEST_CASE("GmshModelHandler rejects unsupported and corrupt files")
             "$MeshFormat\n2.2 0 8\n$EndMeshFormat\n"
             "$Nodes\n3\n1 0 0 0\n2 1 0 0\n3 0 1 0\n$EndNodes\n"
             "$Elements\n1\n1 2 0 1 2\n$EndElements\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("no element records")
@@ -227,7 +226,7 @@ TEST_CASE("GmshModelHandler rejects unsupported and corrupt files")
             "$MeshFormat\n2.2 0 8\n$EndMeshFormat\n"
             "$Nodes\n1\n1 0 0 0\n$EndNodes\n"
             "$Elements\n0\n$EndElements\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("only point element records")
@@ -243,7 +242,7 @@ TEST_CASE("GmshModelHandler rejects unsupported and corrupt files")
             "2 15 2 0 0 2\n"
             "3 15 2 0 0 3\n"
             "$EndElements\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("4.1 only point element block")
@@ -254,13 +253,13 @@ TEST_CASE("GmshModelHandler rejects unsupported and corrupt files")
             "$Nodes\n1 3 1 3\n2 1 0 3\n1\n2\n3\n"
             "0 0 0\n1 0 0\n0 1 0\n$EndNodes\n"
             "$Elements\n1 3 1 3\n2 1 15 3\n1 1\n2 2\n3 3\n$EndElements\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("missing file")
     {
         const fs::path input = core::TempFile::instance().path().string() + "_missing.msh";
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("2.2 declared node count exceeds file size")
@@ -270,7 +269,7 @@ TEST_CASE("GmshModelHandler rejects unsupported and corrupt files")
         writeFile(input,
             "$MeshFormat\n2.2 0 8\n$EndMeshFormat\n"
             "$Nodes\n999999999999999\n$EndNodes\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("4.1 block entry count exceeds file size")
@@ -279,7 +278,7 @@ TEST_CASE("GmshModelHandler rejects unsupported and corrupt files")
         writeFile(input,
             "$MeshFormat\n4.1 0 8\n$EndMeshFormat\n"
             "$Nodes\n1 999999999999999 1 1\n2 1 0 999999999999999\n$EndNodes\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 }
 
@@ -297,8 +296,8 @@ TEST_CASE("GmshModelHandler skips high-order elements but keeps the rest")
         "2 2 2 0 0 1 2 3\n"
         "$EndElements\n");
 
-    const ModelPayload payload = requireReadPayload(handler, input);
-    const MeshData* mesh = payload.components.front()->mesh.get();
+    const ComponentDatas read_components = requireReadComponents(handler, input);
+    const MeshData* mesh = read_components.front()->mesh.get();
     REQUIRE(mesh->face_vertices_ == std::vector<Index> { 0, 1, 2 });
     REQUIRE(mesh->solid_types_.empty());
 }
@@ -322,8 +321,8 @@ TEST_CASE("GmshModelHandler reads version 2/2.0 headers and skips post-view sect
     {
         const fs::path input = core::TempFile::instance().path().string() + "_v2int.msh";
         writeFile(input, "$MeshFormat\n2 0 8\n$EndMeshFormat\n" + body);
-        const ModelPayload payload = requireReadPayload(handler, input);
-        const MeshData* mesh = payload.components.front()->mesh.get();
+        const ComponentDatas read_components = requireReadComponents(handler, input);
+        const MeshData* mesh = read_components.front()->mesh.get();
         REQUIRE(mesh->vertex_count_ == 3);
         REQUIRE(mesh->face_vertices_ == std::vector<Index> { 0, 1, 2 });
     }
@@ -332,8 +331,8 @@ TEST_CASE("GmshModelHandler reads version 2/2.0 headers and skips post-view sect
     {
         const fs::path input = core::TempFile::instance().path().string() + "_v2dec.msh";
         writeFile(input, "$MeshFormat\n2.0 0 8\n$EndMeshFormat\n" + body);
-        const ModelPayload payload = requireReadPayload(handler, input);
-        const MeshData* mesh = payload.components.front()->mesh.get();
+        const ComponentDatas read_components = requireReadComponents(handler, input);
+        const MeshData* mesh = read_components.front()->mesh.get();
         REQUIRE(mesh->vertex_count_ == 3);
         REQUIRE(mesh->face_vertices_ == std::vector<Index> { 0, 1, 2 });
     }
@@ -351,8 +350,8 @@ TEST_CASE("GmshModelHandler writeComponents round-trips a mixed mesh")
     REQUIRE(fs::exists(out));
 
     // 写出为 2.2（tag 连续 1 基），读回后边/面/体三类单元完整还原
-    const ModelPayload payload = requireReadPayload(handler, out);
-    const MeshData* mesh = payload.components.front()->mesh.get();
+    const ComponentDatas read_components = requireReadComponents(handler, out);
+    const MeshData* mesh = read_components.front()->mesh.get();
     REQUIRE(mesh->vertex_count_ == 4);
     REQUIRE(mesh->edge_vertices_ == std::vector<Index> { 0, 1 });
     REQUIRE(mesh->face_vertices_offset_ == std::vector<Index> { 0, 3 });
@@ -376,8 +375,8 @@ TEST_CASE("GmshModelHandler writeComponents merges components with point offset"
     REQUIRE_NOTHROW(handler.writeComponents(layer, component_ids, out));
     REQUIRE(fs::exists(out));
 
-    const ModelPayload payload = requireReadPayload(handler, out);
-    const MeshData* mesh = payload.components.front()->mesh.get();
+    const ComponentDatas read_components = requireReadComponents(handler, out);
+    const MeshData* mesh = read_components.front()->mesh.get();
     REQUIRE(mesh->vertex_count_ == 8);
     REQUIRE(mesh->solid_types_.size() == 2);
     // 第二个组件的四面体引用偏移后的点（4..7）

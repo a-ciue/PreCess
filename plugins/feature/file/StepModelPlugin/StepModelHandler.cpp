@@ -3,6 +3,7 @@
  * @author 张家僮(htxz_6a6@163.com)
  */
 #include "StepModelHandler.h"
+#include "Core.h"
 #include "GeometryData.h"
 #include "ModelData.h"
 #include "StepXdeComponentBuilder.h"
@@ -20,7 +21,7 @@
 
 namespace systems::io {
 
-std::optional<ModelPayload> StepModelHandler::readModel(const fs::path& path)
+std::optional<ComponentDatas> StepModelHandler::readComponents(const fs::path& path)
 {
     Handle(TDocStd_Document) doc;
     Handle(XCAFApp_Application)::DownCast(XCAFApp_Application::GetApplication())
@@ -28,18 +29,18 @@ std::optional<ModelPayload> StepModelHandler::readModel(const fs::path& path)
 
     STEPCAFControl_Reader reader;
     // 使用UTF-8编码字符串路径，配合C++17 std::filesystem处理中文路径
-    IFSelect_ReturnStatus stat = reader.ReadFile(pathUtf8(path).c_str());
+    IFSelect_ReturnStatus stat = reader.ReadFile(core::pathUtf8(path).c_str());
     if (stat != IFSelect_RetDone) {
-        spdlog::error("Failed to read STEP file: {}", path.string());
+        spdlog::error("Failed to read STEP file: {}", core::pathUtf8(path));
         return std::nullopt;
     }
 
     if (!reader.Transfer(doc)) {
-        spdlog::error("Failed to transfer STEP file: {}", path.string());
+        spdlog::error("Failed to transfer STEP file: {}", core::pathUtf8(path));
         return std::nullopt;
     }
 
-    return StepXdeComponentBuilder::buildModelData(*doc, path.filename().u8string());
+    return StepXdeComponentBuilder::buildComponents(*doc);
 }
 
 void StepModelHandler::writeComponents(const ModelLayer& mgr,
@@ -95,19 +96,19 @@ void StepModelHandler::writeComponents(const ModelLayer& mgr,
         return;
     }
 
-    std::ofstream of(path.string()); // 用 string 保守兼容
+    std::ofstream of(path);
     if (!of) {
-        spdlog::error("StepModelHandler: cannot open output file {}", path.string());
+        spdlog::error("StepModelHandler: cannot open output file {}", core::pathUtf8(path));
         return;
     }
 
     IFSelect_ReturnStatus writeStatus = writer.WriteStream(of);
     if (writeStatus != IFSelect_RetDone) {
-        spdlog::error("StepModelHandler: Failed to write STEP file: {}", path.string());
+        spdlog::error("StepModelHandler: Failed to write STEP file: {}", core::pathUtf8(path));
         return;
     }
 
-    spdlog::info("StepModelHandler: Successfully wrote STEP file: {}", path.string());
+    spdlog::info("StepModelHandler: Successfully wrote STEP file: {}", core::pathUtf8(path));
 }
 
 }

@@ -23,7 +23,7 @@ public:
         if (!split_groups)
             throw std::invalid_argument("OBJ 分组选项无效。");
         return file::importModels(context, "Wavefront .obj file", [split_groups = *split_groups](const std::filesystem::path& path) {
-            return io::OBJModelHandler().readModel(path, split_groups);
+            return io::OBJModelHandler().readComponents(path, split_groups);
         });
     }
 };

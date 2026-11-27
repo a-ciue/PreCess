@@ -11,6 +11,7 @@
  * 写出仅支持 ASCII（法向按顶点几何重算，退化面写 0）。
  */
 #include "StlModelHandler.h"
+#include "Core.h"
 #include "StlPointHash.h"
 
 #include "ComponentData.h"
@@ -276,7 +277,7 @@ bool writeAsciiStl(const std::filesystem::path& path, const MeshData& mesh)
 {
     std::ofstream output(path, std::ios::binary | std::ios::trunc);
     if (!output) {
-        spdlog::error("StlModelHandler: failed to open file '{}' for writing", path.string());
+        spdlog::error("StlModelHandler: failed to open file '{}' for writing", core::pathUtf8(path));
         return false;
     }
 
@@ -305,12 +306,12 @@ bool writeAsciiStl(const std::filesystem::path& path, const MeshData& mesh)
 
     output.flush();
     if (!output) {
-        spdlog::error("StlModelHandler: failed to write file '{}'", path.string());
+        spdlog::error("StlModelHandler: failed to write file '{}'", core::pathUtf8(path));
         return false;
     }
 
     spdlog::info("StlModelHandler: wrote STL file '{}' ({} vertices, {} facets)",
-        path.string(), mesh.vertex_positions_.size(), face_count);
+        core::pathUtf8(path), mesh.vertex_positions_.size(), face_count);
     return true;
 }
 
@@ -318,7 +319,7 @@ bool writeAsciiStl(const std::filesystem::path& path, const MeshData& mesh)
 
 namespace systems::io {
 
-std::optional<ModelPayload> StlModelHandler::readModel(const fs::path& path)
+std::optional<ComponentDatas> StlModelHandler::readComponents(const fs::path& path)
 {
     // STL 只承载点与三角形面，读入结果是一个网格组件
     auto mesh = std::make_unique<MeshData>();
@@ -327,7 +328,7 @@ std::optional<ModelPayload> StlModelHandler::readModel(const fs::path& path)
         // 二进制读入整个文件：ASCII/二进制两种布局共用一份字节流
         std::ifstream input(path, std::ios::binary);
         if (!input) {
-            spdlog::error("StlModelHandler: failed to open file '{}'", path.string());
+            spdlog::error("StlModelHandler: failed to open file '{}'", core::pathUtf8(path));
             return std::nullopt;
         }
         const std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(input)),
@@ -344,13 +345,13 @@ std::optional<ModelPayload> StlModelHandler::readModel(const fs::path& path)
             ok = readAscii(text, *mesh);
         }
         if (!ok) {
-            spdlog::error("StlModelHandler: failed to read STL file: {}", path.string());
+            spdlog::error("StlModelHandler: failed to read STL file: {}", core::pathUtf8(path));
             return std::nullopt;
         }
     } catch (const std::exception& e) {
         // 整文件字节流拷贝与 ASCII 解析可能触发的 std::length_error / std::bad_alloc
         // 等在此兜底，不让异常逃逸出 IO 边界
-        spdlog::error("StlModelHandler: exception reading '{}': {}", path.string(), e.what());
+        spdlog::error("StlModelHandler: exception reading '{}': {}", core::pathUtf8(path), e.what());
         return std::nullopt;
     }
 
@@ -362,7 +363,7 @@ std::optional<ModelPayload> StlModelHandler::readModel(const fs::path& path)
     ComponentDatas components;
     components.push_back(std::move(component));
 
-    return ModelPayload { path.filename().u8string(), std::move(components) };
+    return components;
 }
 
 void StlModelHandler::writeComponents(const ModelLayer& mgr,
@@ -402,9 +403,9 @@ void StlModelHandler::writeComponents(const ModelLayer& mgr,
 
     merged.vertex_count_ = static_cast<Index>(merged.vertex_positions_.size());
     if (writeAsciiStl(path, merged)) {
-        spdlog::info("StlModelHandler: wrote STL file: {} (components_merged={})", path.string(), merged_count);
+        spdlog::info("StlModelHandler: wrote STL file: {} (components_merged={})", core::pathUtf8(path), merged_count);
     } else {
-        spdlog::error("StlModelHandler: failed to write STL file: {}", path.string());
+        spdlog::error("StlModelHandler: failed to write STL file: {}", core::pathUtf8(path));
     }
 }
 

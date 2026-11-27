@@ -5,7 +5,7 @@
 #ifndef OBJ_MODEL_HANDLER_H
 #define OBJ_MODEL_HANDLER_H
 #include "Core.h"
-#include "ModelPayload.h"
+#include "ComponentData.h"
 #include <filesystem>
 #include <optional>
 #include <vector>
@@ -23,7 +23,7 @@ class OBJModelHandler {
 public:
     OBJModelHandler() = default;
 
-    std::optional<ModelPayload> readModel(const fs::path& path, bool split_groups = false);
+    std::optional<ComponentDatas> readComponents(const fs::path& path, bool split_groups = false);
     void writeComponents(const ModelLayer& mgr,
         const std::vector<Index>& component_ids,
         const fs::path& path);

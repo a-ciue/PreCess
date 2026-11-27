@@ -18,7 +18,7 @@ public:
     std::any execute(FeatureContext& context) override
     {
         return file::importModels(context, "STEP. ISO 10303", [](const std::filesystem::path& path) {
-            return io::StepModelHandler().readModel(path);
+            return io::StepModelHandler().readComponents(path);
         });
     }
 };

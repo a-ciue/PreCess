@@ -3,6 +3,7 @@
  * @author 张家僮(htxz_6a6@163.com)
  */
 #include "MeshMeditModelHandler.h"
+#include "Core.h"
 #include "MeshData.h"
 #include "ModelData.h"
 #include "ModelLayer.h"
@@ -111,14 +112,14 @@ static bool appendComponentMeshToMerged(const ComponentData& comp,
     return true;
 }
 
-std::optional<ModelPayload> MeshMeditModelHandler::readModel(const fs::path& path)
+std::optional<ComponentDatas> MeshMeditModelHandler::readComponents(const fs::path& path)
 {
     // MeshData
     auto mesh_data = std::make_unique<MeshData>();
 
     const bool success = LibMeshbIO::read(path, *mesh_data);
     if (!success) {
-        spdlog::error("MeshMeditModelHandler: failed to read mesh from file: {}", path.string());
+        spdlog::error("MeshMeditModelHandler: failed to read mesh from file: {}", core::pathUtf8(path));
         return std::nullopt;
     }
 
@@ -130,7 +131,7 @@ std::optional<ModelPayload> MeshMeditModelHandler::readModel(const fs::path& pat
     ComponentDatas comps;
     comps.push_back(std::move(c));
 
-    return ModelPayload{path.filename().u8string(), std::move(comps)};
+    return comps;
 }
 
 void MeshMeditModelHandler::writeComponents(const ModelLayer& mgr,
@@ -178,7 +179,7 @@ void MeshMeditModelHandler::writeComponents(const ModelLayer& mgr,
     merged.vertex_count_ = static_cast<Index>(merged.vertex_positions_.size());
 
     // 2) 调 libmeshb 写出
-    const std::string path_str = path.string();
+    const std::string path_str = core::pathUtf8(path);
     const int64_t write_idx = GmfOpenMesh(path_str.c_str(), GmfWrite, version, dimension);
     if (!write_idx) {
         spdlog::error("MeshMeditModelHandler: Failed to create mesh file: {}", path_str);

@@ -18,7 +18,7 @@ public:
     std::any execute(FeatureContext& context) override
     {
         return file::importModels(context, "STL stereolithography triangle mesh file", [](const std::filesystem::path& path) {
-            return io::StlModelHandler().readModel(path);
+            return io::StlModelHandler().readComponents(path);
         });
     }
 };

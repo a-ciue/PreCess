@@ -5,7 +5,6 @@
 #include "ComponentData.h"
 #include "MeshData.h"
 #include "ModelLayer.h"
-#include "ModelPayload.h"
 #include "StlModelHandler.h"
 #include "StlPointHash.h"
 #include "TempFile.h"
@@ -113,18 +112,18 @@ MeshData makeSquareMesh(double offset_x)
 }
 
 /**
- * @brief 读回文件并返回 payload 本体
+ * @brief 读回文件并保留组件所有权
  *
- * 按值返回：组件由 unique_ptr 持有，返回裸指针会随局部 payload 析构而悬空。
+ * 按值返回：组件由 unique_ptr 持有，返回裸指针会随局部组件列表析构而悬空。
  */
-ModelPayload requireReadPayload(systems::io::StlModelHandler& handler, const fs::path& path)
+ComponentDatas requireReadComponents(systems::io::StlModelHandler& handler, const fs::path& path)
 {
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = handler.readModel(path));
-    REQUIRE(payload.has_value());
-    REQUIRE(!payload->components.empty());
-    REQUIRE(payload->components.front()->mesh);
-    return std::move(*payload);
+    std::optional<ComponentDatas> read_components;
+    REQUIRE_NOTHROW(read_components = handler.readComponents(path));
+    REQUIRE(read_components.has_value());
+    REQUIRE(!read_components->empty());
+    REQUIRE(read_components->front()->mesh);
+    return std::move(*read_components);
 }
 } // namespace
 
@@ -173,8 +172,8 @@ TEST_CASE("StlModelHandler welds binary vertices with signed zero coordinates")
     bytes.append(negative, 84, std::string::npos);
     writeFile(input, bytes);
 
-    const ModelPayload payload = requireReadPayload(handler, input);
-    const MeshData& mesh = *payload.components.front()->mesh;
+    const ComponentDatas read_components = requireReadComponents(handler, input);
+    const MeshData& mesh = *read_components.front()->mesh;
     REQUIRE(mesh.vertex_count_ == 3);
     REQUIRE(mesh.face_vertices_ == std::vector<Index> { 0, 1, 2, 0, 1, 2 });
     REQUIRE(mesh.face_vertices_offset_ == std::vector<Index> { 0, 3, 6 });
@@ -186,8 +185,8 @@ TEST_CASE("StlModelHandler reads ASCII STL and welds shared vertices")
     const fs::path input = core::TempFile::instance().path().string() + "_read.stl";
 
     writeFile(input, kSquareAsciiStl);
-    const ModelPayload payload = requireReadPayload(handler, input);
-    const MeshData* mesh = payload.components.front()->mesh.get();
+    const ComponentDatas read_components = requireReadComponents(handler, input);
+    const MeshData* mesh = read_components.front()->mesh.get();
 
     // soup 6 顶点按坐标精确焊接为 4 顶点，面连通性保持 2 个三角形
     REQUIRE(mesh->vertex_count_ == 4);
@@ -202,8 +201,8 @@ TEST_CASE("StlModelHandler reads binary STL with welded vertices")
     const fs::path input = core::TempFile::instance().path().string() + "_bin.stl";
 
     writeFile(input, makeBinaryStl(0.0f, 0.0f));
-    const ModelPayload payload = requireReadPayload(handler, input);
-    const MeshData* mesh = payload.components.front()->mesh.get();
+    const ComponentDatas read_components = requireReadComponents(handler, input);
+    const MeshData* mesh = read_components.front()->mesh.get();
     REQUIRE(mesh->vertex_count_ == 3);
     REQUIRE(mesh->vertex_positions_[1] == std::array<double, 3> { 1.0, 0.0, 0.0 });
     REQUIRE(mesh->face_vertices_offset_ == std::vector<Index> { 0, 3 });
@@ -225,7 +224,7 @@ TEST_CASE("StlModelHandler rejects corrupt files")
             "    endloop\r\n"
             "  endfacet\r\n"
             "endsolid x\r\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("bad vertex coordinates")
@@ -241,14 +240,14 @@ TEST_CASE("StlModelHandler rejects corrupt files")
             "    endloop\r\n"
             "  endfacet\r\n"
             "endsolid x\r\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("no facet record")
     {
         const fs::path input = core::TempFile::instance().path().string() + "_nofacet.stl";
         writeFile(input, "solid x\r\nendsolid x\r\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("binary size mismatch")
@@ -256,13 +255,13 @@ TEST_CASE("StlModelHandler rejects corrupt files")
         const fs::path input = core::TempFile::instance().path().string() + "_badsize.stl";
         const std::string good = makeBinaryStl(0.0f, 0.0f);
         writeFile(input, good.substr(0, good.size() - 10)); // 布局自洽性破坏且非 ASCII
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("missing file")
     {
         const fs::path input = core::TempFile::instance().path().string() + "_missing.stl";
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 }
 
@@ -278,8 +277,8 @@ TEST_CASE("StlModelHandler writeComponents round-trips a triangle mesh")
     REQUIRE(fs::exists(out));
 
     // 写出为 ASCII，读回后焊接应恰好还原共享顶点的 4 点 2 三角形
-    const ModelPayload payload = requireReadPayload(handler, out);
-    const MeshData* mesh = payload.components.front()->mesh.get();
+    const ComponentDatas read_components = requireReadComponents(handler, out);
+    const MeshData* mesh = read_components.front()->mesh.get();
     REQUIRE(mesh->vertex_count_ == 4);
     REQUIRE(mesh->face_vertices_.size() == 6);
     REQUIRE(mesh->face_vertices_offset_ == std::vector<Index> { 0, 3, 6 });
@@ -302,8 +301,8 @@ TEST_CASE("StlModelHandler writeComponents merges components with point offset")
     REQUIRE_NOTHROW(handler.writeComponents(layer, component_ids, out));
     REQUIRE(fs::exists(out));
 
-    const ModelPayload payload = requireReadPayload(handler, out);
-    const MeshData* mesh = payload.components.front()->mesh.get();
+    const ComponentDatas read_components = requireReadComponents(handler, out);
+    const MeshData* mesh = read_components.front()->mesh.get();
     REQUIRE(mesh->vertex_count_ == 8);
     REQUIRE(mesh->face_vertices_offset_ == std::vector<Index> { 0, 3, 6, 9, 12 });
 }

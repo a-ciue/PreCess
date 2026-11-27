@@ -3,6 +3,7 @@
  * @author 张家僮(htxz_6a6@163.com)
  */
 #include "OBJModelHandler.h"
+#include "Core.h"
 #include "MeshData.h"
 #include "ModelData.h"
 #include "ObjMeshIO.h"
@@ -12,14 +13,9 @@
 #include <fstream>
 
 namespace systems::io {
-std::optional<ModelPayload> OBJModelHandler::readModel(const fs::path& path, bool split_groups)
+std::optional<ComponentDatas> OBJModelHandler::readComponents(const fs::path& path, bool split_groups)
 {
-    auto comps = ObjMeshIO::loadFromFile(path, split_groups);
-    if (!comps) {
-        return std::nullopt;
-    }
-
-    return ModelPayload{ path.filename().u8string(), std::move(*comps) };
+    return ObjMeshIO::loadFromFile(path, split_groups);
 }
 
 void OBJModelHandler::writeComponents(const ModelLayer& mgr,
@@ -28,7 +24,7 @@ void OBJModelHandler::writeComponents(const ModelLayer& mgr,
 {
     std::ofstream ofs(path);
     if (!ofs) {
-        spdlog::error("OBJModelHandler: failed to open output file: {}", path.string());
+        spdlog::error("OBJModelHandler: failed to open output file: {}", core::pathUtf8(path));
         return;
     }
 

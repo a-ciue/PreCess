@@ -18,7 +18,7 @@ public:
     std::any execute(FeatureContext& context) override
     {
         return file::importModels(context, "OFF file format", [](const std::filesystem::path& path) {
-            return io::OffModelHandler().readModel(path);
+            return io::OffModelHandler().readComponents(path);
         });
     }
 };

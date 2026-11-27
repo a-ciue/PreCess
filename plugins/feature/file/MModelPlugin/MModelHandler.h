@@ -5,7 +5,7 @@
 #ifndef M_MODEL_HANDLER_H
 #define M_MODEL_HANDLER_H
 #include "Core.h"
-#include "ModelPayload.h"
+#include "ComponentData.h"
 #include <filesystem>
 #include <optional>
 #include <vector>
@@ -39,7 +39,7 @@ public:
      * @return 成功返回模型数据；打开、读取或装配失败时记录错误并返回 std::nullopt
      * @note 插件入口捕获内部标准异常及未知异常，不将读取异常传递到宿主 DLL 边界外。
      */
-    std::optional<ModelPayload> readModel(const fs::path& path);
+    std::optional<ComponentDatas> readComponents(const fs::path& path);
     void writeComponents(const ModelLayer& mgr,
         const std::vector<Index>& component_ids,
         const fs::path& path);

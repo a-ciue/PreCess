@@ -18,7 +18,7 @@ public:
     std::any execute(FeatureContext& context) override
     {
         return file::importModels(context, "Stanford PLY file", [](const std::filesystem::path& path) {
-            return io::PlyModelHandler().readModel(path);
+            return io::PlyModelHandler().readComponents(path);
         });
     }
 };

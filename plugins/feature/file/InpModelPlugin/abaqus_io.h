@@ -1,5 +1,6 @@
 #pragma once
 
+#include <filesystem>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -21,7 +22,7 @@ struct Mesh_meshIO {
 };
 
 // Read Abaqus .inp file and return Mesh
-Mesh_meshIO read_abaqus(const std::string& filename);
+Mesh_meshIO read_abaqus(const std::filesystem::path& filename);
 
 // Write Mesh to Abaqus .inp
-void write_abaqus(const std::string& filename, const Mesh_meshIO& mesh, const std::string& float_fmt = "%.16e", bool translate_cell_names = true);
+void write_abaqus(const std::filesystem::path& filename, const Mesh_meshIO& mesh, const std::string& float_fmt = "%.16e", bool translate_cell_names = true);

@@ -7,8 +7,9 @@
 #include "FeatureContext.h"
 #include "FeatureParams.h"
 #include "FeatureRegistrar.h"
+#include "ModelData.h"
 #include "ModelLayer.h"
-#include "ModelPayload.h"
+#include "Core.h"
 #include "Selection.h"
 
 #include <any>
@@ -27,8 +28,8 @@ namespace file {
         registrar.addParameter({ ArgTypeEnum::Paths, "输入文件", "", "请选择文件路径" });
     }
 
-    template <typename ReadModel>
-    std::any importModels(FeatureContext& context, const std::string& label, ReadModel read)
+    template <typename ReadComponents>
+    std::any importModels(FeatureContext& context, const std::string& label, ReadComponents read)
     {
         const auto* paths = context.params.value(0).get<ArgTypeEnum::Paths>();
         if (!paths || paths->empty())
@@ -38,11 +39,11 @@ namespace file {
             models.reserve(paths.size());
             for (std::size_t index = 0; index < paths.size(); ++index) {
                 const auto& path = paths[index];
-                const auto path_text = pathUtf8(path);
+                const auto path_text = core::pathUtf8(path);
                 report(static_cast<double>(index) / paths.size(), path_text);
-                auto payload = read(path);
-                if (payload)
-                    models.push_back(std::move(*payload));
+                auto components = read(path);
+                if (components)
+                    models.push_back({ core::pathUtf8(path.filename()), std::move(*components) });
                 else
                     spdlog::warn("文件解析失败，已跳过 {}", path_text);
             }

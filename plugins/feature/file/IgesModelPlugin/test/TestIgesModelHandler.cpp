@@ -8,7 +8,6 @@
 #include "GeometryData.h"
 #include "MeshData.h"
 #include "ModelLayer.h"
-#include "ModelPayload.h"
 #include "TempFile.h"
 
 #include <BRepGProp.hxx>
@@ -63,12 +62,12 @@ static std::vector<Index> addModelAndGetComponentIds(
     return componentIds;
 }
 
-static void requireReadableGeometryModel(const ModelPayload& payload)
+static void requireReadableGeometryModel(const ComponentDatas& read_components)
 {
-    REQUIRE(!payload.components.empty());
+    REQUIRE(!read_components.empty());
 
     bool hasValidGeometry = false;
-    for (const auto& component : payload.components) {
+    for (const auto& component : read_components) {
         if (component
             && component->geometry
             && component->geometry->rootShape
@@ -87,7 +86,7 @@ static void requireReadableGeometryModel(const ModelPayload& payload)
 /**
  * @brief 创建测试：英文路径下立方体读写回环测试
  */
-TEST_CASE("IgesModelHandler::writeComponents()/readModel() - English path")
+TEST_CASE("IgesModelHandler::writeComponents()/readComponents() - English path")
 {
     systems::io::IgesModelHandler io;
     ModelLayer layer;
@@ -107,18 +106,18 @@ TEST_CASE("IgesModelHandler::writeComponents()/readModel() - English path")
     REQUIRE(fs::exists(out));
 
     // 步骤4: 读取 IGES 文件
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = io.readModel(out));
-    REQUIRE(payload.has_value());
+    std::optional<ComponentDatas> read_components;
+    REQUIRE_NOTHROW(read_components = io.readComponents(out));
+    REQUIRE(read_components.has_value());
 
     // 步骤5: 验证读取到有效的组件化 Geometry 几何
-    requireReadableGeometryModel(*payload);
+    requireReadableGeometryModel(*read_components);
 }
 
 /**
  * @brief 创建测试：中文文件名（仅文件名含中文）
  */
-TEST_CASE("IgesModelHandler::writeComponents()/readModel() - Chinese filename")
+TEST_CASE("IgesModelHandler::writeComponents()/readComponents() - Chinese filename")
 {
     systems::io::IgesModelHandler io;
     ModelLayer layer;
@@ -141,18 +140,18 @@ TEST_CASE("IgesModelHandler::writeComponents()/readModel() - Chinese filename")
     REQUIRE(fs::exists(out));
 
     // 步骤4: 读取 IGES 文件
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = io.readModel(out));
-    REQUIRE(payload.has_value());
+    std::optional<ComponentDatas> read_components;
+    REQUIRE_NOTHROW(read_components = io.readComponents(out));
+    REQUIRE(read_components.has_value());
 
     // 步骤5: 验证读取到有效的组件化 Geometry 几何
-    requireReadableGeometryModel(*payload);
+    requireReadableGeometryModel(*read_components);
 }
 
 /**
  * @brief 创建测试：中文完整路径（目录+文件名均含中文）
  */
-TEST_CASE("IgesModelHandler::writeComponents()/readModel() - Chinese full path")
+TEST_CASE("IgesModelHandler::writeComponents()/readComponents() - Chinese full path")
 {
     systems::io::IgesModelHandler io;
     ModelLayer layer;
@@ -176,18 +175,18 @@ TEST_CASE("IgesModelHandler::writeComponents()/readModel() - Chinese full path")
     REQUIRE(fs::exists(out));
 
     // 步骤4: 读取 IGES 文件
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = io.readModel(out));
-    REQUIRE(payload.has_value());
+    std::optional<ComponentDatas> read_components;
+    REQUIRE_NOTHROW(read_components = io.readComponents(out));
+    REQUIRE(read_components.has_value());
 
     // 步骤5: 验证读取到有效的组件化 Geometry 几何
-    requireReadableGeometryModel(*payload);
+    requireReadableGeometryModel(*read_components);
 }
 
 /**
  * @brief 创建测试：球体读写回环测试
  */
-TEST_CASE("IgesModelHandler::writeComponents()/readModel() - Sphere test")
+TEST_CASE("IgesModelHandler::writeComponents()/readComponents() - Sphere test")
 {
     systems::io::IgesModelHandler io;
     ModelLayer layer;
@@ -218,14 +217,14 @@ TEST_CASE("IgesModelHandler::writeComponents()/readModel() - Sphere test")
     CHECK(source_after.Mass() == Catch::Approx(expected.Mass()).epsilon(1e-12));
 
     // 步骤4: 读取 IGES 文件
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = io.readModel(out));
-    REQUIRE(payload.has_value());
+    std::optional<ComponentDatas> read_components;
+    REQUIRE_NOTHROW(read_components = io.readComponents(out));
+    REQUIRE(read_components.has_value());
 
     // 步骤5: 验证读取到有效的组件化 Geometry 几何
-    requireReadableGeometryModel(*payload);
+    requireReadableGeometryModel(*read_components);
     double volume = 0.0;
-    for (const auto& component : payload->components) {
+    for (const auto& component : *read_components) {
         GProp_GProps actual;
         BRepGProp::VolumeProperties(*component->geometry->rootShape, actual);
         volume += actual.Mass();

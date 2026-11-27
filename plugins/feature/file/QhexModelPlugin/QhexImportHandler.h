@@ -18,7 +18,7 @@ public:
     std::any execute(FeatureContext& context) override
     {
         return file::importModels(context, "Qhex hexahedral mesh file", [](const std::filesystem::path& path) {
-            return io::QhexModelHandler().readModel(path);
+            return io::QhexModelHandler().readComponents(path);
         });
     }
 };

@@ -3,7 +3,6 @@
 #include "ComponentData.h"
 #include "MeshData.h"
 #include "ModelLayer.h"
-#include "ModelPayload.h"
 #include "TempFile.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -66,9 +65,9 @@ static std::vector<Index> addMeshModelAndGetComponentIds(
     return componentIds;
 }
 
-static const MeshData* requireReadableMeshModel(const ModelPayload& payload)
+static const MeshData* requireReadableMeshModel(const ComponentDatas& read_components)
 {
-    const auto& components = payload.components;
+    const auto& components = read_components;
     REQUIRE(!components.empty());
 
     for (const auto& component : components) {
@@ -89,9 +88,9 @@ TEST_CASE("PlyModelHandler ReadWrite simple.ply")
     fs::path infile = dir / "simple.ply";
     REQUIRE(fs::exists(infile));
 
-    std::optional<ModelPayload> payload = handler.readModel(infile);
-    REQUIRE(payload.has_value());
-    const MeshData* mesh = requireReadableMeshModel(*payload);
+    std::optional<ComponentDatas> read_components = handler.readComponents(infile);
+    REQUIRE(read_components.has_value());
+    const MeshData* mesh = requireReadableMeshModel(*read_components);
     REQUIRE(mesh != nullptr);
 
     REQUIRE(mesh->vertex_positions_.size() == 5u);
@@ -114,9 +113,9 @@ TEST_CASE("PlyModelHandler ReadWrite simple.ply")
     REQUIRE_NOTHROW(handler.writeComponents(layer, componentIds, out));
     REQUIRE(fs::exists(out));
 
-    std::optional<ModelPayload> payload2 = handler.readModel(out);
-    REQUIRE(payload2.has_value());
-    const MeshData* mesh2 = requireReadableMeshModel(*payload2);
+    std::optional<ComponentDatas> round_trip_components = handler.readComponents(out);
+    REQUIRE(round_trip_components.has_value());
+    const MeshData* mesh2 = requireReadableMeshModel(*round_trip_components);
     REQUIRE(mesh2 != nullptr);
 
     REQUIRE(meshes_equal(*mesh, *mesh2));
@@ -129,9 +128,9 @@ TEST_CASE("PlyModelHandler ReadWrite test.ply")
     fs::path infile = dir / "test.ply";
     REQUIRE(fs::exists(infile));
 
-    std::optional<ModelPayload> payload = handler.readModel(infile);
-    REQUIRE(payload.has_value());
-    const MeshData* mesh = requireReadableMeshModel(*payload);
+    std::optional<ComponentDatas> read_components = handler.readComponents(infile);
+    REQUIRE(read_components.has_value());
+    const MeshData* mesh = requireReadableMeshModel(*read_components);
     REQUIRE(mesh != nullptr);
 
     REQUIRE(mesh->vertex_positions_.size() == 10u);
@@ -153,15 +152,15 @@ TEST_CASE("PlyModelHandler ReadWrite test.ply")
     REQUIRE_NOTHROW(handler.writeComponents(layer, componentIds, out));
     REQUIRE(fs::exists(out));
 
-    std::optional<ModelPayload> payload2 = handler.readModel(out);
-    REQUIRE(payload2.has_value());
-    const MeshData* mesh2 = requireReadableMeshModel(*payload2);
+    std::optional<ComponentDatas> round_trip_components = handler.readComponents(out);
+    REQUIRE(round_trip_components.has_value());
+    const MeshData* mesh2 = requireReadableMeshModel(*round_trip_components);
     REQUIRE(mesh2 != nullptr);
 
     REQUIRE(meshes_equal(*mesh, *mesh2));
 }
 
-TEST_CASE("PLY export preserves double coordinates in header and ASCII payload", "[ply][precision]")
+TEST_CASE("PLY export preserves double coordinates in header and ASCII read_components", "[ply][precision]")
 {
     const std::vector<std::array<double, 3>> expected {
         { 1.00000001, 0, 0 }, { 1.00000002, 0, 0 }, { 170.6367188, 1, -0.12345678901234567 }
@@ -179,9 +178,9 @@ TEST_CASE("PLY export preserves double coordinates in header and ASCII payload",
     std::ifstream file(path);
     const std::string text((std::istreambuf_iterator<char>(file)), {});
     CHECK(text.find("property double x") != std::string::npos);
-    const auto payload = handler.readModel(path);
-    REQUIRE(payload.has_value());
-    const auto* result = requireReadableMeshModel(*payload);
+    const auto read_components = handler.readComponents(path);
+    REQUIRE(read_components.has_value());
+    const auto* result = requireReadableMeshModel(*read_components);
     CHECK(result->vertex_positions_ == expected);
     CHECK(result->face_vertices_ == std::vector<Index> { 0, 1, 2 });
     CHECK(result->face_vertices_offset_ == std::vector<Index> { 0, 3 });

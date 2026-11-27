@@ -5,7 +5,6 @@
 #include "ComponentData.h"
 #include "MeshData.h"
 #include "ModelLayer.h"
-#include "ModelPayload.h"
 #include "QhexModelHandler.h"
 #include "TempFile.h"
 
@@ -69,18 +68,18 @@ std::vector<Index> addMeshComponent(ModelLayer& layer, std::unique_ptr<MeshData>
 }
 
 /**
- * @brief 读回文件并返回 payload 本体
+ * @brief 读回文件并保留组件所有权
  *
- * 按值返回：组件由 unique_ptr 持有，返回裸指针会随局部 payload 析构而悬空。
+ * 按值返回：组件由 unique_ptr 持有，返回裸指针会随局部组件列表析构而悬空。
  */
-ModelPayload requireReadPayload(systems::io::QhexModelHandler& handler, const fs::path& path)
+ComponentDatas requireReadComponents(systems::io::QhexModelHandler& handler, const fs::path& path)
 {
-    std::optional<ModelPayload> payload;
-    REQUIRE_NOTHROW(payload = handler.readModel(path));
-    REQUIRE(payload.has_value());
-    REQUIRE(!payload->components.empty());
-    REQUIRE(payload->components.front()->mesh);
-    return std::move(*payload);
+    std::optional<ComponentDatas> read_components;
+    REQUIRE_NOTHROW(read_components = handler.readComponents(path));
+    REQUIRE(read_components.has_value());
+    REQUIRE(!read_components->empty());
+    REQUIRE(read_components->front()->mesh);
+    return std::move(*read_components);
 }
 } // namespace
 
@@ -101,18 +100,14 @@ TEST_CASE("QhexModelHandler reads vertices and hexahedra with 1-based ids")
         "Vertex 8 0 1 1\r\n"
         "Hex 1 1 3 2 5 4 7 6 8\r\n");
 
-    const ModelPayload payload = requireReadPayload(handler, input);
-    const MeshData* mesh = payload.components.front()->mesh.get();
+    const ComponentDatas read_components = requireReadComponents(handler, input);
+    const MeshData* mesh = read_components.front()->mesh.get();
     REQUIRE(mesh->vertex_positions_.size() == 8);
     REQUIRE(mesh->vertex_count_ == 8);
     // 六面体引用的文件点 id 1,3,2,5,4,7,6,8 按出现顺序换算为局部点 0..7
     REQUIRE(mesh->solid_types_ == std::vector<unsigned char> { 12 });
     REQUIRE(mesh->solid_vertices_ == std::vector<Index> { 0, 1, 2, 3, 4, 5, 6, 7 });
     REQUIRE(mesh->solid_vertices_offset_ == std::vector<Index> { 0, 8 });
-    // 模型名取文件名（TempFile 路径随机，校验后缀）
-    const std::u8string suffix = u8"_read.qhex";
-    REQUIRE(payload.model_name.size() > suffix.size());
-    REQUIRE(payload.model_name.compare(payload.model_name.size() - suffix.size(), suffix.size(), suffix) == 0);
 }
 
 TEST_CASE("QhexModelHandler skips unknown keyword lines")
@@ -134,8 +129,8 @@ TEST_CASE("QhexModelHandler skips unknown keyword lines")
         "Face 1 1 2 3 4\n"
         "Hex 1 1 2 3 4 5 6 7 8\n");
 
-    const ModelPayload payload = requireReadPayload(handler, input);
-    const MeshData* mesh = payload.components.front()->mesh.get();
+    const ComponentDatas read_components = requireReadComponents(handler, input);
+    const MeshData* mesh = read_components.front()->mesh.get();
     REQUIRE(mesh->vertex_positions_.size() == 8);
     REQUIRE(mesh->solid_vertices_offset_ == std::vector<Index> { 0, 8 });
 }
@@ -158,48 +153,48 @@ TEST_CASE("QhexModelHandler rejects corrupt records")
     {
         const fs::path input = core::TempFile::instance().path().string() + "_badref.qhex";
         writeFile(input, cube_vertices + "Hex 1 1 2 3 4 5 6 7 99\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("duplicate vertex id")
     {
         const fs::path input = core::TempFile::instance().path().string() + "_dupvid.qhex";
         writeFile(input, cube_vertices + "Vertex 1 9 9 9\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("hex record truncated below 8 corners")
     {
         const fs::path input = core::TempFile::instance().path().string() + "_short.qhex";
         writeFile(input, cube_vertices + "Hex 1 1 2 3 4 5 6 7\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("vertex record missing coordinates")
     {
         const fs::path input = core::TempFile::instance().path().string() + "_badvert.qhex";
         writeFile(input, "Vertex 1 0 0\n" + cube_vertices.substr(cube_vertices.find("Vertex 2")) + "Hex 1 1 2 3 4 5 6 7 8\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("no hex records")
     {
         const fs::path input = core::TempFile::instance().path().string() + "_nohex.qhex";
         writeFile(input, cube_vertices);
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("empty file")
     {
         const fs::path input = core::TempFile::instance().path().string() + "_empty.qhex";
         writeFile(input, "\r\n");
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 
     SECTION("missing file")
     {
         const fs::path input = core::TempFile::instance().path().string() + "_missing.qhex";
-        REQUIRE_FALSE(handler.readModel(input).has_value());
+        REQUIRE_FALSE(handler.readComponents(input).has_value());
     }
 }
 
@@ -214,8 +209,8 @@ TEST_CASE("QhexModelHandler writeComponents round-trips a hexahedral mesh")
     REQUIRE_NOTHROW(handler.writeComponents(layer, component_ids, out));
     REQUIRE(fs::exists(out));
 
-    const ModelPayload payload = requireReadPayload(handler, out);
-    const MeshData* mesh = payload.components.front()->mesh.get();
+    const ComponentDatas read_components = requireReadComponents(handler, out);
+    const MeshData* mesh = read_components.front()->mesh.get();
     REQUIRE(mesh->vertex_positions_.size() == 8);
     REQUIRE(mesh->solid_types_ == std::vector<unsigned char> { 12 });
     REQUIRE(mesh->solid_vertices_ == std::vector<Index> { 0, 1, 2, 3, 4, 5, 6, 7 });
@@ -238,8 +233,8 @@ TEST_CASE("QhexModelHandler writeComponents merges components with point offset"
     REQUIRE_NOTHROW(handler.writeComponents(layer, component_ids, out));
     REQUIRE(fs::exists(out));
 
-    const ModelPayload payload = requireReadPayload(handler, out);
-    const MeshData* mesh = payload.components.front()->mesh.get();
+    const ComponentDatas read_components = requireReadComponents(handler, out);
+    const MeshData* mesh = read_components.front()->mesh.get();
     REQUIRE(mesh->vertex_positions_.size() == 16);
     REQUIRE(mesh->solid_types_.size() == 2);
     REQUIRE(mesh->solid_vertices_offset_ == std::vector<Index> { 0, 8, 16 });
@@ -265,8 +260,8 @@ TEST_CASE("QhexModelHandler writeComponents skips non-hex solids and refuses hex
     REQUIRE_NOTHROW(handler.writeComponents(layer, component_ids, out));
     REQUIRE(fs::exists(out));
 
-    const ModelPayload payload = requireReadPayload(handler, out);
-    const MeshData* mesh = payload.components.front()->mesh.get();
+    const ComponentDatas read_components = requireReadComponents(handler, out);
+    const MeshData* mesh = read_components.front()->mesh.get();
     REQUIRE(mesh->solid_types_ == std::vector<unsigned char> { 12 });
     REQUIRE(mesh->solid_vertices_offset_ == std::vector<Index> { 0, 8 });
 

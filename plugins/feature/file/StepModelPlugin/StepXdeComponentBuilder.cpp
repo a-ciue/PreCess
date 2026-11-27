@@ -79,9 +79,7 @@ static void collectLeafShapes(
     }
 }
 
-std::optional<ModelPayload> StepXdeComponentBuilder::buildModelData(
-    TDocStd_Document& doc,
-    const std::u8string& modelName)
+std::optional<ComponentDatas> StepXdeComponentBuilder::buildComponents(TDocStd_Document& doc)
 {
     Handle(XCAFDoc_ShapeTool) shapeTool = XCAFDoc_DocumentTool::ShapeTool(doc.Main());
     if (shapeTool.IsNull()) {
@@ -120,7 +118,7 @@ std::optional<ModelPayload> StepXdeComponentBuilder::buildModelData(
         }
 
         if (!comps.empty()) {
-            return ModelPayload { modelName, std::move(comps) };
+            return comps;
         }
 
         spdlog::error("[STEP-XDE] no valid shape found");
@@ -151,9 +149,8 @@ std::optional<ModelPayload> StepXdeComponentBuilder::buildModelData(
         ++leafIndex;
     }
 
-    spdlog::info("[STEP-XDE] model '{}' created {} components",
-        u8Narrow(modelName), comps.size());
+    spdlog::info("[STEP-XDE] created {} components", comps.size());
 
-    return ModelPayload { modelName, std::move(comps) };
+    return comps;
 }
 }

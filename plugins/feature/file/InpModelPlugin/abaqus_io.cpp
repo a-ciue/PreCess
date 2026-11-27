@@ -1,4 +1,5 @@
 #include "abaqus_io.h"
+#include "Core.h"
 
 #include <algorithm>
 #include <cctype>
@@ -153,7 +154,7 @@ static std::unordered_map<std::string, std::string> get_param_map(const std::str
 // forward
 static Mesh_meshIO read_buffer(std::istream& in, const fs::path& current_file);
 
-Mesh_meshIO read_abaqus(const std::string& filename)
+Mesh_meshIO read_abaqus(const fs::path& filename)
 {
     if (meshio_to_abaqus_type.empty()) {
         for (auto& kv : abaqus_to_meshio_type) {
@@ -162,9 +163,8 @@ Mesh_meshIO read_abaqus(const std::string& filename)
     }
     std::ifstream f(filename);
     if (!f)
-        throw std::runtime_error("Cannot open file: " + filename);
-    fs::path p = filename;
-    return read_buffer(f, p);
+        throw std::runtime_error("Cannot open file: " + core::pathUtf8(filename));
+    return read_buffer(f, filename);
 }
 
 static std::string readline_trimmed(std::istream& in)
@@ -513,7 +513,7 @@ static Mesh_meshIO read_buffer(std::istream& in, const fs::path& current_file)
                 }
                 // TODO: merge cell_sets and other metadata if necessary
             } else {
-                spdlog::warn("INCLUDE file exists but could not be opened: {}", ext.string());
+                spdlog::warn("INCLUDE file exists but could not be opened: {}", core::pathUtf8(ext));
             }
             line = readline_trimmed(in);
         } else {
@@ -547,11 +547,11 @@ static Mesh_meshIO read_buffer(std::istream& in, const fs::path& current_file)
     return mesh;
 }
 
-void write_abaqus(const std::string& filename, const Mesh_meshIO& mesh, const std::string& float_fmt, bool translate_cell_names)
+void write_abaqus(const fs::path& filename, const Mesh_meshIO& mesh, const std::string& float_fmt, bool translate_cell_names)
 {
     std::ofstream f(filename);
     if (!f)
-        throw std::runtime_error("Cannot open for writing: " + filename);
+        throw std::runtime_error("Cannot open for writing: " + core::pathUtf8(filename));
 
     if (float_fmt.find("%s") != std::string::npos ||
         float_fmt.find("%n") != std::string::npos ||
