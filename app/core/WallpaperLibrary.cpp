@@ -21,6 +21,7 @@
 #include <QStringList>
 #include <QtMath>
 #include <spdlog/spdlog.h>
+#include <utility>
 
 namespace {
 
@@ -58,9 +59,8 @@ QString fileContentHash(const QString& path)
 }
 
 //! @brief 列出托管目录内的文件（不含 . 与 ..）
-QStringList wallpaperFiles()
+QStringList wallpaperFiles(const QDir& dir)
 {
-    QDir dir(WallpaperLibrary::userWallpaperDir());
     if (!dir.exists())
         return {};
     return dir.entryList(QDir::Files | QDir::NoDotAndDotDot);
@@ -70,7 +70,7 @@ QStringList wallpaperFiles()
 //!
 //! 不阻塞 GUI：若 provider 正在解码并持有读锁，则暂留残留并返回 false，
 //! 由下一次导入、移除或启动 reconcile 再次清理。
-bool removeOtherFiles(const QString& keep)
+bool removeOtherFiles(const QString& wallpaper_dir, const QString& keep)
 {
     QReadWriteLock& lock = wallpaperFileLock();
     if (!lock.tryLockForWrite()) {
@@ -79,9 +79,9 @@ bool removeOtherFiles(const QString& keep)
     }
     const auto unlock = qScopeGuard([&lock] { lock.unlock(); });
 
-    QDir dir(WallpaperLibrary::userWallpaperDir());
+    QDir dir(wallpaper_dir);
     bool ok = true;
-    for (const QString& name : wallpaperFiles()) {
+    for (const QString& name : wallpaperFiles(dir)) {
         if (name == keep)
             continue;
         if (!dir.remove(name)) {
@@ -136,9 +136,10 @@ QImage fitDecodedImage(QImage image, const QSize& target,
 
 } // namespace
 
-WallpaperProvider::WallpaperProvider(DecodeLimits limits, QSize decode_limit_override,
+WallpaperProvider::WallpaperProvider(QString wallpaper_dir, DecodeLimits limits, QSize decode_limit_override,
     bool query_primary_screen)
     : QQuickImageProvider(QQuickImageProvider::Image)
+    , wallpaper_dir_(std::move(wallpaper_dir))
     , limits_(limits)
 {
     // 构造发生在 GUI 线程：在此一次性求值主屏解码上限（含设备像素比）。requestImage
@@ -177,7 +178,7 @@ QImage WallpaperProvider::requestImage(const QString& id, QSize* size, const QSi
     if (!isSafeId(normalized_id))
         return {};
 
-    const QString path = WallpaperLibrary::userWallpaperDir() + QLatin1Char('/') + normalized_id;
+    const QString path = wallpaper_dir_ + QLatin1Char('/') + normalized_id;
     const QSize target = (requestedSize.isValid() && !requestedSize.isEmpty())
         ? requestedSize
         : (decode_limit_.isValid() && !decode_limit_.isEmpty() ? decode_limit_ : kHeadlessDecodeLimit);
@@ -227,7 +228,13 @@ QImage WallpaperProvider::requestImage(const QString& id, QSize* size, const QSi
 }
 
 WallpaperLibrary::WallpaperLibrary(QObject* parent)
+    : WallpaperLibrary(userWallpaperDir(), parent)
+{
+}
+
+WallpaperLibrary::WallpaperLibrary(QString wallpaper_dir, QObject* parent)
     : QObject(parent)
+    , wallpaper_dir_(std::move(wallpaper_dir))
 {
     // 单槽：同一时间只允许一个导入任务，避免单张模式互相删除结果
     import_pool_.setMaxThreadCount(1);
@@ -248,7 +255,7 @@ QString WallpaperLibrary::userWallpaperDir()
 namespace {
 
 //! @brief 同步导入实现；不触碰 WallpaperLibrary 状态，可在工作线程调用
-QString importWallpaperImpl(const QUrl& source_url)
+QString importWallpaperImpl(const QString& wallpaper_dir, const QUrl& source_url)
 {
     if (!source_url.isLocalFile()) {
         spdlog::warn("wallpaper: rejected non-local source: {}", source_url.toString().toStdString());
@@ -289,7 +296,7 @@ QString importWallpaperImpl(const QUrl& source_url)
     }
 
     const QString store_name = content_hash.left(16) + QLatin1Char('.') + suffix;
-    QDir dir(WallpaperLibrary::userWallpaperDir());
+    QDir dir(wallpaper_dir);
     if (!dir.exists() && !dir.mkpath(QStringLiteral("."))) {
         spdlog::error("wallpaper: failed to create directory: {}", dir.absolutePath().toStdString());
         return {};
@@ -312,10 +319,10 @@ QString WallpaperLibrary::importWallpaper(const QUrl& source_url)
 {
     if (importing_)
         return {};
-    const QString id = importWallpaperImpl(source_url);
+    const QString id = importWallpaperImpl(wallpaper_dir_, source_url);
     // 同步导入没有异步预览窗口，可立即清理旧图
     if (!id.isEmpty())
-        removeOtherFiles(id);
+        removeOtherFiles(wallpaper_dir_, id);
     return id;
 }
 
@@ -327,8 +334,8 @@ void WallpaperLibrary::importWallpaperAsync(const QUrl& source_url)
     setImporting(true);
     // context 对象析构时 Qt 会移除队列事件；QPointer 再提供一层显式存活保护
     QPointer<WallpaperLibrary> guard(this);
-    import_pool_.start(QRunnable::create([this, guard, source_url] {
-        const QString id = importWallpaperImpl(source_url);
+    import_pool_.start(QRunnable::create([this, guard, source_url, wallpaper_dir = wallpaper_dir_] {
+        const QString id = importWallpaperImpl(wallpaper_dir, source_url);
         QMetaObject::invokeMethod(this, [guard, id] {
             if (guard)
                 guard->finishImport(id); }, Qt::QueuedConnection);
@@ -346,7 +353,7 @@ void WallpaperLibrary::finishImport(const QString& id)
     // 先让 GUI 直连槽把 Theme.wallpaper 切到新 id，再尝试清理旧图；
     // 若 provider 正在解码，清理会暂留残留并交给后续清理，不阻塞 GUI
     emit importFinished(id);
-    removeOtherFiles(id);
+    removeOtherFiles(wallpaper_dir_, id);
 }
 
 void WallpaperLibrary::setImporting(bool importing)
@@ -361,7 +368,7 @@ bool WallpaperLibrary::removeWallpaper()
 {
     if (importing_)
         return false;
-    return removeOtherFiles(QString());
+    return removeOtherFiles(wallpaper_dir_, QString());
 }
 
 QString WallpaperLibrary::reconcile(const QString& id)
@@ -372,12 +379,12 @@ QString WallpaperLibrary::reconcile(const QString& id)
         return id;
     }
 
-    const QStringList files = wallpaperFiles();
+    const QStringList files = wallpaperFiles(QDir(wallpaper_dir_));
     if (!id.isEmpty() && files.contains(id)) {
-        removeOtherFiles(id);
+        removeOtherFiles(wallpaper_dir_, id);
         return id;
     }
     // 选择为空或失效：严格回退纯色，不按目录内容推断用户选择；同时清理残留
-    removeOtherFiles(QString());
+    removeOtherFiles(wallpaper_dir_, QString());
     return {};
 }
