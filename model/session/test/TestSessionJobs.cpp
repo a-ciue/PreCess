@@ -57,7 +57,7 @@ public:
     std::any execute(systems::feature::FeatureContext& ctx) override
     {
         if (compute)
-            job = ctx.runComputeJob("pure", compute);
+            job = ctx.runJob("pure", compute);
         else
             job = ctx.runComponentJob("feature", target, [](ComponentOperator& op, ProgressFn) {
                 op.appendPoint({ 1, 0, 0 });
@@ -120,7 +120,7 @@ TEST_CASE("Session notification replay may publish a successor without releasing
     auto& feature = installFeature(session, target);
     std::shared_ptr<Job> successor;
     feature.on_notification = [&](systems::feature::FeatureContext& ctx) {
-        successor = ctx.runComputeJob("successor", [](ProgressFn) { });
+        successor = ctx.runJob("successor", [](ProgressFn) { });
     };
     session.featureSystem().invoke("Feature");
     auto first = feature.job;

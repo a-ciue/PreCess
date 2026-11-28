@@ -6,16 +6,22 @@
 #include "FeatureHandler.h"
 #include "FeatureRegistrar.h"
 #include "FeatureSystem.h"
+#include "JobRunner.h"
 #include "MeshData.h"
 #include "ModelData.h"
 #include "ModelLayer.h"
 #include "ModelObserver.h"
 #include "Selection.h"
 #include "UndoStack.h"
+#include "test/OwnerQueue.h"
+#include <atomic>
 #include <catch2/catch_test_macros.hpp>
 #include <functional>
 
 using namespace systems::feature;
+using systems::job::Job;
+using systems::job::JobState;
+using systems::job::ProgressFn;
 namespace {
 class ImportModelObserver final : public ModelObserver {
 public:
@@ -48,11 +54,11 @@ public:
             registrar.addParameter({ ArgTypeEnum::Selector, "组件", "Component", "" });
         registrar.addParameter({ ArgTypeEnum::Bool, "Binary", "false", "" });
     }
-    std::function<void(FeatureContext&)> action;
+    std::function<std::any(FeatureContext&)> action;
     std::any execute(FeatureContext& context) override
     {
         if (action)
-            action(context);
+            return action(context);
         return { };
     }
 
@@ -84,14 +90,31 @@ TEST_CASE("File features declare parameters and use feature execution", "[Featur
     const auto target = addTriangleComponent(model);
     UndoStack undo(model);
     model.setUndoRecorder(&undo);
-    FeatureSystem system(model, bus, &undo);
+    OwnerQueue queue;
+    systems::job::JobRunner runner(model, &undo, queue.dispatcher());
+    FeatureSystem system(model, bus, &undo, true);
+    SECTION("同步宿主无注入执行器") { }
+    SECTION("同步宿主复用已注入的执行器") { system.setJobRunner(&runner); }
     HandlerMetaData importing;
     importing.name = "NativeImport";
     auto reader = std::make_unique<NativeFileFeature>(FileTypeDeclaration { FileDirection::Import, { "dat" } });
-    reader->action = [&](FeatureContext& context) {
+    reader->action = [&](FeatureContext& context) -> std::any {
         CHECK(*context.params.value(0).get<ArgTypeEnum::Path>() == "input.dat");
         CHECK(*context.params.value(1).get<ArgTypeEnum::Bool>());
-        context.model.addModel("native import", { });
+        auto capture = [](const ModelLayer& layer) {
+            CHECK(layer.writesPending());
+            CHECK_FALSE(layer.hasWritePrivilege());
+            return std::string("import");
+        };
+        auto compute = std::bind_front(
+            [](std::string& prefix, const std::string& name, ProgressFn) {
+                return prefix + name;
+            },
+            std::string("native "));
+        auto write = [](ModelLayer& layer, const std::string& name, ProgressFn) {
+            layer.addModel(name, { });
+        };
+        return context.runWritebackJob("Read model", capture, std::move(compute), write);
     };
     REQUIRE(system.registerHandler(importing, FeatureSystem::SystemHandlerPtr { reader.release() }));
     REQUIRE(system.params(importing.name)->count() == 2);
@@ -99,9 +122,13 @@ TEST_CASE("File features declare parameters and use feature execution", "[Featur
     REQUIRE(system.setParameter(importing.name, 0, core::ArgObject::create<ArgTypeEnum::Path>("input.dat")));
     REQUIRE(system.setParameter(importing.name, 1, core::ArgObject::create<ArgTypeEnum::Bool>(true)));
     REQUIRE(system.getFileTypes(FileDirection::Import).front().feature == importing.name);
-    system.invoke(importing.name);
+    const auto imported = std::any_cast<std::shared_ptr<Job>>(system.invoke(importing.name));
+    REQUIRE(imported);
+    CHECK(imported->state() == JobState::Done);
+    CHECK(imported->masked());
     const auto added = observer.last_added;
     REQUIRE(model.modelById(added));
+    CHECK(model.modelById(added)->model_name_ == "native import");
     REQUIRE(undo.undo());
     CHECK_FALSE(model.modelById(added));
     REQUIRE(undo.canRedo());
@@ -110,12 +137,15 @@ TEST_CASE("File features declare parameters and use feature execution", "[Featur
     exporting.name = "NativeExport";
     auto writer = std::make_unique<NativeFileFeature>(FileTypeDeclaration { FileDirection::Export, { "dat" } });
     bool called = false;
-    writer->action = [&](FeatureContext& context) {
-        called = true;
+    writer->action = [&](FeatureContext& context) -> std::any {
         CHECK(*context.params.value(0).get<ArgTypeEnum::Path>() == "output.dat");
         CHECK((*context.params.value(1).get<ArgTypeEnum::Selector>())->ids == std::vector<Index> { target });
         CHECK(*context.params.value(2).get<ArgTypeEnum::Bool>());
-        CHECK(pointCount(context.model, target) == 3);
+        return context.runJob("Write file", [&](ProgressFn) {
+            CHECK(pointCount(context.model, target) == 3);
+            CHECK_THROWS_AS(context.model.addModel("Unexpected write", { }), ModelOperationBusy);
+            called = true;
+        });
     };
     REQUIRE(system.registerHandler(exporting, FeatureSystem::SystemHandlerPtr { writer.release() }));
     REQUIRE(system.params(exporting.name)->count() == 3);
@@ -130,7 +160,10 @@ TEST_CASE("File features declare parameters and use feature execution", "[Featur
     const auto label = undo.undoLabel();
     const auto redo_label = undo.redoLabel();
     REQUIRE(system.getFileTypes(FileDirection::Export).front().feature == exporting.name);
-    system.invoke(exporting.name);
+    const auto exported = std::any_cast<std::shared_ptr<Job>>(system.invoke(exporting.name));
+    REQUIRE(exported);
+    CHECK(exported->state() == JobState::Done);
+    CHECK_FALSE(exported->masked());
     CHECK(called);
     CHECK_FALSE(undo.scopeActive());
     CHECK(undo.undoLabel() == label);
@@ -143,6 +176,47 @@ TEST_CASE("File features declare parameters and use feature execution", "[Featur
     system.unregisterHandler(exporting);
     CHECK(system.getFileTypes(FileDirection::Export).empty());
 }
+
+#ifndef __EMSCRIPTEN__
+TEST_CASE("Busy model tasks refuse submission without running synchronously", "[FeatureSystem][job]")
+{
+    std::atomic<bool> ran { false };
+    OwnerQueue queue;
+    core::EventBus bus;
+    ModelLayer model;
+    UndoStack undo(model);
+    model.setUndoRecorder(&undo);
+    systems::job::JobRunner runner(model, &undo, queue.dispatcher());
+    FeatureSystem system(model, bus, &undo);
+    system.setJobRunner(&runner);
+
+    auto handler = std::make_unique<NativeFileFeature>(FileTypeDeclaration { FileDirection::Import, { "dat" } });
+    handler->action = [&](FeatureContext& context) -> std::any {
+        auto blocker = context.runJob("Occupy model", [](ProgressFn) { });
+        REQUIRE(blocker);
+        const auto write_job = context.runWritebackJob("Write model",
+            [&](const ModelLayer&) {
+                ran = true;
+                return 0;
+            },
+            [](int& value, ProgressFn) { return value; },
+            [](ModelLayer&, int&, ProgressFn) { });
+        CHECK_FALSE(write_job);
+        const auto read_job = context.runJob("Read model", [&](ProgressFn) { ran = true; }, JobPresentation::BusyOverlay);
+        CHECK_FALSE(read_job);
+        return blocker;
+    };
+    HandlerMetaData metadata;
+    metadata.name = "BusyModelTasks";
+    REQUIRE(system.registerHandler(metadata, FeatureSystem::SystemHandlerPtr { handler.release() }));
+    auto blocker = std::any_cast<std::shared_ptr<Job>>(system.invoke(metadata.name));
+    REQUIRE(blocker);
+    queue.take()();
+    CHECK(blocker->state() == systems::job::JobState::Done);
+    CHECK_FALSE(ran.load());
+    CHECK_FALSE(undo.canUndo());
+}
+#endif
 
 TEST_CASE("File Features use their own IDs while sharing labels and extensions", "[FeatureSystem][file]")
 {

@@ -4,9 +4,7 @@
  */
 #include "FeatureContext.h"
 #include "FeatureSystem.h"
-#include "JobRunner.h"
 #include "ModelLayer.h"
-#include "ModelData.h"
 #include "UndoStack.h"
 
 namespace systems::feature {
@@ -83,46 +81,10 @@ std::optional<ComponentOperator> FeatureContext::componentOperator(Index compone
     return model.getComponentOperator(component_id);
 }
 
-std::shared_ptr<systems::job::Job> FeatureContext::runComputeJob(std::string label, systems::job::JobTaskFn task)
+std::shared_ptr<systems::job::Job> FeatureContext::runJob(std::string label, systems::job::JobTaskFn task, JobPresentation presentation)
 {
     UndoStack::OwnerScope owner_scope(system_.undo_stack_, owner_);
-    return system_.submitComputeJob(std::move(label), std::move(task), owner_);
-}
-
-std::any FeatureContext::runFileImport(std::string label,
-    std::function<std::vector<ModelPayload>(systems::job::ProgressFn)> parse)
-{
-    const auto install = [](ModelLayer& layer, std::vector<ModelPayload>& models, systems::job::ProgressFn) {
-        for (auto& payload : models)
-            layer.addModel(payload.model_name, std::move(payload.components));
-    };
-#ifndef __EMSCRIPTEN__
-    if (system_.job_runner_) {
-        return runWritebackJob(std::move(label), [](const ModelLayer&) { return 0; },
-            [parse = std::move(parse)](int&, systems::job::ProgressFn report) {
-                return parse(std::move(report));
-            }, install, true);
-    }
-#endif
-    auto models = parse([](double, const std::string&) { });
-    install(model, models, { });
-    return { };
-}
-
-std::any FeatureContext::runFileExport(std::string label,
-    std::function<void(const ModelLayer&, systems::job::ProgressFn)> write)
-{
-#ifndef __EMSCRIPTEN__
-    if (auto* runner = system_.job_runner_) {
-        return runner->run(std::move(label), [layer = &model, write = std::move(write)]() mutable {
-            return systems::job::JobWork { [layer, write = std::move(write)](systems::job::ProgressFn report) {
-                write(*layer, std::move(report));
-            } };
-        }, { owner_, true });
-    }
-#endif
-    write(model, [](double, const std::string&) { });
-    return { };
+    return system_.submitComputeJob(std::move(label), std::move(task), owner_, presentation == JobPresentation::BusyOverlay);
 }
 
 std::shared_ptr<systems::job::Job> FeatureContext::runComponentJob(std::string label, Index component_id, ComponentJobTaskFn task)
@@ -132,16 +94,18 @@ std::shared_ptr<systems::job::Job> FeatureContext::runComponentJob(std::string l
 }
 
 std::shared_ptr<systems::job::Job> FeatureContext::runCapturedWriteback(std::string label, Index component_id,
-    CaptureJobFn capture, WritebackFn write, bool masked)
+    CaptureJobFn capture, WritebackFn write, JobPresentation presentation)
 {
     UndoStack::OwnerScope owner_scope(system_.undo_stack_, owner_);
-    return system_.submitCapturedWriteback(std::move(label), component_id, std::move(capture), std::move(write), owner_, masked);
+    return system_.submitCapturedWriteback(std::move(label), component_id, std::move(capture), std::move(write), owner_,
+        presentation == JobPresentation::BusyOverlay);
 }
 
 std::shared_ptr<systems::job::Job> FeatureContext::runCapturedWriteback(std::string label,
-    LayerCaptureJobFn capture, LayerWritebackFn write, bool masked)
+    LayerCaptureJobFn capture, LayerWritebackFn write, JobPresentation presentation)
 {
     UndoStack::OwnerScope owner_scope(system_.undo_stack_, owner_);
-    return system_.submitCapturedWriteback(std::move(label), std::move(capture), std::move(write), owner_, masked);
+    return system_.submitCapturedWriteback(std::move(label), std::move(capture), std::move(write), owner_,
+        presentation == JobPresentation::BusyOverlay);
 }
 }

@@ -8,6 +8,7 @@
 #include "FeatureRegistrar.h"
 #include "FeatureSystem.h"
 #include "Job.h"
+#include "JobRunner.h"
 #include "QFeatureInfo.h"
 #include "QFeatureSystemAdaptor.h"
 #include "QModelManager.h"
@@ -362,13 +363,25 @@ TEST_CASE("File completion follows accepted submission without creating windows"
     feature.result.reset();
     invoke("executeFile");
     CHECK(resets() == 2);
+    systems::job::JobRunner synchronous_runner(model, nullptr);
+    feature.result = synchronous_runner.run("同步导入", [] {
+        return systems::job::JobWork { [](systems::job::ProgressFn) { } };
+    });
+    invoke("executeFile");
+    CHECK(resets() == 3);
+    feature.result = synchronous_runner.run("失败的同步导入", [] {
+        return systems::job::JobWork { [](systems::job::ProgressFn) { throw std::runtime_error("导入失败"); } };
+    });
+    invoke("executeFile");
+    invoke("finishFile");
+    CHECK(resets() == 3);
     feature.result = std::make_shared<systems::job::Job>("import");
     invoke("executeFile");
     invoke("failFile");
-    CHECK(resets() == 2);
+    CHECK(resets() == 3);
     invoke("executeFile");
     invoke("cancelFile");
-    CHECK(resets() == 2);
+    CHECK(resets() == 3);
 
     invoke("clearOperation");
     CHECK(flow->property("panelTitle").toString() == "操作面板");
@@ -380,7 +393,7 @@ TEST_CASE("File completion follows accepted submission without creating windows"
     invoke("executeFile");
     CHECK(feature.calls == calls_before_startup + 1);
     invoke("finishFile");
-    CHECK(resets() == 3);
+    CHECK(resets() == 4);
     auto other_handler = std::make_unique<FileCompletionFeature>();
     REQUIRE(system.registerHandler({ "Other" }, systems::feature::FeatureSystem::SystemHandlerPtr { other_handler.release() }));
     invoke("selectExplicitFile");

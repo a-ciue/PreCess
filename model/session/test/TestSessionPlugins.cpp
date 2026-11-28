@@ -99,6 +99,8 @@ TEST_CASE("Session loads plugins and registers feature infos", "[session][plugin
 
     SECTION("OBJ 文件功能提供分组选项并导入面属性")
     {
+        using systems::job::Job;
+        using systems::job::JobState;
         auto& features = s.featureSystem();
         const std::string importing = "Import.OBJ";
         const auto* params = features.params(importing);
@@ -121,7 +123,9 @@ TEST_CASE("Session loads plugins and registers feature infos", "[session][plugin
         REQUIRE(features.setParameter(importing, 0,
             core::ArgObject::create<ArgTypeEnum::Paths>({ QFileInfo(obj).filesystemFilePath() })));
 
-        CHECK_FALSE(features.invoke(importing).has_value());
+        auto imported = std::any_cast<std::shared_ptr<Job>>(features.invoke(importing));
+        REQUIRE(imported);
+        CHECK(imported->state() == JobState::Done);
         const auto merged = s.query().listModels();
         REQUIRE(merged.size() == 1);
         CHECK(merged.front().component_count == 1);
@@ -141,7 +145,9 @@ TEST_CASE("Session loads plugins and registers feature infos", "[session][plugin
         CHECK(s.query().listModels().empty());
 
         REQUIRE(features.setParameter(importing, 1, core::ArgObject::create<ArgTypeEnum::Bool>(true)));
-        CHECK_FALSE(features.invoke(importing).has_value());
+        imported = std::any_cast<std::shared_ptr<Job>>(features.invoke(importing));
+        REQUIRE(imported);
+        CHECK(imported->state() == JobState::Done);
         const auto split = s.query().listModels();
         REQUIRE(split.size() == 1);
         CHECK(split.front().component_count == 2);
@@ -239,8 +245,14 @@ TEST_CASE("Separate OFF plugins import and export through Feature jobs", "[sessi
         REQUIRE(features.setParameter("Export.Off", 1, core::ArgObject::create<ArgTypeEnum::Selector>(selection)));
         auto exported = std::any_cast<std::shared_ptr<Job>>(features.invoke("Export.Off"));
         REQUIRE(exported);
+        CHECK(exported->owner() == "Export.Off");
+        CHECK(exported->masked());
+        CHECK(session.model().writesPending());
+        CHECK_THROWS_AS(session.model().addModel("Busy", { }), ModelOperationBusy);
+        CHECK_FALSE(session.undoStack().undo());
         queue.take()();
         REQUIRE(exported->state() == JobState::Done);
+        CHECK_FALSE(session.model().writesPending());
         QFile result(output_name);
         REQUIRE(result.open(QIODevice::ReadOnly));
         CHECK(result.readAll().startsWith("OFF"));
@@ -307,6 +319,47 @@ TEST_CASE("Separate OFF plugins import and export through Feature jobs", "[sessi
         CHECK(imported->state() == JobState::Cancelled);
         CHECK(session.query().listModels().empty());
         CHECK_FALSE(session.undoStack().canUndo());
+    }
+
+    SECTION("无执行器的原生会话同步导入和导出")
+    {
+        Session native;
+        REQUIRE(native.pluginManager().registerPlugin(reader));
+        REQUIRE(native.pluginManager().registerPlugin(writer));
+        auto& native_features = native.featureSystem();
+        REQUIRE(native_features.setParameter("Import.Off", 0, core::ArgObject::create<ArgTypeEnum::Paths>({ input })));
+        auto imported = std::any_cast<std::shared_ptr<Job>>(native_features.invoke("Import.Off"));
+        REQUIRE(imported);
+        REQUIRE(imported->state() == JobState::Done);
+        const auto models = native.query().listModels();
+        REQUIRE(models.size() == 1);
+
+        auto selection = std::make_shared<Selection>();
+        selection->type = ElementEnum::Component;
+        selection->ids = { native.query().componentSummaries(models.front().model_id).front().component_id };
+        REQUIRE(native_features.setParameter("Export.Off", 0, core::ArgObject::create<ArgTypeEnum::Path>(output)));
+        REQUIRE(native_features.setParameter("Export.Off", 1, core::ArgObject::create<ArgTypeEnum::Selector>(selection)));
+        auto exported = std::any_cast<std::shared_ptr<Job>>(native_features.invoke("Export.Off"));
+        REQUIRE(exported);
+        REQUIRE(exported->state() == JobState::Done);
+        QFile result(output_name);
+        REQUIRE(result.open(QIODevice::ReadOnly));
+        CHECK(result.readAll().startsWith("OFF"));
+        REQUIRE(native.undoStack().undo());
+        CHECK(native.query().listModels().empty());
+        CHECK_FALSE(native.undoStack().canUndo());
+    }
+
+    SECTION("原生同步导入失败仍向调用者报告异常")
+    {
+        Session native;
+        REQUIRE(native.pluginManager().registerPlugin(reader));
+        auto& native_features = native.featureSystem();
+        REQUIRE(native_features.setParameter("Import.Off", 0, core::ArgObject::create<ArgTypeEnum::Paths>({ output })));
+        CHECK_THROWS_AS(native_features.invoke("Import.Off"), std::runtime_error);
+        CHECK(native.query().listModels().empty());
+        CHECK_FALSE(native.model().writesPending());
+        CHECK_FALSE(native.undoStack().canUndo());
     }
 }
 

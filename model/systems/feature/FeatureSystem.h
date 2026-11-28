@@ -29,6 +29,7 @@ class UndoStack;
 
 namespace systems::job {
 class JobRunner;
+struct JobOptions;
 struct JobWork;
 }
 
@@ -60,7 +61,9 @@ public:
     static const std::string name; //> 系统唯一名称，用于插件注册时的识别
 
     /** @brief 将功能系统装配到宿主模型、事件总线与可选 undo 栈。 */
-    FeatureSystem(ModelLayer& model_layer, core::EventBus& event_bus, UndoStack* undo_stack = nullptr);
+    //! @brief 宿主可为正式 execute 配置同步任务；默认使用注入的后台执行器。
+    FeatureSystem(ModelLayer& model_layer, core::EventBus& event_bus, UndoStack* undo_stack = nullptr,
+        bool synchronous_jobs = false);
     ~FeatureSystem();
 
     /**
@@ -194,12 +197,14 @@ private:
     std::shared_ptr<systems::job::Job> submitWriteJob(std::string label, const std::string& owner,
         std::function<systems::job::JobWork()> prepare,
         std::optional<std::uint64_t> preview_scope = std::nullopt, bool masked = false);
+    bool shouldRunJobSynchronously(const std::string& owner) const noexcept;
+    std::shared_ptr<systems::job::Job> runSynchronousJob(std::string label,
+        std::function<systems::job::JobWork()> prepare, systems::job::JobOptions options);
+    systems::job::JobRunner* taskRunner() const noexcept;
 
     bool routeKeyEvent(const KeyEvent& event); //> 按键绑定路由，返回事件是否被消费
-    /**
-     * @brief 纯计算任务提交（FeatureContext::runComputeJob 的实现）：无执行器或单槽忙时返回空
-     */
-    std::shared_ptr<systems::job::Job> submitComputeJob(std::string name, systems::job::JobTaskFn task, const std::string& owner);
+    //! @brief 提交计算或只读任务；同步宿主在正式执行边界内完成。
+    std::shared_ptr<systems::job::Job> submitComputeJob(std::string name, systems::job::JobTaskFn task, const std::string& owner, bool masked);
     //! @brief 类型化入口的内部目标捕获与回写装配。
     std::shared_ptr<systems::job::Job> submitCapturedWriteback(std::string label, Index component_id,
         CaptureJobFn capture, WritebackFn write, const std::string& owner, bool masked);
@@ -233,6 +238,9 @@ private:
     std::function<void()> on_feature_infos_changed_;
     std::function<void()> render_refresh_callback_; //> app 层注入：通知渲染窗口拉取标注并重绘
     systems::job::JobRunner* job_runner_ { nullptr }; //< 全局单槽执行器（Session 注入，不持有）
+    const bool synchronous_jobs_;
+    std::unique_ptr<systems::job::JobRunner> synchronous_runner_;
+    const std::string* executing_owner_ { nullptr }; //!< 当前 execute 的功能身份
     std::vector<std::function<void()>> deferred_events_; //!< 冻结期暂存的事件回调重放闭包
 };
 }

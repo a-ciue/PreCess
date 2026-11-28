@@ -45,7 +45,7 @@ public:
 
 class Job; // 前置声明：下方 JobProgressFn / JobFinishedFn 引用本类
 
-//! 任务体只计算；业务成果由类型化执行闭包持有，失败抛异常。
+//! @brief 执行计算或外部输出。需要回写时，执行闭包保存结果并交给提交回调。失败抛异常。
 using JobTaskFn = std::function<void(ProgressFn)>;
 //! GUI 提交段；仅计算成功且未取消时执行，失败抛异常；report 只展示，不增加取消点。
 using JobCommitFn = std::function<void(ProgressFn)>;

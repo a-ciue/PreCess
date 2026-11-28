@@ -83,13 +83,22 @@ private:
     core::EventBus& bus_; //> ModelEvent 发布目标
 };
 
+namespace {
+#ifdef __EMSCRIPTEN__
+constexpr bool force_synchronous_feature_jobs = true;
+#else
+constexpr bool force_synchronous_feature_jobs = false;
+#endif
+}
+
 Session::Session(ModelObserver* observer, std::function<void(std::function<void()>)> dispatcher)
     : relay_(std::make_unique<ObserverRelay>(observer, event_bus_))
     , model_(relay_.get())
     , query_(model_)
     , undo_stack_(std::make_unique<UndoStack>(model_))
     , edit_system_(std::make_unique<systems::edit::EditSystem>(model_, undo_stack_.get()))
-    , feature_system_(std::make_unique<systems::feature::FeatureSystem>(model_, event_bus_, undo_stack_.get()))
+    , feature_system_(std::make_unique<systems::feature::FeatureSystem>(model_, event_bus_, undo_stack_.get(),
+          force_synchronous_feature_jobs || !dispatcher))
     , plugin_manager_(std::make_unique<systems::SystemPluginManager>())
 {
     // undo 栈挂接模型层记录钩子（写前/结构操作时机回调）

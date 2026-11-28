@@ -5,7 +5,7 @@
 ## 注册、参数和导航
 
 - 插件继承 `QObject` 和 `systems::PluginBase`，通过 `HandlerCreatorDestroyerFactory` 在插件侧创建、销毁 Handler，保持 DLL 边界两侧分配释放配对。
-- 算法、编辑、模型文件导入导出和通用功能使用 `FeatureHandler`，JSON 的 `system` 为 `FeatureSystem`。文件功能在 `setup` 通过 `registrar.setFileType` 声明方向与扩展名，并在 `execute` 中使用 `ctx.runFileImport` 或 `ctx.runFileExport`。旧 Edit 接口仅服务已有调用者。
+- 算法、编辑、模型文件导入导出和通用功能使用 `FeatureHandler`，JSON 的 `system` 为 `FeatureSystem`。文件功能在 `setup` 通过 `registrar.setFileType` 声明方向与扩展名。导入用 `ctx.runWritebackJob` 解析并安装结果，导出用 `ctx.runJob` 读取并写出组件。旧 Edit 接口仅服务已有调用者。
 - `setup` 声明参数、菜单、按键和事件订阅；`activate/deactivate` 对应反复进出功能，`teardown` 对应注销。上下文服务始终可调用，查询或任务结果可空；订阅句柄须保活并随生命周期退订。
 - `ctx.events.subscribe<ParameterChangedEvent>` 自动按所属功能过滤，全局监听用 `ctx.events.bus()`；Button 参数只处理参数下标。目标优先用 Selector，活动组件只作提示；点 gid 经 `ModelLayer::pointIdMap()` 解析组件，局部边/面选择携 `component_id`。
 
@@ -31,17 +31,27 @@ registrar.navigation().setLabel("稳态求解器");
 
 - 写入使用 `ComponentOperator` 的语义函数或 `editableMesh(MeshEditKind)`；申请可写网格即标脏，拓扑修改用 `Topology`，仅坐标变化用 `NonTopology`。通知由框架收尾，不直接改裸字段或手调通知。
 - 正式 `execute` 由框架记 undo；事件只写自己的预览层，通过 `ctx.undo.beginScope/revertScope/cancelScope` 管理，正式执行确认、退出回滚由框架负责。插件不调用 undo/redo，操作边界内禁止模态对话框或嵌套事件循环；契约见 `FeatureContext.h`。
-- 真实模型属于宿主线程；后台输入须只读捕获并自持，const 指针成员不保证深只读。几何结果由插件构造，不原地修改与 undo 前像共享的 TShape。
+- 回写任务的模型输入须在宿主线程只读捕获并自持。几何结果由插件构造，不原地修改与 undo 前像共享的 TShape。
 
-## 后台任务
+## 任务执行
 
 算法与功能共享单槽 `JobRunner`，无队列；发布被拒绝返回空，不得同步写模型绕过占用，也不得自建线程写真实模型。
 
-- `runComputeJob`：纯计算或外部输出，不回写模型、不创建 undo、不关闭预览；模型输入先在宿主线程复制。
-- `runWritebackJob`：宿主线程 capture 只读捕获 → worker compute → 宿主线程 write 受控提交，支持组件或模型层重载。正式任务接续原执行/预览，事件任务只回写原身份预览；提交异常可能留下可撤销的部分结果，不保证通用事务回滚。
-- `runComponentJob`：仅正式执行、任何模型写和非空预览之前发布，worker 只写影子组件；失败/取消丢弃影子。当前拒绝几何/映射组件与层会话；签名见 `FeatureContext.h`，范式见 `examples/TaskDemoPlugin`、`examples/ScalePreviewPlugin`。
+- `runJob(label, task)` 用于无需回写模型的任务，例如统计、只读检查和文件导出。任务可以只读借用模型直到回调返回。通过 `const` 对象访问指针成员时，同样要保持指向的数据和缓存只读。任务本身没有提交阶段，预览和撤销仍由外层功能执行边界管理。
+- `runWritebackJob` 用于导入、编辑等需要修改模型的任务。`capture` 在宿主线程准备自持输入，`compute` 产生结果，`write` 在宿主线程把结果写回组件或模型层。正式执行沿用撤销边界，事件回写只进入发布时的预览层。提交途中抛异常时，已经写入的部分仍可撤销。
+- 宿主选择同步或后台执行。同步宿主在正式 `execute` 中完成任务并返回终态 Job。任务槽忙时返回空 Job 指针，事件也只能在有后台执行器时提交任务。
+- `runComponentJob(label, component_id, task)` 是 `runWritebackJob` 面向单个影子组件的语法糖。框架在准备阶段复制目标组件，后台执行 `task` 修改副本，最后在宿主线程把副本应用到真实组件。计算失败或提交前取消时丢弃副本。该入口需要后台执行器，固定开启忙碌遮罩，只允许在没有预览层的正式 `execute` 中、首次写模型前提交。目标组件不能带几何或映射。示例见 `examples/TaskDemoPlugin`。
 
-所有任务都占用模型写权至真实终态，其间拒绝 undo/redo；`masked` 只控制遮罩。计算段 `report` 是进度心跳和取消检查，提交段只展示；提交开始前仍可取消，开始后完成提交。无心跳计算无法及时取消，`job->cancel()` 仅请求停止；退出取消、等待和清理由框架负责。
+### 任务呈现
+
+`runJob` 和 `runWritebackJob` 都可在最后传入 `JobPresentation`。Qt 宿主在后台任务执行期间通过状态栏展示进度和取消入口。
+
+- `runJob` 默认 `JobPresentation::StatusOnly`，用户可继续浏览和进行只读交互。需要忙碌遮罩的无回写任务可显式传入 `JobPresentation::BusyOverlay`，例如正式文件导出。
+- `runWritebackJob` 默认 `JobPresentation::BusyOverlay`，额外显示忙碌遮罩并暂停业务工具栏和视口交互。需要持续交互的回写任务可显式传入 `JobPresentation::StatusOnly`，例如 `examples/ScalePreviewPlugin` 的缩放预览。
+
+两种模式都持续占用模型直到任务收尾，期间拒绝模型修改和 undo/redo。执行线程由会话配置决定。
+
+计算段 `report` 是进度心跳和取消检查，提交段只展示进度。提交开始前仍可取消，开始后完成提交。无心跳计算无法及时取消，`job->cancel()` 仅请求停止。退出取消、等待和清理由框架负责。
 
 ## 视口交互与示例
 
