@@ -262,10 +262,12 @@ TEST_CASE("QRenderWindow keeps overlay logical sizes across DPR and VTK DPI chan
         item.itemChange(QQuickItem::ItemDevicePixelRatioHasChanged, QQuickItem::ItemChangeData(ratio));
         for (const int dpi : { 72, 144 }) {
             INFO("DPR=" << ratio << ", VTK DPI=" << dpi);
-            vtkNew<vtkRenderWindow> window;
+            vtkNew<vtkGenericOpenGLRenderWindow> window;
+            window->SetReadyForRendering(false);
             window->SetDPI(dpi);
             window->SetSize(1200, 900);
             vtkNew<vtkRenderWindowInteractor> interactor;
+            interactor->EnableRenderOff();
             interactor->SetRenderWindow(window);
             auto user_data = item.initializeVTK(window);
             auto* data = QRenderWindow::Data::SafeDownCast(user_data);
@@ -303,8 +305,10 @@ TEST_CASE("QRenderWindow releases interaction actors before recreating VTK resou
 
     // 重放 QQuickVTKItem 的初始化/销毁边界，不启动实际渲染。
     for (int cycle = 0; cycle < 3; ++cycle) {
-        vtkNew<vtkRenderWindow> window;
+        vtkNew<vtkGenericOpenGLRenderWindow> window;
+        window->SetReadyForRendering(false);
         vtkNew<vtkRenderWindowInteractor> interactor;
+        interactor->EnableRenderOff();
         interactor->SetRenderWindow(window);
         auto user_data = item.initializeVTK(window);
         auto* data = QRenderWindow::Data::SafeDownCast(user_data);
@@ -342,8 +346,10 @@ TEST_CASE("QRenderWindow queues selection updates and discards results for old p
     CHECK(item.selectedIDs() == nullptr);
 
     for (int cycle = 0; cycle < 2; ++cycle) {
-        vtkNew<vtkRenderWindow> window;
+        vtkNew<vtkGenericOpenGLRenderWindow> window;
+        window->SetReadyForRendering(false);
         vtkNew<vtkRenderWindowInteractor> interactor;
+        interactor->EnableRenderOff();
         interactor->SetRenderWindow(window);
         auto user_data = item.initializeVTK(window);
         auto* data = QRenderWindow::Data::SafeDownCast(user_data);
@@ -373,7 +379,8 @@ TEST_CASE("QRenderWindow queues selection updates and discards results for old p
 TEST_CASE("Viewport orientation picks visible round handles in viewport coordinates")
 {
     testApplication();
-    vtkNew<vtkRenderWindow> window;
+    vtkNew<vtkGenericOpenGLRenderWindow> window;
+    window->SetReadyForRendering(false);
     window->SetSize(500, 300);
     vtkNew<vtkRenderer> renderer;
     renderer->SetViewport(0.6, 0.2, 0.84, 0.6);
@@ -439,7 +446,8 @@ TEST_CASE("Viewport orientation switches camera before and after dragging at a f
 {
     testApplication();
     QRenderWindow item;
-    vtkNew<vtkRenderWindow> window;
+    vtkNew<vtkGenericOpenGLRenderWindow> window;
+    window->SetReadyForRendering(false);
     window->SetSize(600, 400);
     vtkNew<vtkRenderWindowInteractor> interactor;
     interactor->SetRenderWindow(window);
@@ -493,7 +501,8 @@ TEST_CASE("Clipping widget does not enlarge camera framing on reset or orientati
 {
     testApplication();
     QRenderWindow item;
-    vtkNew<vtkRenderWindow> window;
+    vtkNew<vtkGenericOpenGLRenderWindow> window;
+    window->SetReadyForRendering(false);
     window->SetSize(600, 400);
     vtkNew<vtkRenderWindowInteractor> interactor;
     interactor->SetRenderWindow(window);
@@ -565,7 +574,8 @@ TEST_CASE("Clipping widget does not enlarge camera framing on reset or orientati
 TEST_CASE("Viewport orientation reuses its image for unchanged rotation and hover")
 {
     testApplication();
-    vtkNew<vtkRenderWindow> window;
+    vtkNew<vtkGenericOpenGLRenderWindow> window;
+    window->SetReadyForRendering(false);
     window->SetSize(120, 120);
     vtkNew<vtkRenderer> renderer;
     window->AddRenderer(renderer);
@@ -681,8 +691,10 @@ TEST_CASE("QRenderWindow applies requested surface precision across scene rebuil
     const auto sphere = BRepPrimAPI_MakeSphere(10.0).Shape();
 
     // 请求先于场景存在：初始化即把当前档位应用到新 manager 与后续加载的组件。
-    vtkNew<vtkRenderWindow> window;
+    vtkNew<vtkGenericOpenGLRenderWindow> window;
+    window->SetReadyForRendering(false);
     vtkNew<vtkRenderWindowInteractor> interactor;
+    interactor->EnableRenderOff();
     interactor->SetRenderWindow(window);
     auto user_data = item.initializeVTK(window);
     auto* data = QRenderWindow::Data::SafeDownCast(user_data);
@@ -701,8 +713,10 @@ TEST_CASE("QRenderWindow applies requested surface precision across scene rebuil
     window->RemoveRenderer(data->renderer_);
 
     // 场景重建沿用目标档位，并为真实几何恢复相同精度的显示数据。
-    vtkNew<vtkRenderWindow> rebuilt_window;
+    vtkNew<vtkGenericOpenGLRenderWindow> rebuilt_window;
+    rebuilt_window->SetReadyForRendering(false);
     vtkNew<vtkRenderWindowInteractor> rebuilt_interactor;
+    rebuilt_interactor->EnableRenderOff();
     rebuilt_interactor->SetRenderWindow(rebuilt_window);
     user_data = item.initializeVTK(rebuilt_window);
     auto* rebuilt = QRenderWindow::Data::SafeDownCast(user_data);
