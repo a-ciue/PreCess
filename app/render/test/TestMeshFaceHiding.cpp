@@ -380,14 +380,14 @@ TEST_CASE("MeshActor consumes completed mesh data through trivial producers")
 TEST_CASE("Scalar bar titles wrap within two lines and elide the overflow", "[scalar-bar]")
 {
     const std::pair<const char*, const char*> titles[] {
-        { "f_long_imported_temperature_field_1", "long_imported\ntemperature_field" },
-        { "f_temperature_data_on_solid_boundaries_1", "temperature_data_on\nsolid_boundaries" },
-        { "f_long surface temperature imported solver result_1", "long surface temperature\nimported solver result" },
-        { "f_long-surface-temperature/imported.solver.result_1", "long-surface-temperature\n/imported.solver.result" },
-        { "f_twelve_chars_temperature_1", "twelve_chars_temperature" },
+        { "f_long_imported_temperature_field_1", "long_imported\ntemperature_fie…" },
+        { "f_temperature_data_on_solid_boundaries_1", "temperature_data\non_solid_bounda…" },
+        { "f_long surface temperature imported solver result_1", "long surface\ntemperature imp…" },
+        { "f_long-surface-temperature/imported.solver.result_1", "long-surface-\ntemperature/imp…" },
+        { "f_long_temperature_1", "long_temperature" },
         { "f_longimportedtemperaturefield_1", "longimportedte\nmperaturefield" },
         { "f_long_abcdefghijklmnopqrstuvwx_1", "long_abcdefghi\njklmnopqrstuvwx" },
-        { "f_abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_1", "abcdefghijklmnopqrstuvwx\nyzABCDEFGHIJKLMNOPQRSTU…" },
+        { "f_abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_1", "abcdefghijklmnop\nqrstuvwxyzABCDE…" },
         { "f_中文属性abcdefghijklmnopqrstuvwxyz_1", "中文属性abcdefghijk\nlmnopqrstuvwxyz" },
     };
     auto mesh = makeAttributeMesh();
