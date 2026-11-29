@@ -5,7 +5,7 @@
 ## 注册、参数和导航
 
 - 插件继承 `QObject` 和 `systems::PluginBase`，通过 `HandlerCreatorDestroyerFactory` 在插件侧创建、销毁 Handler，保持 DLL 边界两侧分配释放配对。
-- 算法、编辑、模型文件导入导出和通用功能使用 `FeatureHandler`，JSON 的 `system` 为 `FeatureSystem`。文件功能在 `setup` 通过 `registrar.setFileType` 声明方向与扩展名。导入用 `ctx.runWritebackJob` 解析并安装结果，导出用 `ctx.runJob` 读取并写出组件。旧 Edit 接口仅服务已有调用者。
+- 算法、编辑、模型文件导入导出和通用功能使用 `FeatureHandler`，JSON 的 `system` 为 `FeatureSystem`。旧 Edit 接口仅服务已有调用者。
 - `setup` 声明参数、菜单、按键和事件订阅；`activate/deactivate` 对应反复进出功能，`teardown` 对应注销。上下文服务始终可调用，查询或任务结果可空；订阅句柄须保活并随生命周期退订。
 - `ctx.events.subscribe<ParameterChangedEvent>` 自动按所属功能过滤，全局监听用 `ctx.events.bus()`；Button 参数只处理参数下标。目标优先用 Selector，活动组件只作提示；点 gid 经 `ModelLayer::pointIdMap()` 解析组件，局部边/面选择携 `component_id`。
 
@@ -33,13 +33,20 @@ registrar.navigation().setLabel("稳态求解器");
 - 正式 `execute` 由框架记 undo；事件只写自己的预览层，通过 `ctx.undo.beginScope/revertScope/cancelScope` 管理，正式执行确认、退出回滚由框架负责。插件不调用 undo/redo，操作边界内禁止模态对话框或嵌套事件循环；契约见 `FeatureContext.h`。
 - 回写任务的模型输入须在宿主线程只读捕获并自持。几何结果由插件构造，不原地修改与 undo 前像共享的 TShape。
 
+## 文件导入与导出
+
+- 按格式分别注册导入和导出 Feature，共享编解码器。在 `setup` 用 `registrar.setFileType` 声明方向与扩展名。
+- 内置导入 Feature 用 `ctx.runWritebackJob` 捕获路径、解析批次并一次安装成功项。解析返回空时记录并跳过该文件，整批无结果时报告失败。解析抛异常或提交前取消时，丢弃未提交的结果。
+- 导出先获取路径和组件选择，再用 `ctx.runJob` 只读借用模型并写出文件。任务结束后释放对模型的借用。
+
 ## 任务执行
 
-算法与功能共享单槽 `JobRunner`，无队列；发布被拒绝返回空，不得同步写模型绕过占用，也不得自建线程写真实模型。
+Feature 任务共用单槽 `JobRunner`，提交被拒时返回空。插件不得以同步写绕过占用，也不得自建线程修改真实模型。
 
-- `runJob(label, task)` 用于无需回写模型的任务，例如统计、只读检查和文件导出。任务可以只读借用模型直到回调返回。通过 `const` 对象访问指针成员时，同样要保持指向的数据和缓存只读。任务本身没有提交阶段，预览和撤销仍由外层功能执行边界管理。
-- `runWritebackJob` 用于导入、编辑等需要修改模型的任务。`capture` 在宿主线程准备自持输入，`compute` 产生结果，`write` 在宿主线程把结果写回组件或模型层。正式执行沿用撤销边界，事件回写只进入发布时的预览层。提交途中抛异常时，已经写入的部分仍可撤销。
-- 宿主选择同步或后台执行。同步宿主在正式 `execute` 中完成任务并返回终态 Job。任务槽忙时返回空 Job 指针，事件也只能在有后台执行器时提交任务。
+- `runJob(label, task)` 用于无需回写模型的任务，例如统计、只读检查和文件导出。`task` 返回 `void`，失败时抛异常。任务可以只读借用模型直到回调返回。通过 `const` 对象访问指针成员时，同样要保持指向的数据和缓存只读。任务本身没有提交阶段，预览和撤销仍由外层功能执行边界管理。
+- `runWritebackJob` 用于导入、编辑等需要修改模型的任务。`capture` 在宿主线程通过 `const ModelLayer&` 或 `const ComponentOperator&` 准备自持输入，`compute` 从自持输入产生结果，`write` 在宿主线程把结果写回模型层或组件。正式执行沿用撤销边界，事件回写只进入发布时的预览层。提交途中抛异常时，已经写入的部分仍可撤销。
+- 按组件回写时，已有自持输入可省略 `capture`。目标不存在时任务被拒。框架允许几何组件，插件按业务验证目标是否具备所需数据。准备回调抛异常时框架释放占用。
+- 宿主选择同步或后台执行。浏览器与默认原生会话在正式 `execute` 内完成任务并返回终态 Job，原生宿主通过 `FeatureSystem::invoke` 调用功能。预览或事件任务需要后台执行器。
 - `runComponentJob(label, component_id, task)` 是 `runWritebackJob` 面向单个影子组件的语法糖。框架在准备阶段复制目标组件，后台执行 `task` 修改副本，最后在宿主线程把副本应用到真实组件。计算失败或提交前取消时丢弃副本。该入口需要后台执行器，固定开启忙碌遮罩，只允许在没有预览层的正式 `execute` 中、首次写模型前提交。目标组件不能带几何或映射。示例见 `examples/TaskDemoPlugin`。
 
 ### 任务呈现
