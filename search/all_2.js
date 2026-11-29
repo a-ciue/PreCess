@@ -58,5 +58,6 @@ var searchData=
   ['bus_55',['bus',['../classsystems_1_1feature_1_1FeatureEventGateway.html#ad003b345cd3f6550e455993e2e476385',1,'systems::feature::FeatureEventGateway']]],
   ['bus_5f_56',['bus_',['../classcore_1_1EventBus_1_1Subscription.html#a7a108c7be151cc9159f2d59023900629',1,'core::EventBus::Subscription::bus_'],['../classsession_1_1Session_1_1ObserverRelay.html#a9431263a2e4019993f2494db7e3d6b79',1,'session::Session::ObserverRelay::bus_'],['../classsystems_1_1feature_1_1FeatureEventGateway.html#ad8c3d01a24a43127fa162d9c67691901',1,'systems::feature::FeatureEventGateway::bus_'],['../classEventBus_1_1Subscription.html#a7a108c7be151cc9159f2d59023900629',1,'EventBus::Subscription::bus_']]],
   ['busychanged_57',['busyChanged',['../classQTaskStatus.html#a64372caa9076395bf5d88cbb826a0312',1,'QTaskStatus']]],
-  ['button_58',['Button',['../private__ArgTypeEnum_8h.html#a374c959e39e35a98c3c1e86d8805a9b8a87b7760f14fbff78d8819291f36ab9a0',1,'private_ArgTypeEnum.h']]]
+  ['busyoverlay_58',['BusyOverlay',['../namespacesystems_1_1feature.html#a92d5995b486a296653265c0d5bef31c2a602234b06c145ec59f6561c21e91c7a7',1,'systems::feature']]],
+  ['button_59',['Button',['../private__ArgTypeEnum_8h.html#a374c959e39e35a98c3c1e86d8805a9b8a87b7760f14fbff78d8819291f36ab9a0',1,'private_ArgTypeEnum.h']]]
 ];

@@ -6,7 +6,7 @@
 <area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="797,37,589,92,588,86,792,38"/>
 <area shape="rect" id="Node000004" href="$TestUndoQml_8cpp.html" title="实际 QML 删除与选择器失效路径回归测试" alt="" coords="660,90,852,117"/>
 <area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="836,42,774,91,772,87,831,44"/>
-<area shape="rect" id="Node000005" href="$Session_8h.html" title="会话组合根：模型层、undo 栈、事件总线与四个系统的装配与有序拆解（不依赖 Qt）" alt="" coords="876,90,1058,117"/>
+<area shape="rect" id="Node000005" href="$Session_8h.html" title="会话组合根：模型层、undo 栈、事件总线与插件系统的装配与有序拆解（不依赖 Qt）" alt="" coords="876,90,1058,117"/>
 <area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="891,40,953,89,948,88,890,45"/>
 <area shape="rect" id="Node000014" href="$SessionQuery_8cpp.html" title="会话层查询接口实现（自 QModelQuery 下沉）" alt="" coords="1082,90,1316,117"/>
 <area shape="poly" id="edge13_Node000001_Node000014" title=" " alt="" coords="931,34,1148,89,1142,89,930,40"/>

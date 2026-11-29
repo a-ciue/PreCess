@@ -75,9 +75,9 @@ $(function() {
   <div class="headertitle"><div class="title">导航注册与排序 </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md2"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md1"></a></p>
 <p>四层导航按有限 <span class="tt">double order</span> 升序排列，同值按稳定 ID 排序；标题只用于显示。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
 插件声明</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -100,7 +100,7 @@ $(function() {
 </div><!-- fragment --><p><span class="tt">setLabel/setIcon/setOrder</span> 配置子功能；同一功能在各入口内使用相同默认顺序。<span class="tt">setEntryDefault(entry, parameter, value)</span> 设置入口参数预设，Combo 值为索引字符串。</p>
 <p>相同入口 ID 自动聚合子功能，同一功能的多个入口共用参数和状态。单个子功能直接显示参数，多个显示选择器；未声明入口的功能归入“功能”菜单。</p>
 <p>父节点首次成功注册的定义保留至会话结束；注册失败不留下声明，卸载后的空菜单和分组隐藏。插件加载器捕获注册异常并记录日志，继续加载其余插件。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 宿主布局</h1>
 <p>宿主在加载插件前调用 <span class="tt">tryRegisterNavigationMenu/Group</span> 预注册布局。</p>
 <p><span class="tt">setNavigationEntries</span> 保留常驻入口，零子功能时禁用执行。产品布局见 <a href="../../../app/model/QModelManager.cpp">QModelManager.cpp</a>。注册和布局变更须在所属线程、模型操作空闲时调用。</p>
@@ -114,7 +114,7 @@ $(function() {
 <td class="markdownTableBodyNone">入口内子功能  </td><td class="markdownTableBodyNone"><span class="tt">entry:&lt;入口ID&gt;</span>  </td><td class="markdownTableBodyNone">功能内部名称  </td></tr>
 </table>
 <p>未分组使用 <span class="tt">default</span>。重复目标保留首项，空 ID 忽略，<span class="tt">0</span> 有效；未知目标出现时生效，无效列表整批拒绝。菜单、分组顺序来自注册定义。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
 迁移</h1>
 <p>移除 <span class="tt">menu_path</span> 和插件 <span class="tt">addOrder</span>，改用父节点 ID 与默认 <span class="tt">order</span>。公共头变更后全量重编主程序和插件；独立构建与加载验证见 SDK 构建说明。 </p>
 </div></div><!-- contents -->

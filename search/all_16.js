@@ -13,7 +13,7 @@ var searchData=
   ['values_10',['values',['../structScalarAttribute.html#aabaf501bd18e5d309e983fa08f126521',1,'ScalarAttribute']]],
   ['values_5f_11',['values_',['../classsystems_1_1feature_1_1FeatureParams.html#aaeff45fccccddb9b9b7d85307cee7c5d',1,'systems::feature::FeatureParams']]],
   ['vector_12',['VECTOR',['../AttributeCommon_8h.html#a46c8a310cf4c094f8c80e1cb8dc1f911a87752381b583740610f1dfeb07fdad7e',1,'AttributeCommon.h']]],
-  ['vector_13',['vector',['../classsystems_1_1algo_1_1vector.html',1,'systems::algo::vector&lt; T &gt;'],['../classsystems_1_1edit_1_1vector.html',1,'systems::edit::vector&lt; T &gt;'],['../classsystems_1_1io_1_1vector.html',1,'systems::io::vector&lt; T &gt;']]],
+  ['vector_13',['vector',['../classsystems_1_1edit_1_1vector.html',1,'systems::edit']]],
   ['version_14',['version',['../classQPythonRuntime.html#af323d37be6c8dcf9c5b1a11e9f554bbe',1,'QPythonRuntime']]],
   ['version_5f_15',['version_',['../classQStartupSplashWindow.html#acc4026ae5f4cb88002c391c31a09a385',1,'QStartupSplashWindow']]],
   ['vertex_16',['VERTEX',['../AttributeCommon_8h.html#a16b11be27a8e9362dd122c4d879e01aea0c3e47aef93a7f244f41ab309a33634b',1,'AttributeCommon.h']]],

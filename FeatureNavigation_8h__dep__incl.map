@@ -1,64 +1,61 @@
 <map id="model/systems/feature/FeatureNavigation.h" name="model/systems/feature/FeatureNavigation.h">
-<area shape="rect" id="Node000001" title="Feature 的统一导航入口声明。" alt="" coords="1288,5,1460,50"/>
-<area shape="rect" id="Node000002" href="$FeatureInfo_8h.html" title="功能的描述信息与注册声明（菜单、按键）" alt="" coords="1288,98,1460,143"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1376,64,1376,99,1372,96,1373,68"/>
-<area shape="rect" id="Node000003" href="$TestSessionPlugins_8cpp.html" title="Session 插件装载冒烟测试：动态插件注册与功能信息（Qt 插件机制，需 QCoreApplication）" alt="" coords="5,283,181,328"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="1270,134,806,194,501,237,193,286,182,288,181,283,193,281,500,231,805,189,1275,133"/>
-<area shape="rect" id="Node000004" href="$FeatureRegistrar_8h.html" title="功能声明的收集器" alt="" coords="1288,191,1460,235"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="1376,156,1376,192,1372,189,1373,160"/>
-<area shape="rect" id="Node000016" href="$FeatureSystem_8h.html" title="功能系统：功能的注册、调用与事件路由" alt="" coords="2360,191,2532,235"/>
-<area shape="poly" id="edge15_Node000002_Node000016" title=" " alt="" coords="1477,128,2362,204,2357,205,1476,133"/>
-<area shape="rect" id="Node000005" href="$TestSelectionParameter_8cpp.html" title="选择器空值从 QML 适配层写入功能参数的回归测试" alt="" coords="2179,292,2436,320"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="1476,219,1785,243,2167,281,2228,291,2223,291,2166,286,1785,248,1476,224"/>
-<area shape="rect" id="Node000006" href="$TestToolbarNavigation_8cpp.html" title="通用功能导航、旧算法列表兼容及实际工具栏加载测试" alt="" coords="2460,292,2710,320"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="1476,215,1901,236,2174,255,2449,281,2511,291,2505,291,2449,286,2173,260,1900,241,1476,221"/>
-<area shape="rect" id="Node000007" href="$TestUndoQml_8cpp.html" title="实际 QML 删除与选择器失效路径回归测试" alt="" coords="456,292,648,320"/>
-<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="1270,221,996,247,828,264,660,286,614,294,613,289,659,281,827,259,995,241,1275,221"/>
-<area shape="rect" id="Node000008" href="$SetupNavigationTestPlugin_8cpp.html" title="验证 Feature 导航声明经真实 DLL 边界注册，不安装到产品插件目录。" alt="" coords="205,283,432,328"/>
-<area shape="poly" id="edge7_Node000004_Node000008" title=" " alt="" coords="1270,219,907,243,676,262,444,286,432,287,432,282,443,281,676,256,907,238,1276,219"/>
-<area shape="rect" id="Node000009" href="$TestSessionJobs_8cpp.html" title="无 Qt 宿主的任务拥有关系、终态重放与拆解回归。" alt="" coords="671,283,827,328"/>
-<area shape="poly" id="edge8_Node000004_Node000009" title=" " alt="" coords="1275,224,1072,250,839,286,827,288,827,283,838,281,1071,245,1270,225"/>
-<area shape="rect" id="Node000010" href="$FeatureIOSystemRegister_8cpp.html" title="旧 IO 编解码与 Feature 参数、执行入口之间的桥接。" alt="" coords="851,283,1068,328"/>
-<area shape="poly" id="edge9_Node000004_Node000010" title=" " alt="" coords="1276,236,1060,285,1059,280,1270,237"/>
-<area shape="rect" id="Node000011" href="$FeatureSystem_8cpp.html" title=" " alt="" coords="1092,283,1264,328"/>
-<area shape="poly" id="edge10_Node000004_Node000011" title=" " alt="" coords="1316,242,1226,285,1225,280,1311,243"/>
-<area shape="rect" id="Node000012" href="$TestFeatureIO_8cpp.html" title="IO 适配的路由、固定参数、导入记账、组件导出及注册清理回归。" alt="" coords="1288,283,1460,328"/>
-<area shape="poly" id="edge11_Node000004_Node000012" title=" " alt="" coords="1376,249,1376,285,1372,281,1372,253"/>
-<area shape="rect" id="Node000013" href="$TestFeatureNavigation_8cpp.html" title="导航父节点注册、入口聚合及参数保持的回归测试。" alt="" coords="1485,283,1712,328"/>
-<area shape="poly" id="edge12_Node000004_Node000013" title=" " alt="" coords="1443,239,1547,283,1542,282,1442,244"/>
-<area shape="rect" id="Node000014" href="$TestFeatureSystem_8cpp.html" title=" " alt="" coords="1736,283,1941,328"/>
-<area shape="poly" id="edge13_Node000004_Node000014" title=" " alt="" coords="1476,231,1738,284,1732,284,1476,237"/>
-<area shape="rect" id="Node000015" href="$TestFeatureUndo_8cpp.html" title="FeatureSystem undo 集成测试：边界自动记录 / 插件层会话 / 网关包装" alt="" coords="1964,283,2155,328"/>
-<area shape="poly" id="edge14_Node000004_Node000015" title=" " alt="" coords="1476,221,1696,246,1953,281,1967,285,1962,285,1953,286,1695,251,1476,227"/>
-<area shape="poly" id="edge27_Node000016_Node000003" title=" " alt="" coords="2342,218,1195,246,562,266,330,276,193,286,182,288,181,282,193,281,330,271,562,261,1195,241,2347,215"/>
-<area shape="poly" id="edge21_Node000016_Node000005" title=" " alt="" coords="2403,243,2329,294,2327,289,2398,245"/>
-<area shape="poly" id="edge22_Node000016_Node000006" title=" " alt="" coords="2493,242,2568,292,2562,291,2492,247"/>
-<area shape="poly" id="edge23_Node000016_Node000007" title=" " alt="" coords="2342,216,1503,240,1016,260,814,272,660,286,611,294,610,289,659,281,813,267,1016,255,1503,235,2348,216"/>
-<area shape="poly" id="edge26_Node000016_Node000009" title=" " alt="" coords="2342,216,2022,226,1587,240,1154,259,975,272,839,286,828,288,827,282,838,281,974,266,1154,254,1587,234,2022,221,2347,216"/>
-<area shape="poly" id="edge29_Node000016_Node000010" title=" " alt="" coords="2342,215,2117,222,1803,233,1444,253,1260,268,1080,286,1069,287,1069,282,1079,281,1260,263,1444,248,1803,228,2117,217,2347,215"/>
-<area shape="poly" id="edge30_Node000016_Node000011" title=" " alt="" coords="2342,215,2147,222,1881,233,1580,253,1426,268,1276,286,1265,288,1264,282,1275,281,1426,262,1580,248,1881,227,2147,217,2347,215"/>
-<area shape="poly" id="edge33_Node000016_Node000012" title=" " alt="" coords="2342,217,2178,226,1961,238,1718,258,1473,286,1461,288,1461,283,1473,281,1717,252,1961,233,2178,221,2348,217"/>
-<area shape="poly" id="edge34_Node000016_Node000013" title=" " alt="" coords="2347,222,2065,248,1724,286,1713,288,1712,282,1723,281,2064,243,2342,222"/>
-<area shape="poly" id="edge35_Node000016_Node000014" title=" " alt="" coords="2347,227,1953,286,1942,288,1941,283,1953,281,2342,227"/>
-<area shape="poly" id="edge36_Node000016_Node000015" title=" " alt="" coords="2347,238,2153,285,2152,280,2342,238"/>
-<area shape="rect" id="Node000017" href="$QModelManager_8cpp.html" title=" " alt="" coords="3523,292,3751,320"/>
-<area shape="poly" id="edge16_Node000016_Node000017" title=" " alt="" coords="2548,215,2969,235,3239,254,3512,281,3569,291,3564,291,3511,286,3239,259,2968,240,2548,220"/>
-<area shape="rect" id="Node000018" href="$QFeatureSystemAdaptor_8cpp.html" title=" " alt="" coords="3774,283,3985,328"/>
-<area shape="poly" id="edge17_Node000016_Node000018" title=" " alt="" coords="2548,213,2767,217,3069,228,3414,249,3763,281,3777,285,3772,285,3762,286,3413,254,3069,234,2767,223,2548,218"/>
-<area shape="rect" id="Node000019" href="$QRenderWindow_8cpp.html" title=" " alt="" coords="4009,292,4238,320"/>
-<area shape="poly" id="edge18_Node000016_Node000019" title=" " alt="" coords="2548,212,2802,215,3161,226,3576,246,3789,261,3997,281,4057,291,4052,291,3997,286,3788,267,3576,251,3161,231,2802,221,2548,217"/>
-<area shape="rect" id="Node000020" href="$TestQModelDeletion_8cpp.html" title="Qt 删除入口的忙时拒绝与撤销状态通知回归测试" alt="" coords="4263,292,4499,320"/>
-<area shape="poly" id="edge19_Node000016_Node000020" title=" " alt="" coords="2548,211,2839,213,3260,222,3751,243,4003,259,4251,281,4312,291,4307,291,4250,286,4003,265,3750,248,3260,227,2839,218,2548,217"/>
-<area shape="rect" id="Node000021" href="$TestQTaskStatus_8cpp.html" title="共享 Runner 的展示、取消与后继任务回归。" alt="" coords="4523,292,4735,320"/>
-<area shape="poly" id="edge20_Node000016_Node000021" title=" " alt="" coords="2548,213,2952,220,3520,234,4092,254,4331,266,4512,281,4568,291,4563,291,4511,286,4331,272,4092,259,3520,239,2952,226,2548,218"/>
-<area shape="rect" id="Node000022" href="$Session_8cpp.html" title="会话组合根实现：子系统装配、观察者转发桥与有序拆解" alt="" coords="4759,292,4955,320"/>
-<area shape="poly" id="edge24_Node000016_Node000022" title=" " alt="" coords="2548,213,2993,218,3628,230,4273,251,4543,264,4747,281,4800,291,4795,291,4746,286,4542,270,4273,256,3628,236,2993,223,2548,218"/>
-<area shape="rect" id="Node000023" href="$TestSession_8cpp.html" title="Session 组合根测试（子系统装配、观察者转发与 ModelEvent 桥接、有序拆解）" alt="" coords="2734,283,2878,328"/>
-<area shape="poly" id="edge25_Node000016_Node000023" title=" " alt="" coords="2548,237,2736,286,2731,286,2547,242"/>
-<area shape="rect" id="Node000024" href="$FeatureContext_8cpp.html" title="固定功能服务：查询宿主，任务与预览按构造身份交给框架。" alt="" coords="2903,283,3075,328"/>
-<area shape="poly" id="edge28_Node000016_Node000024" title=" " alt="" coords="2548,226,2710,250,2891,281,2905,286,2900,285,2890,286,2709,255,2548,231"/>
-<area shape="rect" id="Node000025" href="$FeatureSystemRegister_8cpp.html" title=" " alt="" coords="3099,283,3303,328"/>
-<area shape="poly" id="edge31_Node000016_Node000025" title=" " alt="" coords="2548,220,2794,244,3088,281,3102,285,3096,285,3087,286,2794,250,2548,226"/>
-<area shape="rect" id="Node000026" href="$InteractionContext_8cpp.html" title="视口交互上下文实现" alt="" coords="3326,283,3500,328"/>
-<area shape="poly" id="edge32_Node000016_Node000026" title=" " alt="" coords="2548,215,2889,236,3102,255,3315,281,3329,285,3323,285,3314,286,3101,260,2889,241,2548,221"/>
+<area shape="rect" id="Node000001" title="Feature 的统一导航入口声明。" alt="" coords="1331,5,1503,50"/>
+<area shape="rect" id="Node000002" href="$FeatureInfo_8h.html" title="功能的描述信息与注册声明（菜单、按键）" alt="" coords="1331,98,1503,143"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1419,64,1419,100,1415,96,1415,68"/>
+<area shape="rect" id="Node000003" href="$TestSessionPlugins_8cpp.html" title="Session 插件装载冒烟测试：动态插件注册与功能信息（Qt 插件机制，需 QCoreApplication）" alt="" coords="256,283,432,328"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="1318,137,932,201,444,286,433,288,432,283,443,281,931,195,1313,137"/>
+<area shape="rect" id="Node000004" href="$FeatureRegistrar_8h.html" title="功能声明的收集器" alt="" coords="1331,191,1503,235"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="1419,156,1419,192,1415,189,1415,160"/>
+<area shape="rect" id="Node000015" href="$FeatureSystem_8h.html" title="功能系统：功能的注册、调用与事件路由" alt="" coords="2296,191,2469,235"/>
+<area shape="poly" id="edge14_Node000002_Node000015" title=" " alt="" coords="1519,128,2298,203,2293,204,1519,134"/>
+<area shape="rect" id="Node000005" href="$TestSelectionParameter_8cpp.html" title="选择器空值从 QML 适配层写入功能参数的回归测试" alt="" coords="1150,292,1407,320"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="1374,243,1299,294,1298,289,1369,245"/>
+<area shape="rect" id="Node000006" href="$TestToolbarNavigation_8cpp.html" title="通用功能导航、文件入口及实际工具栏加载测试" alt="" coords="1431,292,1680,320"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="1464,242,1538,292,1533,291,1462,247"/>
+<area shape="rect" id="Node000007" href="$TestUndoQml_8cpp.html" title="实际 QML 删除与选择器失效路径回归测试" alt="" coords="1705,292,1897,320"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="1519,235,1748,291,1742,291,1518,241"/>
+<area shape="rect" id="Node000008" href="$SetupNavigationTestPlugin_8cpp.html" title="验证 Feature 导航声明经真实 DLL 边界注册，不安装到产品插件目录。" alt="" coords="5,283,232,328"/>
+<area shape="poly" id="edge7_Node000004_Node000008" title=" " alt="" coords="1313,217,852,238,549,258,244,286,233,287,232,282,244,281,549,252,851,233,1318,216"/>
+<area shape="rect" id="Node000009" href="$TestSessionJobs_8cpp.html" title="无 Qt 宿主的任务拥有关系、终态重放与拆解回归。" alt="" coords="1921,283,2076,328"/>
+<area shape="poly" id="edge8_Node000004_Node000009" title=" " alt="" coords="1519,223,1701,247,1910,281,1923,286,1918,285,1909,286,1701,252,1519,228"/>
+<area shape="rect" id="Node000010" href="$FeatureSystem_8cpp.html" title=" " alt="" coords="2100,283,2273,328"/>
+<area shape="poly" id="edge9_Node000004_Node000010" title=" " alt="" coords="1519,219,1778,242,1933,259,2088,281,2103,286,2097,285,2087,286,1933,264,1777,247,1519,224"/>
+<area shape="rect" id="Node000011" href="$TestFeatureIO_8cpp.html" title="文件 Feature 的声明、参数、导入记账与导出回归。" alt="" coords="2296,283,2469,328"/>
+<area shape="poly" id="edge10_Node000004_Node000011" title=" " alt="" coords="1519,215,1860,235,2072,254,2286,281,2299,285,2293,285,2285,286,2072,260,1860,241,1519,221"/>
+<area shape="rect" id="Node000012" href="$TestFeatureNavigation_8cpp.html" title="导航父节点注册、入口聚合及参数保持的回归测试。" alt="" coords="456,283,683,328"/>
+<area shape="poly" id="edge11_Node000004_Node000012" title=" " alt="" coords="1318,222,1035,248,695,286,683,288,683,282,694,281,1035,243,1313,222"/>
+<area shape="rect" id="Node000013" href="$TestFeatureSystem_8cpp.html" title=" " alt="" coords="706,283,912,328"/>
+<area shape="poly" id="edge12_Node000004_Node000013" title=" " alt="" coords="1318,227,924,286,913,288,912,283,923,281,1313,227"/>
+<area shape="rect" id="Node000014" href="$TestFeatureUndo_8cpp.html" title="FeatureSystem undo 集成测试：边界自动记录 / 插件层会话 / 网关包装" alt="" coords="935,283,1126,328"/>
+<area shape="poly" id="edge13_Node000004_Node000014" title=" " alt="" coords="1318,238,1124,285,1123,280,1313,238"/>
+<area shape="poly" id="edge26_Node000015_Node000003" title=" " alt="" coords="2278,217,1291,248,756,268,560,277,444,286,432,288,432,282,444,281,560,272,755,262,1291,243,2284,217"/>
+<area shape="poly" id="edge20_Node000015_Node000005" title=" " alt="" coords="2284,219,1902,244,1662,263,1420,286,1360,294,1360,289,1420,281,1662,257,1902,239,2278,219"/>
+<area shape="poly" id="edge21_Node000015_Node000006" title=" " alt="" coords="2283,223,2015,250,1693,286,1637,294,1637,289,1693,281,2014,245,2278,223"/>
+<area shape="poly" id="edge22_Node000015_Node000007" title=" " alt="" coords="2284,228,1910,286,1866,294,1866,289,1909,281,2278,228"/>
+<area shape="poly" id="edge25_Node000015_Node000009" title=" " alt="" coords="2284,238,2088,286,2077,289,2076,283,2087,281,2279,238"/>
+<area shape="poly" id="edge28_Node000015_Node000010" title=" " alt="" coords="2324,242,2234,285,2233,280,2319,243"/>
+<area shape="poly" id="edge31_Node000015_Node000011" title=" " alt="" coords="2384,249,2384,285,2381,281,2381,253"/>
+<area shape="poly" id="edge32_Node000015_Node000012" title=" " alt="" coords="2278,217,1486,244,1029,263,839,274,695,286,684,287,683,282,694,281,839,269,1029,258,1486,238,2284,217"/>
+<area shape="poly" id="edge33_Node000015_Node000013" title=" " alt="" coords="2278,215,2040,220,1703,230,1316,251,1118,266,924,286,912,287,912,282,924,281,1118,261,1316,246,1703,225,2040,215,2283,214"/>
+<area shape="poly" id="edge34_Node000015_Node000014" title=" " alt="" coords="2278,215,2072,222,1788,233,1465,254,1139,286,1126,288,1126,282,1138,281,1465,248,1788,228,2072,217,2284,215"/>
+<area shape="rect" id="Node000016" href="$QModelManager_8cpp.html" title=" " alt="" coords="3998,292,4226,320"/>
+<area shape="poly" id="edge15_Node000015_Node000016" title=" " alt="" coords="2484,212,2747,215,3119,224,3549,245,3770,261,3987,281,4046,291,4040,291,3986,286,3770,266,3549,250,3119,230,2747,220,2484,217"/>
+<area shape="rect" id="Node000017" href="$QFeatureSystemAdaptor_8cpp.html" title=" " alt="" coords="4249,283,4460,328"/>
+<area shape="poly" id="edge16_Node000015_Node000017" title=" " alt="" coords="2484,214,3357,236,3865,255,4077,267,4237,281,4252,285,4246,285,4237,286,4077,273,3865,261,3357,241,2484,219"/>
+<area shape="rect" id="Node000018" href="$QRenderWindow_8cpp.html" title=" " alt="" coords="4484,292,4713,320"/>
+<area shape="poly" id="edge17_Node000015_Node000018" title=" " alt="" coords="2484,213,3467,235,4047,255,4289,267,4472,281,4532,291,4527,291,4472,286,4288,272,4047,260,3467,240,2484,219"/>
+<area shape="rect" id="Node000019" href="$TestQModelDeletion_8cpp.html" title="Qt 删除入口的忙时拒绝与撤销状态通知回归测试" alt="" coords="2492,292,2729,320"/>
+<area shape="poly" id="edge18_Node000015_Node000019" title=" " alt="" coords="2451,239,2580,292,2575,291,2450,244"/>
+<area shape="rect" id="Node000020" href="$TestQTaskStatus_8cpp.html" title="共享 Runner 的展示、取消与后继任务回归。" alt="" coords="2753,292,2964,320"/>
+<area shape="poly" id="edge19_Node000015_Node000020" title=" " alt="" coords="2484,231,2792,291,2786,291,2484,236"/>
+<area shape="rect" id="Node000021" href="$Session_8cpp.html" title="会话组合根实现：子系统装配、观察者转发桥与有序拆解" alt="" coords="2988,292,3185,320"/>
+<area shape="poly" id="edge23_Node000015_Node000021" title=" " alt="" coords="2484,221,2710,246,2976,281,3024,291,3019,291,2975,286,2710,251,2484,227"/>
+<area shape="rect" id="Node000022" href="$TestSession_8cpp.html" title="Session 组合根测试（子系统装配、观察者转发与 ModelEvent 桥接、有序拆解）" alt="" coords="3209,283,3353,328"/>
+<area shape="poly" id="edge24_Node000015_Node000022" title=" " alt="" coords="2484,215,2804,234,3001,253,3198,281,3211,286,3206,285,3197,286,3000,259,2803,240,2484,220"/>
+<area shape="rect" id="Node000023" href="$FeatureContext_8cpp.html" title="固定功能服务：查询宿主，任务与预览按构造身份交给框架。" alt="" coords="3378,283,3550,328"/>
+<area shape="poly" id="edge27_Node000015_Node000023" title=" " alt="" coords="2484,214,2652,220,2872,233,3118,252,3366,281,3380,285,3375,285,3365,286,3118,257,2872,238,2652,226,2484,219"/>
+<area shape="rect" id="Node000024" href="$FeatureSystemRegister_8cpp.html" title=" " alt="" coords="3574,283,3778,328"/>
+<area shape="poly" id="edge29_Node000015_Node000024" title=" " alt="" coords="2484,213,2683,219,2951,231,3255,250,3563,281,3577,285,3571,285,3562,286,3255,256,2951,236,2683,224,2484,219"/>
+<area shape="rect" id="Node000025" href="$InteractionContext_8cpp.html" title="视口交互上下文实现" alt="" coords="3801,283,3974,328"/>
+<area shape="poly" id="edge30_Node000015_Node000025" title=" " alt="" coords="2484,211,2718,213,3042,222,3413,243,3603,260,3790,281,3803,285,3798,285,3789,286,3603,265,3413,248,3041,227,2718,218,2484,216"/>
 </map>

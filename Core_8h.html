@@ -78,13 +78,16 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">类</a> &#124;
+<a href="#namespaces">命名空间</a> &#124;
 <a href="#typedef-members">类型定义</a> &#124;
 <a href="#enum-members">枚举</a> &#124;
+<a href="#func-members">函数</a> &#124;
 <a href="#var-members">变量</a>  </div>
   <div class="headertitle"><div class="title">Core.h 文件参考</div></div>
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &lt;array&gt;</code><br />
+<code>#include &lt;filesystem&gt;</code><br />
 <code>#include &lt;map&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
@@ -94,17 +97,19 @@ Core.h 的引用(Include)关系图:</div>
 <div class="dyncontent">
 <div class="center"><img src="Core_8h__incl.png" border="0" usemap="#acore_2Core_8h" loading="lazy" alt=""/></div>
 <map name="acore_2Core_8h" id="acore_2Core_8h">
-<area shape="rect" title=" " alt="" coords="151,5,246,33"/>
+<area shape="rect" title=" " alt="" coords="219,5,314,33"/>
 <area shape="rect" title=" " alt="" coords="5,81,61,109"/>
-<area shape="poly" title=" " alt="" coords="170,36,76,77,74,72,168,31"/>
-<area shape="rect" title=" " alt="" coords="85,81,136,109"/>
-<area shape="poly" title=" " alt="" coords="185,33,139,73,136,69,180,34"/>
-<area shape="rect" title=" " alt="" coords="160,81,236,109"/>
-<area shape="poly" title=" " alt="" coords="200,32,201,67,196,64,197,35"/>
-<area shape="rect" title=" " alt="" coords="261,81,320,109"/>
-<area shape="poly" title=" " alt="" coords="216,31,265,71,260,71,214,36"/>
-<area shape="rect" title=" " alt="" coords="343,81,406,109"/>
-<area shape="poly" title=" " alt="" coords="230,31,332,74,327,75,229,36"/>
+<area shape="poly" title=" " alt="" coords="224,36,76,82,75,77,223,31"/>
+<area shape="rect" title=" " alt="" coords="84,81,174,109"/>
+<area shape="poly" title=" " alt="" coords="244,33,168,76,165,71,239,34"/>
+<area shape="rect" title=" " alt="" coords="197,81,248,109"/>
+<area shape="poly" title=" " alt="" coords="261,32,240,70,236,66,256,35"/>
+<area shape="rect" title=" " alt="" coords="272,81,348,109"/>
+<area shape="poly" title=" " alt="" coords="275,31,297,68,292,67,273,36"/>
+<area shape="rect" title=" " alt="" coords="373,81,432,109"/>
+<area shape="poly" title=" " alt="" coords="291,31,367,73,362,73,290,36"/>
+<area shape="rect" title=" " alt="" coords="455,81,518,109"/>
+<area shape="poly" title=" " alt="" coords="306,31,443,78,438,79,305,36"/>
 </map>
 </div>
 </div>
@@ -116,6 +121,10 @@ Core.h 的引用(Include)关系图:</div>
 <tr class="memitem:BlockDatas" id="r_BlockDatas"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structBlockDatas.html">BlockDatas</a></td></tr>
 <tr class="memitem:MeshDataVtk" id="r_MeshDataVtk"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structMeshDataVtk.html">MeshDataVtk</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">用于存储网格数据以供 VTK 渲染使用的结构体  <a href="structMeshDataVtk.html#details">更多...</a><br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
+命名空间</h2></td></tr>
+<tr class="memitem:core" id="r_core"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacecore.html">core</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 类型定义</h2></td></tr>
@@ -173,6 +182,11 @@ Core.h 的引用(Include)关系图:</div>
 , <a class="el" href="#a7b4340f86a469a9549b19713fc7c657aaa8875bbe4272c0bdd786cfaaedf77921">Toggle</a>
  }</td></tr>
 <tr class="memdesc:a7b4340f86a469a9549b19713fc7c657a"><td class="mdescLeft">&#160;</td><td class="mdescRight">选择操作类型：点选与框选共用  <a href="#a7b4340f86a469a9549b19713fc7c657a">更多...</a><br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+函数</h2></td></tr>
+<tr class="memitem:a67e9f9f44215810911cf6561e172dd9a" id="r_a67e9f9f44215810911cf6561e172dd9a"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacecore.html#a67e9f9f44215810911cf6561e172dd9a">core::pathUtf8</a> (const std::filesystem::path &amp;<a class="el" href="TestObjMeshIO_8cpp.html#ab972f994f7bb41f885fdf2268e4a8799">path</a>)</td></tr>
+<tr class="memdesc:a67e9f9f44215810911cf6561e172dd9a"><td class="mdescLeft">&#160;</td><td class="mdescRight">返回供日志、显示或 UTF-8 文件名接口使用的路径文本。  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 变量</h2></td></tr>

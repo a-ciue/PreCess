@@ -6,12 +6,12 @@ var searchData=
   ['main_5fview_3',['main_view',['../structdocktest_1_1DockFixture.html#a0e2d487064288c9cfcf77bee5e2e050a',1,'docktest::DockFixture']]],
   ['main_5fwindow_5f_4',['main_window_',['../classQApplicationStartup.html#a661f8c15eb31c4159b7632b76786a360',1,'QApplicationStartup']]],
   ['manager_5',['manager',['../TestComponentModel_8cpp.html#a6402cec97b28a6292b45baefb9f38ff2',1,'TestComponentModel.cpp']]],
-  ['manager_5f_6',['manager_',['../classGeometryActorManagerSelectOp.html#adcf56726f4b223671e41576d737971ae',1,'GeometryActorManagerSelectOp::manager_'],['../classMeshActorManagerSelectOp.html#a34acb5aee8b91ec09ba28942e2f91cf6',1,'MeshActorManagerSelectOp::manager_'],['../classModelOperator.html#a4ebbeab49efeb8c50e75bf3a8dcc3d89',1,'ModelOperator::manager_'],['../classsystems_1_1io_1_1ModelIOSystem.html#ae96ec4e5ecb906ad3da3d33c7d9d1fd0',1,'systems::io::ModelIOSystem::manager_'],['../classModelIOSystem.html#ae96ec4e5ecb906ad3da3d33c7d9d1fd0',1,'ModelIOSystem::manager_']]],
+  ['manager_5f_6',['manager_',['../classGeometryActorManagerSelectOp.html#adcf56726f4b223671e41576d737971ae',1,'GeometryActorManagerSelectOp::manager_'],['../classMeshActorManagerSelectOp.html#a34acb5aee8b91ec09ba28942e2f91cf6',1,'MeshActorManagerSelectOp::manager_'],['../classModelOperator.html#a4ebbeab49efeb8c50e75bf3a8dcc3d89',1,'ModelOperator::manager_']]],
   ['manifold_5fedges_7',['manifold_edges',['../structMeshTopologyDiagnosticResult.html#a10255a18839328849e6d3b93764a7a4e',1,'MeshTopologyDiagnosticResult']]],
   ['mapper_8',['mapper',['../structGeometryTopologyDiagnosticActor_1_1DiagnosticPipeline.html#a8bb807868b6b53468269221104d33beb',1,'GeometryTopologyDiagnosticActor::DiagnosticPipeline::mapper'],['../structGeometryTopologyDiagnosticActor_1_1SizeMarkerPipeline.html#a095ffe2513ef74ecf01454e94328c1e3',1,'GeometryTopologyDiagnosticActor::SizeMarkerPipeline::mapper'],['../structTopologyDiagnosticActor_1_1DiagnosticPipeline.html#aa2b38418f58de8e9173be4be39b404a8',1,'TopologyDiagnosticActor::DiagnosticPipeline::mapper'],['../structViewportOrientationRepresentation_1_1Impl.html#a2e6bfb5b73f3e8b04c7aa91d3351ed61',1,'ViewportOrientationRepresentation::Impl::mapper']]],
   ['mapping_9',['mapping',['../structScalarDisplayConfig.html#ad62eecfdbbbf8d7fc162762ed515e0d3',1,'ScalarDisplayConfig::mapping'],['../structComponentData.html#a69aba3b53d3d9ed3d7460a81e05d6ea9',1,'ComponentData::mapping']]],
   ['masked_10',['masked',['../structModelLayer_1_1WriteAuthority.html#add201accbf2ee08a3ead61770f933e78',1,'ModelLayer::WriteAuthority::masked'],['../structsystems_1_1job_1_1JobOptions.html#abe13156a536349f47e85f593a6e65103',1,'systems::job::JobOptions::masked']]],
-  ['masked_5f_11',['masked_',['../classQTaskStatus.html#a9ff275d777fe9714adb2abcfcce7ab40',1,'QTaskStatus::masked_'],['../classsystems_1_1job_1_1Job.html#a837a1ab81b69efc3d2309db174ee21ad',1,'systems::job::Job::masked_']]],
+  ['masked_5f_11',['masked_',['../classQTaskStatus.html#a9ff275d777fe9714adb2abcfcce7ab40',1,'QTaskStatus::masked_'],['../classsystems_1_1job_1_1Job.html#a837a1ab81b69efc3d2309db174ee21ad',1,'systems::job::Job::masked_'],['../classJob.html#a837a1ab81b69efc3d2309db174ee21ad',1,'Job::masked_']]],
   ['material_5fid_12',['material_id',['../structComponentData.html#afae3de55f858f6cbe90434711f9f7436',1,'ComponentData::material_id'],['../structsession_1_1ComponentSummary.html#a539ba3365f6a2b3ebc66515cda302db4',1,'session::ComponentSummary::material_id']]],
   ['material_5fids_13',['material_ids',['../structtinyobj_1_1mesh__t.html#a57b2f12dfa3fd620b25babcd3a09ec6b',1,'tinyobj::mesh_t']]],
   ['materials_5f_14',['materials_',['../classtinyobj_1_1ObjReader.html#a0f470783be5b4a70579b17dfafd46963',1,'tinyobj::ObjReader']]],
@@ -58,8 +58,8 @@ var searchData=
   ['model_5fid_5f_55',['model_id_',['../classComponentOperator.html#aca6752cb2203867448f3ecf13e2aa56a',1,'ComponentOperator']]],
   ['model_5flayer_56',['model_layer',['../TestFeatureSystem_8cpp.html#aaa17f5812c3b04bb63f1d2057bfab198',1,'TestFeatureSystem.cpp']]],
   ['model_5flayer_5f_57',['model_layer_',['../classsystems_1_1feature_1_1FeatureSystem.html#a175ea36eb1484936629b56c05aabb4ef',1,'systems::feature::FeatureSystem']]],
-  ['model_5fmanager_5f_58',['model_manager_',['../classsystems_1_1algo_1_1AlgorithmSystem.html#ac0fd59653921cd6573e9c140c69ea8dc',1,'systems::algo::AlgorithmSystem::model_manager_'],['../classsystems_1_1edit_1_1EditSystem.html#a96719193d0902a866c1d71fe8d5a1650',1,'systems::edit::EditSystem::model_manager_']]],
-  ['model_5fname_59',['model_name',['../structModelPayload.html#abb6dde0dd01c80ee2e5d500b6bde79ad',1,'ModelPayload']]],
+  ['model_5fmanager_5f_58',['model_manager_',['../classsystems_1_1edit_1_1EditSystem.html#a96719193d0902a866c1d71fe8d5a1650',1,'systems::edit::EditSystem']]],
+  ['model_5fname_59',['model_name',['../structModelPayload.html#a1e60c8e69a2456d5d3441fcad0789a82',1,'ModelPayload']]],
   ['model_5fname_5f_60',['model_name_',['../classModelData.html#aa1e3c6c09490f733d4279b333ed13bcc',1,'ModelData']]],
   ['model_5fquery_5f_61',['model_query_',['../structQRenderWindow.html#a61410a93a36079a46b21a4a35388fb06',1,'QRenderWindow']]],
   ['model_5fsnapshot_62',['model_snapshot',['../structStructuralEntry.html#aaea8af5f38aaf90539609f9fe8f41fe8',1,'StructuralEntry']]],
@@ -72,5 +72,5 @@ var searchData=
   ['mtl_5fsearch_5fpath_69',['mtl_search_path',['../structtinyobj_1_1ObjReaderConfig.html#aff3620e91b88583d1eb7747079941b65',1,'tinyobj::ObjReaderConfig']]],
   ['mtllib_5fcb_70',['mtllib_cb',['../structtinyobj_1_1callback__t.html#a19238ff49af5974b2e4ebe23e065b192',1,'tinyobj::callback_t']]],
   ['mutex_71',['mutex',['../structOwnerQueue.html#aeb80adc6727f46714e42f123d60d0272',1,'OwnerQueue']]],
-  ['mutex_5f_72',['mutex_',['../classJobProgressSlot.html#afb0c7a8ad01828305148c171ace32791',1,'JobProgressSlot::mutex_'],['../classsystems_1_1job_1_1Job.html#a9e231fb952089c6d77fe9a7d1bcb2f9b',1,'systems::job::Job::mutex_']]]
+  ['mutex_5f_72',['mutex_',['../classJobProgressSlot.html#afb0c7a8ad01828305148c171ace32791',1,'JobProgressSlot::mutex_'],['../classsystems_1_1job_1_1Job.html#a9e231fb952089c6d77fe9a7d1bcb2f9b',1,'systems::job::Job::mutex_'],['../classJob.html#a9e231fb952089c6d77fe9a7d1bcb2f9b',1,'Job::mutex_']]]
 ];

@@ -9,6 +9,7 @@ var searchData=
   ['smallface_6',['SmallFace',['../GeometryTopologyDiagnosticCategory_8h.html#a61b2e4c53446731aaca3ce264d171be3a48f823e6cd0ed37697172823c0916b92',1,'GeometryTopologyDiagnosticCategory.h']]],
   ['solid_7',['SOLID',['../AttributeCommon_8h.html#a16b11be27a8e9362dd122c4d879e01aead0dea69649a83749aa6bdf176092e8c9',1,'AttributeCommon.h']]],
   ['solid_8',['Solid',['../classElementEnum.html#a348e24319977174506bd4fc7f9e9a953abe3dee32dd4684c4805a3cc900fbe604',1,'ElementEnum::Solid'],['../structTreeNode.html#a62f65fbb26a3d18a773f8e7f201303b3ae41480b6bbfbf7407974a88d3d34f4fa',1,'TreeNode::Solid'],['../Core_8h.html#a33798f6bed937e1f849ed0cf46ebe5a6ae41480b6bbfbf7407974a88d3d34f4fa',1,'Solid:&#160;Core.h']]],
-  ['surface_9',['Surface',['../Core_8h.html#a4b1d429db0e34bdb0fb3ef7ded313ad8aaa0d528ba11ea1485d466dfe1ea40819',1,'Core.h']]],
-  ['surfacewithedges_10',['SurfaceWithEdges',['../Core_8h.html#a4b1d429db0e34bdb0fb3ef7ded313ad8a6f6dd4a8de7005d9e5848692cd293ef5',1,'Core.h']]]
+  ['statusonly_9',['StatusOnly',['../namespacesystems_1_1feature.html#a92d5995b486a296653265c0d5bef31c2ad019be548232acf6b5fe8b65c3dd67f2',1,'systems::feature']]],
+  ['surface_10',['Surface',['../Core_8h.html#a4b1d429db0e34bdb0fb3ef7ded313ad8aaa0d528ba11ea1485d466dfe1ea40819',1,'Core.h']]],
+  ['surfacewithedges_11',['SurfaceWithEdges',['../Core_8h.html#a4b1d429db0e34bdb0fb3ef7ded313ad8a6f6dd4a8de7005d9e5848692cd293ef5',1,'Core.h']]]
 ];

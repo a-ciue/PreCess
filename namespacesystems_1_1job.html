@@ -102,7 +102,7 @@ $(function() {
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 类型定义</h2></td></tr>
 <tr class="memitem:ae2006917203a4b569c4fe083d45939cc" id="r_ae2006917203a4b569c4fe083d45939cc"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae2006917203a4b569c4fe083d45939cc">JobTaskFn</a> = std::function&lt;void(<a class="el" href="#a68d9b6556b0d0b4d3b1dd89c36e872cd">ProgressFn</a>)&gt;</td></tr>
-<tr class="memdesc:ae2006917203a4b569c4fe083d45939cc"><td class="mdescLeft">&#160;</td><td class="mdescRight">任务体只计算；业务成果由类型化执行闭包持有，失败抛异常。  <br /></td></tr>
+<tr class="memdesc:ae2006917203a4b569c4fe083d45939cc"><td class="mdescLeft">&#160;</td><td class="mdescRight">执行计算或外部输出。需要回写时，执行闭包保存结果并交给提交回调。失败抛异常。  <br /></td></tr>
 <tr class="memitem:a71fc7b421856670dc6effb842cb2ef37" id="r_a71fc7b421856670dc6effb842cb2ef37"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a71fc7b421856670dc6effb842cb2ef37">JobCommitFn</a> = std::function&lt;void(<a class="el" href="#a68d9b6556b0d0b4d3b1dd89c36e872cd">ProgressFn</a>)&gt;</td></tr>
 <tr class="memdesc:a71fc7b421856670dc6effb842cb2ef37"><td class="mdescLeft">&#160;</td><td class="mdescRight">GUI 提交段；仅计算成功且未取消时执行，失败抛异常；report 只展示，不增加取消点。  <br /></td></tr>
 <tr class="memitem:a62b9db7222639d1e30366a1d75475e42" id="r_a62b9db7222639d1e30366a1d75475e42"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a62b9db7222639d1e30366a1d75475e42">JobProgressFn</a> = std::function&lt;void(<a class="el" href="classsystems_1_1job_1_1Job.html">Job</a>&amp;, double, const std::string&amp;)&gt;</td></tr>
@@ -206,7 +206,7 @@ $(function() {
       </table>
 </div><div class="memdoc">
 
-<p>任务体只计算；业务成果由类型化执行闭包持有，失败抛异常。 </p>
+<p>执行计算或外部输出。需要回写时，执行闭包保存结果并交给提交回调。失败抛异常。 </p>
 
 </div>
 </div>

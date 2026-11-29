@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['name_0',['name',['../classQAlgorithmInfo.html#a02687abc0730586a3580b70fa22ee7e1',1,'QAlgorithmInfo::name()'],['../classQEditInfo.html#ab57ac93b749d45118512b962a3bbf1a6',1,'QEditInfo::name()'],['../classQFeatureInfo.html#a97c3e133243c3762b5de6fe4b7da62b2',1,'QFeatureInfo::name()'],['../classsystems_1_1io_1_1QModelIOInfo.html#ace47a43e2b040067d5b81e95c18e2a84',1,'systems::io::QModelIOInfo::name()'],['../classsystems_1_1job_1_1Job.html#a55aae2ec747b1fb61728ce23c822d9c0',1,'systems::job::Job::name()']]],
+  ['name_0',['name',['../classQEditInfo.html#ab57ac93b749d45118512b962a3bbf1a6',1,'QEditInfo::name()'],['../classQFeatureInfo.html#a97c3e133243c3762b5de6fe4b7da62b2',1,'QFeatureInfo::name()'],['../classsystems_1_1job_1_1Job.html#a55aae2ec747b1fb61728ce23c822d9c0',1,'systems::job::Job::name()'],['../classJob.html#a55aae2ec747b1fb61728ce23c822d9c0',1,'Job::name()']]],
   ['nativeeventfilter_1',['nativeEventFilter',['../classQNativeTitleBar.html#a8105afe2c1028478d955f314732a885e',1,'QNativeTitleBar']]],
   ['navigation_2',['navigation',['../classsystems_1_1feature_1_1FeatureRegistrar.html#aa045dd14d9c3ae557042d667db2074e0',1,'systems::feature::FeatureRegistrar::navigation() noexcept'],['../classsystems_1_1feature_1_1FeatureRegistrar.html#ab10e10d3ecaf3fa944a00179c9863b28',1,'systems::feature::FeatureRegistrar::navigation() const noexcept']]],
   ['navigationgroups_3',['navigationGroups',['../classsystems_1_1feature_1_1FeatureRegistrar.html#a3f234f944862e1d9441f3f2aa4c68707',1,'systems::feature::FeatureRegistrar']]],

@@ -92,7 +92,7 @@ $(function() {
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>}</div>
 <div class="foldopen" id="foldopen00015" data-start="{" data-end="}">
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno"><a class="line" href="namespacesystems.html">   15</a></span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacesystems_1_1job.html">systems::job</a> {</div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="keyword">class </span>Job;</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="keyword">class </span><a class="code hl_class" href="classJob.html">Job</a>;</div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="keyword">class </span>JobRunner;</div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>}</div>
 </div>
@@ -143,6 +143,7 @@ $(function() {
 </div>
 <div class="ttc" id="aJobProgressSlot_8h_html"><div class="ttname"><a href="JobProgressSlot_8h.html">JobProgressSlot.h</a></div><div class="ttdoc">进度槽：计算与提交共用，GUI 定频轮询（替代每报一次跨线程投递）</div></div>
 <div class="ttc" id="aclassJobProgressSlot_html"><div class="ttname"><a href="classJobProgressSlot.html">JobProgressSlot</a></div><div class="ttdef"><b>定义</b> JobProgressSlot.h:23</div></div>
+<div class="ttc" id="aclassJob_html"><div class="ttname"><a href="classJob.html">Job</a></div><div class="ttdoc">任务单元：持有执行体、提交体、取消令牌与状态</div><div class="ttdef"><b>定义</b> Job.h:63</div></div>
 <div class="ttc" id="aclassQTaskStatus_html_a00bcf6cebed3d280a8cc4af6783be048"><div class="ttname"><a href="classQTaskStatus.html#a00bcf6cebed3d280a8cc4af6783be048">QTaskStatus::finishJob</a></div><div class="ttdeci">void finishJob(systems::job::Job &amp;job)</div><div class="ttdef"><b>定义</b> QTaskStatus.cpp:45</div></div>
 <div class="ttc" id="aclassQTaskStatus_html_a035137a49a6db4ae938bcdf39253c0f5"><div class="ttname"><a href="classQTaskStatus.html#a035137a49a6db4ae938bcdf39253c0f5">QTaskStatus::taskStarted</a></div><div class="ttdeci">void taskStarted()</div></div>
 <div class="ttc" id="aclassQTaskStatus_html_a0952a7ff4f9868d6d32b9239516b899e"><div class="ttname"><a href="classQTaskStatus.html#a0952a7ff4f9868d6d32b9239516b899e">QTaskStatus::consumeProgress</a></div><div class="ttdeci">bool consumeProgress()</div><div class="ttdef"><b>定义</b> QTaskStatus.cpp:83</div></div>
@@ -176,10 +177,10 @@ $(function() {
 <div class="ttc" id="aclassQTaskStatus_html_af34293ddb98b7ac31d6de68716b5d51f"><div class="ttname"><a href="classQTaskStatus.html#af34293ddb98b7ac31d6de68716b5d51f">QTaskStatus::progress_</a></div><div class="ttdeci">double progress_</div><div class="ttdef"><b>定义</b> QTaskStatus.h:60</div></div>
 <div class="ttc" id="aclassQTaskStatus_html_af94b29c42c7fab7643b711f63270395c"><div class="ttname"><a href="classQTaskStatus.html#af94b29c42c7fab7643b711f63270395c">QTaskStatus::startJob</a></div><div class="ttdeci">void startJob(systems::job::Job &amp;job)</div><div class="ttdef"><b>定义</b> QTaskStatus.cpp:31</div></div>
 <div class="ttc" id="aclassQTaskStatus_html_afb8a77c350ca5d52dab1474e140747e4"><div class="ttname"><a href="classQTaskStatus.html#afb8a77c350ca5d52dab1474e140747e4">QTaskStatus::QTaskStatus</a></div><div class="ttdeci">QTaskStatus(QObject *parent=nullptr)</div><div class="ttdef"><b>定义</b> QTaskStatus.cpp:10</div></div>
-<div class="ttc" id="aclasssession_1_1Session_html"><div class="ttname"><a href="classsession_1_1Session.html">session::Session</a></div><div class="ttdef"><b>定义</b> Session.h:46</div></div>
-<div class="ttc" id="aclasssystems_1_1job_1_1JobRunner_html"><div class="ttname"><a href="classsystems_1_1job_1_1JobRunner.html">systems::job::JobRunner</a></div><div class="ttdoc">所属线程管理一个在飞任务；worker 不等待 GUI。 发布、准备、查询、清理、终态与 stop 均在构造线程。 异步运行须向该线程投递；计算结束后保持槽与模型占用直到 GUI 收尾。</div><div class="ttdef"><b>定义</b> JobRunner.h:35</div></div>
+<div class="ttc" id="aclasssession_1_1Session_html"><div class="ttname"><a href="classsession_1_1Session.html">session::Session</a></div><div class="ttdef"><b>定义</b> Session.h:40</div></div>
+<div class="ttc" id="aclasssystems_1_1job_1_1JobRunner_html"><div class="ttname"><a href="classsystems_1_1job_1_1JobRunner.html">systems::job::JobRunner</a></div><div class="ttdoc">所属线程管理一个在飞任务；worker 不等待 GUI。 发布、准备、查询、清理、终态与 stop 均在构造线程。 异步运行须向该线程投递；计算结束后保持槽与模型占用直到 GUI 收尾。</div><div class="ttdef"><b>定义</b> JobRunner.h:36</div></div>
 <div class="ttc" id="aclasssystems_1_1job_1_1Job_html"><div class="ttname"><a href="classsystems_1_1job_1_1Job.html">systems::job::Job</a></div><div class="ttdoc">任务单元：持有执行体、提交体、取消令牌与状态</div><div class="ttdef"><b>定义</b> Job.h:63</div></div>
-<div class="ttc" id="anamespacesession_html"><div class="ttname"><a href="namespacesession.html">session</a></div><div class="ttdef"><b>定义</b> QModelManager.h:17</div></div>
+<div class="ttc" id="anamespacesession_html"><div class="ttname"><a href="namespacesession.html">session</a></div><div class="ttdef"><b>定义</b> QModelManager.h:15</div></div>
 <div class="ttc" id="anamespacesystems_1_1job_html"><div class="ttname"><a href="namespacesystems_1_1job.html">systems::job</a></div><div class="ttdef"><b>定义</b> QTaskStatus.h:15</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->

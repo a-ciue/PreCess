@@ -12,7 +12,7 @@
 <area shape="poly" id="edge11_Node000001_Node000008" title=" " alt="" coords="661,37,737,79,763,102,788,123,850,156,909,182,904,181,848,161,786,128,759,106,733,83,660,42"/>
 <area shape="rect" id="Node000009" href="$TestSelectionParameter_8cpp.html" title="选择器空值从 QML 适配层写入功能参数的回归测试" alt="" coords="798,90,1056,117"/>
 <area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="681,35,880,89,875,89,681,40"/>
-<area shape="rect" id="Node000010" href="$TestToolbarNavigation_8cpp.html" title="通用功能导航、旧算法列表兼容及实际工具栏加载测试" alt="" coords="1080,90,1329,117"/>
+<area shape="rect" id="Node000010" href="$TestToolbarNavigation_8cpp.html" title="通用功能导航、文件入口及实际工具栏加载测试" alt="" coords="1080,90,1329,117"/>
 <area shape="poly" id="edge10_Node000001_Node000010" title=" " alt="" coords="713,30,1069,78,1124,89,1118,89,1068,84,713,36"/>
 <area shape="poly" id="edge5_Node000005_Node000004" title=" " alt="" coords="554,122,320,184,318,179,548,121"/>
 <area shape="rect" id="Node000006" href="$TestRenderWindowLifecycle_8cpp.html" title="视口场景图销毁与重建的资源生命周期回归测试" alt="" coords="408,174,604,218"/>

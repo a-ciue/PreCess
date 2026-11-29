@@ -1,32 +1,33 @@
 <map id="model/systems/feature/FeatureEvents.h" name="model/systems/feature/FeatureEvents.h">
-<area shape="rect" id="Node000001" title="功能系统在事件总线上传递的事件类型" alt="" coords="400,5,572,50"/>
-<area shape="rect" id="Node000002" href="$ArgObject_8h.html" title=" " alt="" coords="300,98,398,126"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="452,49,385,92,383,87,448,52"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="404,249,462,277"/>
-<area shape="poly" id="edge15_Node000001_Node000005" title=" " alt="" coords="484,49,442,236,437,233,479,52"/>
-<area shape="rect" id="Node000009" href="$Core_8h.html" title=" " alt="" coords="479,174,542,201"/>
-<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="491,48,508,159,504,157,488,52"/>
-<area shape="rect" id="Node000013" title=" " alt="" coords="524,98,593,126"/>
-<area shape="poly" id="edge14_Node000001_Node000013" title=" " alt="" coords="506,48,539,87,534,86,504,53"/>
-<area shape="rect" id="Node000014" title=" " alt="" coords="617,98,676,126"/>
-<area shape="poly" id="edge16_Node000001_Node000014" title=" " alt="" coords="529,48,610,90,605,91,528,53"/>
-<area shape="rect" id="Node000003" href="$ArgType_8h.html" title="用于模型层描述功能参数类型" alt="" coords="230,174,316,201"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="338,125,299,165,296,161,333,128"/>
-<area shape="rect" id="Node000008" title=" " alt="" coords="340,174,385,201"/>
-<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="353,124,360,160,355,157,350,128"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="204,249,294,277"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="271,200,260,236,256,233,267,203"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="302,199,393,242,388,243,301,204"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="318,249,380,277"/>
-<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="288,199,327,239,322,238,286,204"/>
+<area shape="rect" id="Node000001" title="功能系统在事件总线上传递的事件类型" alt="" coords="348,5,520,50"/>
+<area shape="rect" id="Node000002" href="$ArgObject_8h.html" title=" " alt="" coords="248,98,346,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="400,49,333,92,331,87,396,52"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="205,249,264,277"/>
+<area shape="poly" id="edge16_Node000001_Node000005" title=" " alt="" coords="432,48,409,124,389,166,360,203,326,225,279,247,277,242,324,220,357,199,384,163,404,122,428,52"/>
+<area shape="rect" id="Node000009" href="$Core_8h.html" title=" " alt="" coords="421,174,485,201"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="439,48,452,159,447,157,435,52"/>
+<area shape="rect" id="Node000013" title=" " alt="" coords="472,98,541,126"/>
+<area shape="poly" id="edge15_Node000001_Node000013" title=" " alt="" coords="454,48,487,86,482,86,453,53"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="565,98,624,126"/>
+<area shape="poly" id="edge17_Node000001_Node000014" title=" " alt="" coords="477,48,558,90,553,91,476,53"/>
+<area shape="rect" id="Node000003" href="$ArgType_8h.html" title="用于模型层描述功能参数类型" alt="" coords="192,174,277,201"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="288,125,257,164,254,160,284,128"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="301,174,346,201"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="303,124,316,160,311,158,301,129"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="287,249,376,277"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="253,199,305,240,300,240,251,204"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="236,200,237,235,232,232,232,204"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="400,249,463,277"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="270,199,388,244,383,245,269,205"/>
 <area shape="rect" id="Node000007" href="$private__ArgTypeEnum_8h.html" title="参数类型枚举类定义，只被ArgType.h和QArgType.h.in使用。" alt="" coords="5,249,181,277"/>
-<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="243,202,140,246,138,241,238,202"/>
-<area shape="poly" id="edge12_Node000009_Node000005" title=" " alt="" coords="499,201,459,241,456,236,494,203"/>
-<area shape="poly" id="edge13_Node000009_Node000006" title=" " alt="" coords="484,201,392,245,390,240,479,202"/>
+<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="212,201,133,244,131,239,206,202"/>
+<area shape="poly" id="edge10_Node000009_Node000004" title=" " alt="" coords="434,201,367,244,365,239,429,203"/>
+<area shape="poly" id="edge13_Node000009_Node000005" title=" " alt="" coords="423,199,279,250,278,245,418,200"/>
+<area shape="poly" id="edge14_Node000009_Node000006" title=" " alt="" coords="451,200,442,236,438,232,447,204"/>
 <area shape="rect" id="Node000010" title=" " alt="" coords="487,249,542,277"/>
-<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="513,200,515,235,511,232,509,204"/>
+<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="465,199,496,238,491,237,463,204"/>
 <area shape="rect" id="Node000011" title=" " alt="" coords="566,249,617,277"/>
-<area shape="poly" id="edge10_Node000009_Node000011" title=" " alt="" coords="526,199,569,240,564,238,524,204"/>
+<area shape="poly" id="edge11_Node000009_Node000011" title=" " alt="" coords="478,199,556,242,551,242,477,204"/>
 <area shape="rect" id="Node000012" title=" " alt="" coords="642,249,718,277"/>
-<area shape="poly" id="edge11_Node000009_Node000012" title=" " alt="" coords="541,199,638,243,633,243,540,204"/>
+<area shape="poly" id="edge12_Node000009_Node000012" title=" " alt="" coords="485,197,629,245,624,245,485,202"/>
 </map>

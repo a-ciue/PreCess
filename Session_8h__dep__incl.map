@@ -1,5 +1,5 @@
 <map id="model/session/Session.h" name="model/session/Session.h">
-<area shape="rect" id="Node000001" title="会话组合根：模型层、undo 栈、事件总线与四个系统的装配与有序拆解（不依赖 Qt）" alt="" coords="876,5,1058,33"/>
+<area shape="rect" id="Node000001" title="会话组合根：模型层、undo 栈、事件总线与插件系统的装配与有序拆解（不依赖 Qt）" alt="" coords="876,5,1058,33"/>
 <area shape="rect" id="Node000002" href="$QModelManager_8cpp.html" title=" " alt="" coords="5,90,233,117"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="858,27,582,49,245,84,192,92,191,86,244,78,582,44,864,26"/>
 <area shape="rect" id="Node000003" href="$QTaskStatus_8cpp.html" title="计算与提交共用一个进度槽，GUI 统一呈现执行反馈。" alt="" coords="257,90,458,117"/>

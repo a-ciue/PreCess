@@ -14,23 +14,25 @@
 <area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="470,31,623,76,618,77,470,36"/>
 <area shape="rect" id="Node000008" href="$QModelQuery_8h.html" title="模型层查询的 QML 适配器" alt="" coords="766,81,886,109"/>
 <area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="489,30,753,79,748,81,489,35"/>
-<area shape="poly" id="edge16_Node000008_Node000003" title=" " alt="" coords="763,108,474,162,473,157,768,106"/>
+<area shape="poly" id="edge17_Node000008_Node000003" title=" " alt="" coords="763,108,474,162,473,157,768,106"/>
 <area shape="rect" id="Node000009" href="$Core_8h.html" title=" " alt="" coords="646,157,709,184"/>
 <area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="802,108,718,152,717,147,797,110"/>
-<area shape="rect" id="Node000015" title=" " alt="" coords="733,157,806,184"/>
-<area shape="poly" id="edge14_Node000008_Node000015" title=" " alt="" coords="818,108,790,147,787,142,813,111"/>
-<area shape="rect" id="Node000016" title=" " alt="" coords="830,157,933,184"/>
-<area shape="poly" id="edge15_Node000008_Node000016" title=" " alt="" coords="837,107,865,145,860,144,835,112"/>
-<area shape="rect" id="Node000017" title=" " alt="" coords="957,157,1036,184"/>
-<area shape="poly" id="edge17_Node000008_Node000017" title=" " alt="" coords="857,107,955,150,949,150,856,112"/>
-<area shape="rect" id="Node000010" title=" " alt="" coords="485,232,540,260"/>
-<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="651,184,555,229,554,224,645,185"/>
-<area shape="rect" id="Node000011" title=" " alt="" coords="564,232,615,260"/>
-<area shape="poly" id="edge10_Node000009_Node000011" title=" " alt="" coords="664,184,618,225,616,220,659,186"/>
-<area shape="rect" id="Node000012" title=" " alt="" coords="640,232,716,260"/>
-<area shape="poly" id="edge11_Node000009_Node000012" title=" " alt="" coords="680,183,680,218,676,215,676,187"/>
-<area shape="rect" id="Node000013" title=" " alt="" coords="740,232,799,260"/>
-<area shape="poly" id="edge12_Node000009_Node000013" title=" " alt="" coords="695,182,744,223,739,222,693,187"/>
-<area shape="rect" id="Node000014" title=" " alt="" coords="822,232,885,260"/>
-<area shape="poly" id="edge13_Node000009_Node000014" title=" " alt="" coords="710,182,811,226,806,226,709,187"/>
+<area shape="rect" id="Node000016" title=" " alt="" coords="733,157,806,184"/>
+<area shape="poly" id="edge15_Node000008_Node000016" title=" " alt="" coords="818,108,790,147,787,142,813,111"/>
+<area shape="rect" id="Node000017" title=" " alt="" coords="830,157,933,184"/>
+<area shape="poly" id="edge16_Node000008_Node000017" title=" " alt="" coords="837,107,865,145,860,144,835,112"/>
+<area shape="rect" id="Node000018" title=" " alt="" coords="957,157,1036,184"/>
+<area shape="poly" id="edge18_Node000008_Node000018" title=" " alt="" coords="857,107,955,150,949,150,856,112"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="417,232,472,260"/>
+<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="648,181,488,234,487,228,643,182"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="496,232,585,260"/>
+<area shape="poly" id="edge10_Node000009_Node000011" title=" " alt="" coords="656,184,579,227,577,222,651,186"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="608,232,659,260"/>
+<area shape="poly" id="edge11_Node000009_Node000012" title=" " alt="" coords="672,184,651,221,648,217,667,186"/>
+<area shape="rect" id="Node000013" title=" " alt="" coords="684,232,760,260"/>
+<area shape="poly" id="edge12_Node000009_Node000013" title=" " alt="" coords="687,183,708,220,704,218,684,187"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="784,232,843,260"/>
+<area shape="poly" id="edge13_Node000009_Node000014" title=" " alt="" coords="703,182,779,225,773,224,701,187"/>
+<area shape="rect" id="Node000015" title=" " alt="" coords="866,232,929,260"/>
+<area shape="poly" id="edge14_Node000009_Node000015" title=" " alt="" coords="710,180,855,230,849,229,709,185"/>
 </map>

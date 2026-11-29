@@ -85,19 +85,19 @@ edit 的目录依赖关系图</div>
 <div class="center"><img src="dir_2083ac89913e57343d0c9d9b6920b7e7_dep.png" border="0" usemap="#adir__2083ac89913e57343d0c9d9b6920b7e7__dep" loading="lazy" alt="model/systems/edit"/></div>
 <map name="adir__2083ac89913e57343d0c9d9b6920b7e7__dep" id="adir__2083ac89913e57343d0c9d9b6920b7e7__dep">
 <area shape="rect" href="dir_50d45cd9bdd66cc9f345a21a971cefc8.html" title="core" alt="" coords="35,141,85,168"/>
-<area shape="poly" href="dir_000010_000005.html" alt="" coords="61,90,63,126,57,125,59,95"/>
-<area shape="rect" href="dir_000010_000005.html" title="3" alt="" coords="64,114,72,131"/>
+<area shape="poly" href="dir_000008_000003.html" alt="" coords="61,90,63,126,57,125,59,95"/>
+<area shape="rect" href="dir_000008_000003.html" title="3" alt="" coords="64,114,72,131"/>
 <area shape="rect" href="dir_4270bfced15e0e73154b13468c7c9ad9.html" title="core" alt="" coords="186,141,235,168"/>
-<area shape="poly" href="dir_000010_000004.html" alt="" coords="78,90,97,101,174,136,169,138,95,106,78,95"/>
-<area shape="rect" href="dir_000010_000004.html" title="6" alt="" coords="168,120,176,137"/>
+<area shape="poly" href="dir_000008_000002.html" alt="" coords="78,90,97,101,174,136,169,138,95,106,78,95"/>
+<area shape="rect" href="dir_000008_000002.html" title="6" alt="" coords="168,120,176,137"/>
 <area shape="rect" href="dir_84846e69b963a5367080adb8af90c8fe.html" title="data" alt="" coords="259,141,309,168"/>
-<area shape="poly" href="dir_000010_000006.html" alt="" coords="76,90,97,101,136,115,168,122,246,139,241,141,167,127,134,120,95,106,77,95"/>
-<area shape="rect" href="dir_000010_000006.html" title="8" alt="" coords="239,122,247,139"/>
+<area shape="poly" href="dir_000008_000004.html" alt="" coords="76,90,97,101,136,115,168,122,246,139,241,141,167,127,134,120,95,106,77,95"/>
+<area shape="rect" href="dir_000008_000004.html" title="8" alt="" coords="239,122,247,139"/>
 <area shape="rect" href="dir_7ab848ac46872281723ddee58859d3c4.html" title="test" alt="" coords="108,65,154,93"/>
-<area shape="poly" href="dir_000033_000004.html" alt="" coords="146,91,188,130,183,130,144,96"/>
-<area shape="rect" href="dir_000033_000004.html" title="1" alt="" coords="185,113,193,130"/>
-<area shape="poly" href="dir_000033_000006.html" alt="" coords="154,89,247,134,242,135,153,94"/>
-<area shape="rect" href="dir_000033_000006.html" title="5" alt="" coords="242,117,250,134"/>
+<area shape="poly" href="dir_000028_000002.html" alt="" coords="146,91,188,130,183,130,144,96"/>
+<area shape="rect" href="dir_000028_000002.html" title="1" alt="" coords="185,113,193,130"/>
+<area shape="poly" href="dir_000028_000004.html" alt="" coords="154,89,247,134,242,135,153,94"/>
+<area shape="rect" href="dir_000028_000004.html" title="5" alt="" coords="242,117,250,134"/>
 <area shape="rect" href="dir_2083ac89913e57343d0c9d9b6920b7e7.html" alt="" coords="27,54,164,103"/>
 <area shape="rect" href="dir_2daa03e0cb702fa035b1e0c62ad50ba5.html" title="systems" alt="" coords="16,16,175,179"/>
 </map>
@@ -117,7 +117,7 @@ edit 的目录依赖关系图</div>
 <tr class="memitem:EditSystemRegister_2Eh" id="r_EditSystemRegister_2Eh"><td class="memItemLeft" align="right" valign="top"><a href="EditSystemRegister_8h_source.html"><span class="icondoc"><div class="doc-icon"></div></span></a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="EditSystemRegister_8h.html">EditSystemRegister.h</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">详细描述</h2>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
 旧编辑接口：已废弃并冻结</h1>
 <p><span class="tt">EditHandler</span>、<span class="tt">EditSystem</span> 和 <span class="tt">precess_add_edit_plugin</span> 仅保留现有插件及脚本调用的运行能力。C++ 接口带 <span class="tt">[[deprecated]]</span> 标记，CMake 入口产生弃用提示。</p>
 <p>新增编辑功能使用 <span class="tt">FeatureHandler</span> / <span class="tt">FeatureSystem</span>，在 <span class="tt">setup(FeatureRegistrar&amp;, FeatureContext&amp;)</span> 声明参数、菜单或分类导航；执行读取 <span class="tt">ctx.params</span>，模型写入及后台回写遵循 <span class="tt">FeatureContext</span> 的受控写和任务契约。</p>

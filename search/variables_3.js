@@ -39,7 +39,7 @@ var searchData=
   ['colors_36',['colors',['../classMeshActor.html#a780070ae950cbd0e2799be889fe9b5f5',1,'MeshActor::colors'],['../structtinyobj_1_1attrib__t.html#aad0a3d4f2e6f1ff89671dd3d4b2dff2e',1,'tinyobj::attrib_t::colors']]],
   ['colors_5f_37',['colors_',['../classAppPalette.html#a72a82709c2663d92cbf9fea5b9015f65',1,'AppPalette::colors_'],['../classdock_1_1ui_1_1DockTheme.html#ac318a8e7c16a96971f3ddbc2ac62cec9',1,'dock::ui::DockTheme::colors_']]],
   ['colorspace_38',['colorspace',['../structtinyobj_1_1texture__option__t.html#a1181af8c61dd09fe74c0e8dfff8df804',1,'tinyobj::texture_option_t']]],
-  ['commit_39',['commit',['../classsystems_1_1job_1_1Job.html#ae8389aaebcf382dbe9d83cc09c0be0cc',1,'systems::job::Job::commit'],['../structsystems_1_1job_1_1JobWork.html#a213baa8eb2bac416678153705b723684',1,'systems::job::JobWork::commit']]],
+  ['commit_39',['commit',['../classsystems_1_1job_1_1Job.html#ae8389aaebcf382dbe9d83cc09c0be0cc',1,'systems::job::Job::commit'],['../structsystems_1_1job_1_1JobWork.html#a213baa8eb2bac416678153705b723684',1,'systems::job::JobWork::commit'],['../classJob.html#ae8389aaebcf382dbe9d83cc09c0be0cc',1,'Job::commit']]],
   ['commit_5ffn_40',['commit_fn',['../TestFeatureSystem_8cpp.html#a5a265bd32dbdd555e6cc3c87f0247c37',1,'TestFeatureSystem.cpp']]],
   ['comp_41',['comp',['../TestFeatureSystem_8cpp.html#ad54313c1427be6d8d9757f6eff7057e1',1,'TestFeatureSystem.cpp']]],
   ['completing_5f_42',['completing_',['../classsystems_1_1job_1_1JobRunner.html#a435abe8d79fafabd61eac877e6262119',1,'systems::job::JobRunner']]],
@@ -57,7 +57,7 @@ var searchData=
   ['component_5fselectors_5f_54',['component_selectors_',['../classGeometrySelectManager.html#a243a0353be7f380b6c936f907b720243',1,'GeometrySelectManager::component_selectors_'],['../classMeshSelectManager.html#a190f0874c2ba07127a123660aacb70dc',1,'MeshSelectManager::component_selectors_']]],
   ['component_5fsnapshot_55',['component_snapshot',['../structStructuralEntry.html#a73310b12eb9cf0d04eff1a5f3bca80f3',1,'StructuralEntry']]],
   ['component_5fto_5fmodel_5f_56',['component_to_model_',['../classModelLayer.html#a56b47e9d3a29f3ad907ab271f7e7c373',1,'ModelLayer']]],
-  ['components_57',['components',['../structTreeModel_1_1ModelNodeInfo.html#abaac6bd7573830ed39d22226aa77b8cd',1,'TreeModel::ModelNodeInfo::components'],['../structModelSnapshot.html#a398ee71b7fd9f1729f55ceaae0428609',1,'ModelSnapshot::components'],['../structUndoRecord.html#a1fa26fb70eb4efa3675b1b25216eeb6d',1,'UndoRecord::components'],['../structUndoStack_1_1Capture.html#a3b5d4b471b91a888fac8c1ea754e8160',1,'UndoStack::Capture::components'],['../structModelPayload.html#aa7c4d3cd8c531ee15d9d836f7b39f5b0',1,'ModelPayload::components']]],
+  ['components_57',['components',['../structTreeModel_1_1ModelNodeInfo.html#abaac6bd7573830ed39d22226aa77b8cd',1,'TreeModel::ModelNodeInfo::components'],['../structModelPayload.html#aa7c4d3cd8c531ee15d9d836f7b39f5b0',1,'ModelPayload::components'],['../structModelSnapshot.html#a398ee71b7fd9f1729f55ceaae0428609',1,'ModelSnapshot::components'],['../structUndoRecord.html#a1fa26fb70eb4efa3675b1b25216eeb6d',1,'UndoRecord::components'],['../structUndoStack_1_1Capture.html#a3b5d4b471b91a888fac8c1ea754e8160',1,'UndoStack::Capture::components']]],
   ['components_5f_58',['components_',['../classModelLayer.html#a86d1df23b5fee134a12e89485bff8f4c',1,'ModelLayer']]],
   ['comps_59',['comps',['../TestComponentModel_8cpp.html#ad0af7cb104b2c68d116595194ccbda41',1,'TestComponentModel.cpp']]],
   ['console_60',['console',['../structdocktest_1_1PlacedDocks.html#a20614c16ab03fdefbd0144aa529cafd4',1,'docktest::PlacedDocks']]],
@@ -75,10 +75,9 @@ var searchData=
   ['counts_72',['counts',['../structsession_1_1ScalarHistogram.html#a41a8879e489336af21f14dc3e3fc03a4',1,'session::ScalarHistogram']]],
   ['creator_73',['creator',['../structsystems_1_1HandlerCreatorDestroyer.html#a74a036761c1a6087ac1d909ae3f5f9bb',1,'systems::HandlerCreatorDestroyer']]],
   ['cur_5factor_5f_74',['cur_actor_',['../structQRenderWindow.html#a3f810a45cdd8e37d3beb60229f40626a',1,'QRenderWindow']]],
-  ['cur_5fcomponent_75',['cur_component',['../structsystems_1_1algo_1_1HandlerContext.html#a44cba908ae4dc46b741e0bd284dde0c2',1,'systems::algo::HandlerContext']]],
-  ['cur_5fcomponent_5fid_5f_76',['cur_component_id_',['../structQRenderWindow.html#ab8603fd67111125e7e479b99a965f640',1,'QRenderWindow']]],
-  ['current_5f_77',['current_',['../classInteractionService.html#a63850f71db99f6655c7bdffb781afe46',1,'InteractionService']]],
-  ['current_5ffeature_5f_78',['current_feature_',['../classsystems_1_1feature_1_1FeatureSystem.html#ac20c7d6f717c274103574cd9c924f719',1,'systems::feature::FeatureSystem']]],
-  ['current_5fmode_5f_79',['current_mode_',['../classGeometryActorManagerSelectOp.html#a5a51339f1a3557c26bd194d6c702a7f7',1,'GeometryActorManagerSelectOp']]],
-  ['current_5fstyle_5f_80',['current_style_',['../classGeometryActorManager.html#a71391ddc3bafcdbae592c190bcb6a0d4',1,'GeometryActorManager::current_style_'],['../classMeshActorManager.html#af5b9b3955476d7252831a730a5aea1a1',1,'MeshActorManager::current_style_']]]
+  ['cur_5fcomponent_5fid_5f_75',['cur_component_id_',['../structQRenderWindow.html#ab8603fd67111125e7e479b99a965f640',1,'QRenderWindow']]],
+  ['current_5f_76',['current_',['../classInteractionService.html#a63850f71db99f6655c7bdffb781afe46',1,'InteractionService']]],
+  ['current_5ffeature_5f_77',['current_feature_',['../classsystems_1_1feature_1_1FeatureSystem.html#ac20c7d6f717c274103574cd9c924f719',1,'systems::feature::FeatureSystem']]],
+  ['current_5fmode_5f_78',['current_mode_',['../classGeometryActorManagerSelectOp.html#a5a51339f1a3557c26bd194d6c702a7f7',1,'GeometryActorManagerSelectOp']]],
+  ['current_5fstyle_5f_79',['current_style_',['../classGeometryActorManager.html#a71391ddc3bafcdbae592c190bcb6a0d4',1,'GeometryActorManager::current_style_'],['../classMeshActorManager.html#af5b9b3955476d7252831a730a5aea1a1',1,'MeshActorManager::current_style_']]]
 ];

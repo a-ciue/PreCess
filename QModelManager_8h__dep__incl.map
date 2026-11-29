@@ -8,7 +8,7 @@
 <area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="577,40,505,83,504,78,571,42"/>
 <area shape="rect" id="Node000005" href="$TestQModelDeletion_8cpp.html" title="Qt 删除入口的忙时拒绝与撤销状态通知回归测试" alt="" coords="620,81,856,109"/>
 <area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="646,38,718,81,713,80,645,44"/>
-<area shape="rect" id="Node000006" href="$TestToolbarNavigation_8cpp.html" title="通用功能导航、旧算法列表兼容及实际工具栏加载测试" alt="" coords="880,81,1129,109"/>
+<area shape="rect" id="Node000006" href="$TestToolbarNavigation_8cpp.html" title="通用功能导航、文件入口及实际工具栏加载测试" alt="" coords="880,81,1129,109"/>
 <area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="696,34,936,80,931,80,695,39"/>
 <area shape="rect" id="Node000007" href="$TestUndoQml_8cpp.html" title="实际 QML 删除与选择器失效路径回归测试" alt="" coords="1154,81,1346,109"/>
 <area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="731,32,1142,78,1156,82,1151,82,1142,84,731,37"/>

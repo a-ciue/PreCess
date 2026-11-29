@@ -30,6 +30,6 @@ var searchData=
   ['order_27',['order',['../classQFeatureInfo.html#a079f0c02992c64621e2a79871dac82ff',1,'QFeatureInfo::order()'],['../classsystems_1_1feature_1_1FeatureNavigation.html#ad06e294d6bb3efba1ec05667c198cc50',1,'systems::feature::FeatureNavigation::order()']]],
   ['orientation_28',['orientation',['../classdock_1_1BoxNode.html#ae6f2cb1bd9260e0f1e350475c0a60603',1,'dock::BoxNode']]],
   ['outerzones_29',['outerZones',['../classdock_1_1ZoneGeometry.html#a526ea5ecc6f9521319e604c93bc1a0d7',1,'dock::ZoneGeometry']]],
-  ['owner_30',['owner',['../classsystems_1_1job_1_1Job.html#a14f2ceea26d8f35f94bce83dfa7880b9',1,'systems::job::Job']]],
+  ['owner_30',['owner',['../classsystems_1_1job_1_1Job.html#a14f2ceea26d8f35f94bce83dfa7880b9',1,'systems::job::Job::owner()'],['../classJob.html#a14f2ceea26d8f35f94bce83dfa7880b9',1,'Job::owner()']]],
   ['ownerscope_31',['OwnerScope',['../classUndoStack_1_1OwnerScope.html#a7a094500513e79c8a632e0c11420ed5e',1,'UndoStack::OwnerScope::OwnerScope(UndoStack *stack, std::string owner)'],['../classUndoStack_1_1OwnerScope.html#ab636c542cd8817b1ac23a17deb7ddc6e',1,'UndoStack::OwnerScope::OwnerScope(const OwnerScope &amp;)=delete']]]
 ];

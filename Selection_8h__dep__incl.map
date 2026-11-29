@@ -1,135 +1,134 @@
 <map id="core/Selection.h" name="core/Selection.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="2387,5,2512,33"/>
-<area shape="rect" id="Node000002" href="$QSelection_8h.html" title=" " alt="" coords="663,182,826,210"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="2369,22,2105,29,1743,40,1382,57,1232,69,1118,84,1020,105,924,133,778,184,776,179,922,128,1018,100,1117,78,1231,64,1381,52,1743,34,2105,24,2374,21"/>
-<area shape="rect" id="Node000005" href="$QRenderWindow_8cpp.html" title=" " alt="" coords="1072,368,1302,395"/>
-<area shape="poly" id="edge37_Node000001_Node000005" title=" " alt="" coords="2369,20,2097,22,1737,29,1560,36,1406,47,1289,63,1248,72,1223,83,1194,111,1176,146,1166,187,1164,229,1166,271,1172,310,1185,368,1181,366,1167,311,1161,272,1158,229,1161,186,1171,144,1190,108,1220,79,1247,67,1288,58,1405,42,1560,31,1736,23,2097,17,2374,19"/>
-<area shape="rect" id="Node000012" href="$ComponentSelectorHighlight_8h.html" title=" " alt="" coords="1987,81,2211,126"/>
-<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="2381,37,2193,83,2192,78,2376,38"/>
-<area shape="rect" id="Node000015" href="$EdgeSelectorHighlight_8cpp.html" title=" " alt="" coords="2136,182,2403,210"/>
-<area shape="poly" id="edge14_Node000001_Node000015" title=" " alt="" coords="2428,43,2284,184,2282,180,2423,45"/>
-<area shape="rect" id="Node000016" href="$FaceSelectorHighlight_8cpp.html" title=" " alt="" coords="2427,182,2691,210"/>
-<area shape="poly" id="edge15_Node000001_Node000016" title=" " alt="" coords="2467,44,2553,183,2549,181,2465,49"/>
-<area shape="rect" id="Node000017" href="$GeometryActorSelectOp_8cpp.html" title=" " alt="" coords="1372,81,1567,126"/>
-<area shape="poly" id="edge16_Node000001_Node000017" title=" " alt="" coords="2369,23,2027,42,1804,59,1579,84,1568,85,1567,80,1579,78,1804,54,2027,37,2374,22"/>
-<area shape="rect" id="Node000018" href="$GeometrySelectManager_8cpp.html" title=" " alt="" coords="1755,266,1955,311"/>
-<area shape="poly" id="edge17_Node000001_Node000018" title=" " alt="" coords="2369,21,2288,27,2188,36,2081,54,1976,84,1927,99,1888,114,1857,136,1828,175,1822,197,1824,221,1832,245,1843,267,1838,265,1828,247,1819,223,1816,197,1823,173,1853,132,1886,109,1925,94,1974,78,2079,49,2187,31,2288,21,2375,20"/>
-<area shape="rect" id="Node000019" href="$GeometrySelectManager_8h.html" title=" " alt="" coords="1275,174,1475,218"/>
-<area shape="poly" id="edge18_Node000001_Node000019" title=" " alt="" coords="2369,22,2115,31,1787,42,1499,60,1404,71,1376,77,1362,83,1352,103,1351,126,1357,151,1366,174,1361,172,1352,152,1346,127,1347,102,1358,79,1374,72,1403,66,1498,54,1787,37,2115,25,2374,22"/>
-<area shape="rect" id="Node000020" href="$TestGeometryShapePicker_8cpp.html" title=" " alt="" coords="1225,266,1440,311"/>
-<area shape="poly" id="edge52_Node000001_Node000020" title=" " alt="" coords="2369,22,2124,28,1803,38,1509,56,1404,68,1344,83,1302,109,1271,138,1262,155,1258,174,1259,195,1265,217,1282,243,1304,267,1299,265,1278,246,1261,219,1253,195,1252,173,1257,153,1267,135,1298,104,1342,79,1403,63,1509,50,1802,33,2123,23,2374,21"/>
-<area shape="rect" id="Node000022" href="$GeometrySelectorHighlight_8h.html" title=" " alt="" coords="1591,81,1804,126"/>
-<area shape="poly" id="edge23_Node000001_Node000022" title=" " alt="" coords="2369,27,2127,50,1823,84,1805,86,1804,81,1823,78,2126,45,2374,26"/>
-<area shape="rect" id="Node000024" href="$MeshSelectManager_8cpp.html" title=" " alt="" coords="3884,275,4138,302"/>
-<area shape="poly" id="edge27_Node000001_Node000024" title=" " alt="" coords="2527,18,2917,25,3182,34,3462,47,3732,66,3967,93,4064,109,4143,127,4202,148,4222,160,4237,172,4248,192,4247,210,4235,227,4216,240,4161,262,4098,277,4097,272,4159,257,4213,236,4232,223,4242,209,4243,193,4233,175,4219,164,4200,153,4142,133,4063,114,3966,98,3731,72,3462,52,3182,39,2917,31,2528,24"/>
-<area shape="rect" id="Node000025" href="$MeshSelectManager_8h.html" title=" " alt="" coords="4297,182,4536,210"/>
-<area shape="poly" id="edge28_Node000001_Node000025" title=" " alt="" coords="2527,17,2916,18,3464,24,3739,31,3982,42,4170,58,4236,67,4280,79,4321,100,4357,128,4408,183,4403,181,4354,132,4318,104,4278,83,4235,73,4169,63,3982,48,3739,37,3464,29,2916,23,2528,23"/>
-<area shape="rect" id="Node000026" href="$SelectManager_8h.html" title=" " alt="" coords="4212,275,4415,302"/>
-<area shape="poly" id="edge38_Node000001_Node000026" title=" " alt="" coords="2528,19,2925,24,3489,35,4022,53,4218,65,4333,78,4401,90,4457,101,4482,110,4505,124,4528,144,4549,172,4558,194,4556,213,4545,229,4526,243,4476,264,4416,277,4415,272,4474,258,4524,238,4541,225,4551,211,4553,194,4545,175,4524,147,4502,128,4480,115,4456,106,4400,95,4332,84,4217,70,4022,58,3488,40,2925,29,2528,24"/>
-<area shape="rect" id="Node000030" href="$SelectorHighlight_8h.html" title=" " alt="" coords="3055,90,3274,117"/>
-<area shape="poly" id="edge39_Node000001_Node000030" title=" " alt="" coords="2527,27,3057,89,3051,90,2527,32"/>
-<area shape="rect" id="Node000032" href="$VertexSelectorHighlight_8cpp.html" title=" " alt="" coords="4033,174,4224,218"/>
-<area shape="poly" id="edge51_Node000001_Node000032" title=" " alt="" coords="2528,22,2858,43,3286,78,3654,117,4021,171,4036,176,4030,176,4020,176,3654,123,3285,84,2858,48,2528,27"/>
-<area shape="rect" id="Node000038" href="$ModelData_8h.html" title="负责管理和操作网格模型数据的核心类" alt="" coords="4956,90,5138,117"/>
-<area shape="poly" id="edge53_Node000001_Node000038" title=" " alt="" coords="2528,19,3381,39,4003,56,4642,78,4958,97,4953,97,4642,84,4002,61,3381,44,2528,25"/>
-<area shape="rect" id="Node000057" href="$TestAlgorithmSystemShadow_8cpp.html" title=" " alt="" coords="5585,452,5856,496"/>
-<area shape="poly" id="edge81_Node000001_Node000057" title=" " alt="" coords="2528,17,3027,17,3786,22,4191,29,4572,41,4902,57,5150,78,5234,82,5319,77,5401,68,5476,62,5542,66,5570,73,5594,85,5614,102,5628,126,5637,157,5640,195,5640,290,5647,336,5664,381,5685,420,5706,452,5701,450,5680,422,5659,383,5642,338,5635,290,5635,195,5632,157,5623,128,5610,106,5591,89,5568,78,5541,71,5477,67,5401,73,5319,82,5234,87,5149,84,4901,62,4572,46,4191,35,3786,28,3027,22,2528,23"/>
-<area shape="rect" id="Node000063" href="$FeatureIOSystemRegister_8cpp.html" title="旧 IO 编解码与 Feature 参数、执行入口之间的桥接。" alt="" coords="5880,452,6097,496"/>
-<area shape="poly" id="edge82_Node000001_Node000063" title=" " alt="" coords="2528,18,3121,22,4021,32,4894,51,5215,63,5405,78,5473,84,5541,82,5668,77,5720,84,5743,91,5762,102,5778,118,5789,138,5797,163,5799,195,5799,290,5803,318,5813,343,5828,366,5848,387,5893,423,5940,452,5935,450,5890,427,5844,391,5824,370,5808,345,5798,319,5794,290,5794,195,5791,164,5784,140,5773,121,5759,106,5740,96,5719,89,5667,83,5541,87,5473,89,5404,84,5215,68,4894,56,4021,38,3121,28,2528,24"/>
-<area shape="rect" id="Node000069" href="$TestFeatureIO_8cpp.html" title="IO 适配的路由、固定参数、导入记账、组件导出及注册清理回归。" alt="" coords="4468,452,4640,496"/>
-<area shape="poly" id="edge83_Node000001_Node000069" title=" " alt="" coords="2528,18,2946,20,3542,28,3842,35,4109,46,4316,60,4389,69,4437,78,4505,94,4565,109,4590,121,4609,138,4621,162,4626,194,4626,290,4620,349,4600,405,4571,454,4569,449,4595,403,4615,348,4620,290,4620,195,4616,164,4605,141,4587,126,4564,114,4504,99,4436,84,4388,74,4315,65,4108,51,3842,40,3542,33,2946,25,2528,23"/>
-<area shape="rect" id="Node000095" href="$SessionQuery_8h.html" title="会话层查询接口：模型层只读查询的原生（非 Qt）视图" alt="" coords="1326,368,1544,395"/>
-<area shape="poly" id="edge77_Node000001_Node000095" title=" " alt="" coords="2369,22,2099,32,1743,44,1428,61,1323,72,1291,77,1275,83,1246,108,1222,134,1203,161,1190,189,1185,218,1186,248,1196,278,1214,309,1236,326,1273,341,1364,367,1359,367,1271,346,1234,331,1210,313,1191,280,1181,249,1179,218,1185,187,1198,158,1218,130,1242,104,1272,79,1290,72,1323,67,1428,56,1743,38,2098,26,2374,22"/>
-<area shape="rect" id="Node000003" href="$QArgObject_8cpp.html" title=" " alt="" coords="5,275,201,302"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="645,209,447,235,213,269,169,277,166,272,212,264,446,230,650,207"/>
-<area shape="rect" id="Node000004" href="$QFeatureSystemAdaptor_8cpp.html" title=" " alt="" coords="224,266,435,311"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="667,215,430,268,429,263,672,212"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="841,204,947,225,1002,242,1055,264,1081,282,1115,310,1176,368,1171,367,1112,314,1078,286,1052,269,1000,247,946,230,841,209"/>
-<area shape="rect" id="Node000006" href="$QRenderWindow_8h.html" title=" " alt="" coords="509,275,724,302"/>
-<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="716,218,636,277,634,272,711,220"/>
-<area shape="rect" id="Node000009" href="$TestUndoQml_8cpp.html" title="实际 QML 删除与选择器失效路径回归测试" alt="" coords="910,460,1102,488"/>
-<area shape="poly" id="edge10_Node000002_Node000009" title=" " alt="" coords="645,208,582,223,525,243,505,257,493,272,491,289,500,309,527,335,569,358,623,381,684,401,814,434,930,460,925,459,812,439,682,406,621,386,567,363,524,339,495,313,485,290,488,270,501,253,523,239,581,218,650,206"/>
-<area shape="rect" id="Node000010" href="$TestSelectionParameter_8cpp.html" title="选择器空值从 QML 适配层写入功能参数的回归测试" alt="" coords="2764,460,3021,488"/>
-<area shape="poly" id="edge8_Node000002_Node000010" title=" " alt="" coords="841,199,885,206,929,219,972,238,1010,264,1025,282,1032,300,1035,337,1039,372,1047,387,1062,401,1087,410,1137,418,1299,432,1523,443,1786,452,2336,464,2766,472,2761,472,2336,469,1785,458,1522,449,1298,437,1136,423,1086,415,1059,406,1043,390,1034,373,1030,337,1027,301,1020,285,1007,268,970,242,928,224,884,211,842,204"/>
-<area shape="rect" id="Node000011" href="$TestToolbarNavigation_8cpp.html" title="通用功能导航、旧算法列表兼容及实际工具栏加载测试" alt="" coords="748,275,997,302"/>
-<area shape="poly" id="edge9_Node000002_Node000011" title=" " alt="" coords="776,216,856,274,851,274,775,222"/>
-<area shape="poly" id="edge6_Node000006_Node000005" title=" " alt="" coords="704,303,735,308,1099,366,1094,367,735,314,704,308"/>
-<area shape="poly" id="edge7_Node000006_Node000009" title=" " alt="" coords="659,307,981,459,975,460,657,312"/>
-<area shape="rect" id="Node000013" href="$ComponentSelectorHighlight_8cpp.html" title=" " alt="" coords="1838,174,2061,218"/>
-<area shape="poly" id="edge12_Node000012_Node000013" title=" " alt="" coords="2053,133,1986,176,1984,171,2048,135"/>
-<area shape="rect" id="Node000014" href="$SelectManager_8cpp.html" title=" " alt="" coords="2811,368,3030,395"/>
-<area shape="poly" id="edge13_Node000012_Node000014" title=" " alt="" coords="2099,139,2106,181,2114,200,2126,216,2147,233,2175,249,2246,277,2333,302,2431,322,2635,352,2813,372,2808,372,2634,357,2430,327,2332,307,2244,282,2172,254,2144,238,2122,220,2109,203,2101,182,2096,143"/>
-<area shape="poly" id="edge20_Node000019_Node000014" title=" " alt="" coords="1411,226,1504,309,1535,317,1581,325,1714,339,1887,350,2085,359,2492,371,2813,379,2808,379,2491,376,2085,364,1887,356,1714,344,1580,330,1533,322,1502,313,1409,231"/>
-<area shape="poly" id="edge19_Node000019_Node000018" title=" " alt="" coords="1490,216,1757,268,1752,269,1490,222"/>
-<area shape="poly" id="edge21_Node000019_Node000020" title=" " alt="" coords="1361,231,1344,268,1341,264,1356,234"/>
-<area shape="rect" id="Node000021" href="$TestGeometrySurfacePrecision_8cpp.html" title=" " alt="" coords="1515,266,1731,311"/>
-<area shape="poly" id="edge22_Node000019_Node000021" title=" " alt="" coords="1449,221,1566,266,1561,266,1448,227"/>
-<area shape="poly" id="edge24_Node000022_Node000018" title=" " alt="" coords="1721,136,1784,217,1832,266,1827,265,1780,220,1719,141"/>
-<area shape="poly" id="edge25_Node000022_Node000019" title=" " alt="" coords="1608,130,1453,176,1452,171,1603,131"/>
-<area shape="rect" id="Node000023" href="$GeometrySelectorHighlight_8cpp.html" title=" " alt="" coords="1499,174,1712,218"/>
-<area shape="poly" id="edge26_Node000022_Node000023" title=" " alt="" coords="1667,135,1629,176,1626,171,1663,138"/>
-<area shape="poly" id="edge30_Node000025_Node000014" title=" " alt="" coords="4340,214,4270,238,4202,269,4187,280,4178,292,4167,303,4151,313,4084,328,3972,341,3658,361,3310,374,3030,381,3030,375,3310,368,3657,355,3971,336,4083,323,4149,309,4164,299,4174,288,4183,276,4199,264,4268,233,4335,215"/>
-<area shape="poly" id="edge29_Node000025_Node000024" title=" " alt="" coords="4345,213,4070,277,4070,272,4340,214"/>
-<area shape="poly" id="edge31_Node000025_Node000026" title=" " alt="" coords="4393,219,4330,277,4328,272,4388,221"/>
-<area shape="poly" id="edge33_Node000026_Node000005" title=" " alt="" coords="4213,305,4150,314,3925,328,3718,337,3353,343,3031,339,2731,329,2431,320,2110,319,1745,331,1539,343,1314,362,1255,370,1254,364,1313,356,1538,338,1744,325,2110,313,2431,315,2731,324,3031,333,3353,338,3718,332,3924,323,4149,308,4208,305"/>
-<area shape="poly" id="edge35_Node000026_Node000014" title=" " alt="" coords="4235,305,4194,314,3862,344,3534,364,3245,376,3030,381,3030,376,3245,370,3534,359,3862,339,4193,308,4230,306"/>
-<area shape="rect" id="Node000027" href="$InteractionService_8cpp.html" title="通用视口交互服务实现：拾取解析、标注绘制、事件路由" alt="" coords="4346,368,4586,395"/>
-<area shape="poly" id="edge32_Node000026_Node000027" title=" " alt="" coords="4349,308,4446,367,4441,366,4348,313"/>
-<area shape="rect" id="Node000028" href="$QRenderWindowStyle_8cpp.html" title=" " alt="" coords="3873,359,4077,404"/>
-<area shape="poly" id="edge34_Node000026_Node000028" title=" " alt="" coords="4252,307,4057,361,4056,356,4247,307"/>
-<area shape="rect" id="Node000029" href="$TestInteractionService_8cpp.html" title="通用视口交互服务的独立测试：拾取转发、标注拉取、结果回调与生命周期" alt="" coords="4101,359,4321,404"/>
-<area shape="poly" id="edge36_Node000026_Node000029" title=" " alt="" coords="4290,312,4237,361,4235,356,4285,314"/>
-<area shape="poly" id="edge40_Node000030_Node000015" title=" " alt="" coords="3037,114,2754,141,2415,176,2356,184,2355,179,2415,171,2753,136,3042,114"/>
-<area shape="poly" id="edge41_Node000030_Node000016" title=" " alt="" coords="3064,120,2647,184,2647,179,3059,120"/>
-<area shape="poly" id="edge42_Node000030_Node000024" title=" " alt="" coords="3037,109,2955,118,2870,130,2799,149,2773,161,2756,175,2749,186,2746,196,2749,206,2755,216,2770,223,2801,230,2903,242,3217,262,3581,275,3887,285,3881,285,3581,280,3216,267,2902,248,2800,235,2768,228,2752,220,2744,208,2741,196,2744,184,2752,172,2771,157,2798,144,2869,125,2954,113,3042,108"/>
-<area shape="poly" id="edge43_Node000030_Node000025" title=" " alt="" coords="3289,108,3709,132,4235,171,4314,182,4308,182,4235,176,3709,137,3290,113"/>
-<area shape="rect" id="Node000031" href="$SolidSelectorHighlight_8cpp.html" title=" " alt="" coords="2766,174,2946,218"/>
-<area shape="poly" id="edge44_Node000030_Node000031" title=" " alt="" coords="3107,122,2931,176,2930,170,3102,123"/>
-<area shape="poly" id="edge45_Node000030_Node000032" title=" " alt="" coords="3290,108,3621,129,3821,147,4021,171,4036,176,4030,175,4020,176,3820,153,3621,135,3290,113"/>
-<area shape="rect" id="Node000033" href="$TestEdgeSelectorHighlight_8cpp.html" title=" " alt="" coords="2970,174,3153,218"/>
-<area shape="poly" id="edge46_Node000030_Node000033" title=" " alt="" coords="3141,126,3087,176,3085,171,3136,128"/>
-<area shape="rect" id="Node000034" href="$TestFaceSelectorHighlight_8cpp.html" title=" " alt="" coords="3177,174,3357,218"/>
-<area shape="poly" id="edge47_Node000030_Node000034" title=" " alt="" coords="3191,125,3245,174,3240,172,3189,130"/>
-<area shape="rect" id="Node000035" href="$TestSelectorHighlightDeselect_8cpp.html" title=" " alt="" coords="3381,174,3585,218"/>
-<area shape="poly" id="edge48_Node000030_Node000035" title=" " alt="" coords="3225,119,3409,173,3404,173,3225,125"/>
-<area shape="rect" id="Node000036" href="$TestSolidSelectorHighlight_8cpp.html" title=" " alt="" coords="3609,174,3792,218"/>
-<area shape="poly" id="edge49_Node000030_Node000036" title=" " alt="" coords="3268,117,3597,171,3611,176,3606,176,3596,176,3268,123"/>
-<area shape="rect" id="Node000037" href="$TestVertexSelectorHighlight_8cpp.html" title=" " alt="" coords="3816,174,4008,218"/>
-<area shape="poly" id="edge50_Node000030_Node000037" title=" " alt="" coords="3289,112,3528,136,3803,171,3818,176,3813,176,3803,176,3528,141,3289,118"/>
-<area shape="rect" id="Node000039" href="$ComponentOperator_8cpp.html" title=" " alt="" coords="5304,460,5561,488"/>
-<area shape="poly" id="edge54_Node000038_Node000039" title=" " alt="" coords="5154,110,5225,118,5296,131,5357,148,5380,159,5397,172,5422,207,5438,246,5447,288,5451,331,5447,408,5437,462,5434,458,5442,407,5445,331,5442,289,5433,248,5417,209,5393,176,5378,164,5355,153,5295,136,5224,123,5153,115"/>
-<area shape="rect" id="Node000040" href="$ModelData_8cpp.html" title="实现 ModelData 类的核心功能，用于管理和操作网格数据" alt="" coords="5186,182,5383,210"/>
-<area shape="poly" id="edge55_Node000038_Node000040" title=" " alt="" coords="5096,120,5252,182,5247,181,5095,126"/>
-<area shape="rect" id="Node000041" href="$ModelLayer_8h.html" title="负责管理多个模型实例的类" alt="" coords="4874,368,5060,395"/>
-<area shape="poly" id="edge56_Node000038_Node000041" title=" " alt="" coords="5043,130,5025,214,4998,312,4974,369,4971,365,4992,310,5020,212,5039,134"/>
-<area shape="rect" id="Node000075" href="$UndoStack_8cpp.html" title="撤销/重做栈实现（语义见 UndoStack.h 文件头注释）" alt="" coords="4664,460,4860,488"/>
-<area shape="poly" id="edge72_Node000038_Node000075" title=" " alt="" coords="5037,130,4986,237,4944,313,4923,330,4904,339,4885,347,4863,361,4810,414,4772,462,4770,457,4806,411,4860,357,4882,342,4902,334,4920,325,4940,309,4981,234,5032,133"/>
-<area shape="rect" id="Node000056" href="$AlgorithmSystem_8cpp.html" title=" " alt="" coords="4884,452,5050,496"/>
-<area shape="poly" id="edge73_Node000038_Node000056" title=" " alt="" coords="5060,129,5079,184,5094,254,5098,293,5096,331,5089,369,5075,405,5051,433,5021,454,5019,449,5048,429,5070,402,5084,368,5091,331,5092,293,5089,255,5074,186,5057,134"/>
-<area shape="poly" id="edge74_Node000038_Node000057" title=" " alt="" coords="5154,107,5212,114,5274,126,5337,145,5396,171,5438,197,5469,223,5494,250,5515,278,5558,337,5585,368,5621,402,5688,452,5683,451,5617,406,5581,372,5553,340,5511,281,5490,254,5466,227,5435,201,5394,176,5335,150,5273,132,5211,119,5153,112"/>
-<area shape="poly" id="edge75_Node000038_Node000069" title=" " alt="" coords="4943,117,4821,143,4771,158,4738,176,4713,202,4698,228,4689,255,4685,283,4675,341,4664,373,4644,405,4618,432,4590,454,4588,449,4615,428,4640,402,4659,370,4670,340,4680,282,4684,254,4693,226,4709,199,4735,172,4769,153,4820,138,4938,118"/>
-<area shape="rect" id="Node000071" href="$TestFeatureSystem_8cpp.html" title=" " alt="" coords="5074,452,5279,496"/>
-<area shape="poly" id="edge76_Node000038_Node000071" title=" " alt="" coords="5070,126,5101,172,5132,250,5154,329,5176,453,5172,449,5149,330,5127,252,5097,175,5068,131"/>
-<area shape="rect" id="Node000093" href="$ModelOperator_8h.html" title=" " alt="" coords="4722,275,4929,302"/>
-<area shape="poly" id="edge67_Node000038_Node000093" title=" " alt="" coords="4943,115,4883,127,4827,140,4780,156,4763,165,4752,175,4746,188,4745,200,4758,227,4782,252,4808,275,4803,273,4778,256,4754,230,4740,201,4740,186,4748,172,4760,161,4778,151,4825,135,4882,122,4938,116"/>
-<area shape="rect" id="Node000094" href="$ModelOperatorBase_8h.html" title=" " alt="" coords="4762,174,4958,218"/>
-<area shape="poly" id="edge70_Node000038_Node000094" title=" " alt="" coords="5009,124,4906,176,4905,170,5004,125"/>
-<area shape="poly" id="edge59_Node000041_Node000009" title=" " alt="" coords="4861,390,4598,406,4098,421,3676,427,2958,428,2241,429,1818,437,1319,454,1102,468,1102,462,1319,449,1818,432,2241,424,2958,422,3676,422,4098,416,4598,401,4855,390"/>
-<area shape="poly" id="edge57_Node000041_Node000010" title=" " alt="" coords="4861,389,4598,406,3696,446,3021,471,3021,466,3695,440,4598,401,4855,389"/>
-<area shape="poly" id="edge60_Node000041_Node000039" title=" " alt="" coords="5050,396,5367,460,5362,459,5049,401"/>
-<area shape="rect" id="Node000045" href="$TestTreeModel_8cpp.html" title="瀵硅薄鏍戝閲忚淇″彿涓庡睍寮€鐘舵€佽韩浠藉洖褰掓祴璇?" alt="" coords="4245,460,4444,488"/>
-<area shape="poly" id="edge58_Node000041_Node000045" title=" " alt="" coords="4861,395,4670,423,4455,454,4411,462,4410,457,4455,449,4669,417,4856,396"/>
-<area shape="poly" id="edge61_Node000041_Node000075" title=" " alt="" coords="4926,401,4792,462,4791,457,4921,402"/>
-<area shape="poly" id="edge62_Node000041_Node000056" title=" " alt="" coords="4969,409,4969,453,4965,449,4965,412"/>
-<area shape="poly" id="edge63_Node000041_Node000057" title=" " alt="" coords="5076,391,5574,449,5587,453,5582,453,5573,454,5076,397"/>
-<area shape="poly" id="edge64_Node000041_Node000063" title=" " alt="" coords="5076,385,5428,407,5647,425,5867,449,5882,453,5877,453,5867,454,5647,431,5428,412,5075,390"/>
-<area shape="poly" id="edge65_Node000041_Node000069" title=" " alt="" coords="4895,399,4640,456,4640,451,4890,399"/>
-<area shape="poly" id="edge66_Node000041_Node000071" title=" " alt="" coords="5012,399,5129,452,5123,451,5011,404"/>
-<area shape="poly" id="edge69_Node000093_Node000041" title=" " alt="" coords="4859,308,4949,368,4944,366,4858,314"/>
-<area shape="poly" id="edge68_Node000093_Node000045" title=" " alt="" coords="4793,310,4705,359,4599,406,4498,439,4406,462,4405,457,4497,434,4597,401,4703,354,4787,311"/>
-<area shape="poly" id="edge71_Node000094_Node000093" title=" " alt="" coords="4849,231,4832,276,4829,272,4845,234"/>
-<area shape="poly" id="edge80_Node000095_Node000009" title=" " alt="" coords="1360,399,1069,462,1068,457,1355,399"/>
-<area shape="poly" id="edge79_Node000095_Node000045" title=" " alt="" coords="1560,384,4245,467,4244,472,1560,389"/>
-<area shape="rect" id="Node000096" href="$QModelQuery_8cpp.html" title="模型层查询的 QML 适配器实现（逻辑委托给 SessionQuery）" alt="" coords="1331,460,1539,488"/>
-<area shape="poly" id="edge78_Node000095_Node000096" title=" " alt="" coords="1437,409,1437,462,1433,458,1433,412"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="2277,5,2402,33"/>
+<area shape="rect" id="Node000002" href="$QSelection_8h.html" title=" " alt="" coords="494,182,658,210"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="2259,21,2061,24,1777,32,1450,51,1282,65,1118,84,977,106,839,134,626,184,624,179,837,128,976,101,1117,78,1281,60,1450,45,1777,27,2061,19,2264,20"/>
+<area shape="rect" id="Node000005" href="$QRenderWindow_8cpp.html" title=" " alt="" coords="996,368,1225,395"/>
+<area shape="poly" id="edge37_Node000001_Node000005" title=" " alt="" coords="2259,22,2031,29,1737,40,1470,57,1374,69,1320,83,1276,111,1239,147,1206,187,1178,230,1138,311,1116,369,1113,365,1133,309,1174,227,1202,184,1235,143,1273,107,1317,79,1373,64,1469,52,1737,34,2031,24,2264,21"/>
+<area shape="rect" id="Node000012" href="$ComponentSelectorHighlight_8h.html" title=" " alt="" coords="1923,81,2146,126"/>
+<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="2279,37,2116,83,2115,78,2274,38"/>
+<area shape="rect" id="Node000015" href="$EdgeSelectorHighlight_8cpp.html" title=" " alt="" coords="2533,182,2800,210"/>
+<area shape="poly" id="edge14_Node000001_Node000015" title=" " alt="" coords="2405,35,2461,54,2516,79,2557,104,2596,132,2655,182,2650,181,2593,136,2554,108,2513,83,2459,59,2405,41"/>
+<area shape="rect" id="Node000016" href="$FaceSelectorHighlight_8cpp.html" title=" " alt="" coords="2824,182,3088,210"/>
+<area shape="poly" id="edge15_Node000001_Node000016" title=" " alt="" coords="2405,35,2567,78,2915,182,2909,182,2566,84,2405,40"/>
+<area shape="rect" id="Node000017" href="$GeometryActorSelectOp_8cpp.html" title=" " alt="" coords="1653,81,1848,126"/>
+<area shape="poly" id="edge16_Node000001_Node000017" title=" " alt="" coords="2259,30,2081,54,1867,84,1848,87,1847,81,1866,78,2080,49,2264,29"/>
+<area shape="rect" id="Node000018" href="$GeometrySelectManager_8cpp.html" title=" " alt="" coords="1704,266,1904,311"/>
+<area shape="poly" id="edge17_Node000001_Node000018" title=" " alt="" coords="2260,23,2170,31,2067,42,1974,59,1938,70,1912,83,1890,102,1871,125,1841,176,1822,226,1810,268,1806,264,1817,224,1836,173,1867,122,1886,98,1909,79,1936,65,1973,54,2066,37,2169,26,2265,23"/>
+<area shape="rect" id="Node000019" href="$GeometrySelectManager_8h.html" title=" " alt="" coords="1309,174,1509,218"/>
+<area shape="poly" id="edge18_Node000001_Node000019" title=" " alt="" coords="2259,20,2046,22,1774,29,1645,37,1533,48,1449,63,1422,72,1406,83,1395,103,1393,127,1396,151,1402,174,1398,172,1391,152,1387,127,1390,101,1402,79,1420,68,1448,58,1532,42,1644,31,1774,24,2046,17,2264,19"/>
+<area shape="rect" id="Node000020" href="$TestGeometryShapePicker_8cpp.html" title=" " alt="" coords="1174,266,1389,311"/>
+<area shape="poly" id="edge52_Node000001_Node000020" title=" " alt="" coords="2259,23,2045,31,1772,42,1524,60,1436,71,1385,83,1354,101,1332,119,1316,142,1300,175,1291,198,1286,222,1283,267,1278,264,1281,222,1286,196,1295,173,1312,140,1329,115,1351,96,1383,79,1435,65,1524,54,1772,37,2045,26,2264,22"/>
+<area shape="rect" id="Node000022" href="$GeometrySelectorHighlight_8h.html" title=" " alt="" coords="1416,81,1629,126"/>
+<area shape="poly" id="edge23_Node000001_Node000022" title=" " alt="" coords="2259,26,1987,48,1815,64,1642,84,1630,85,1629,80,1641,78,1814,58,1987,42,2264,25"/>
+<area shape="rect" id="Node000024" href="$MeshSelectManager_8cpp.html" title=" " alt="" coords="2369,275,2622,302"/>
+<area shape="poly" id="edge27_Node000001_Node000024" title=" " alt="" coords="2367,41,2422,98,2450,134,2473,172,2484,200,2491,228,2497,276,2493,273,2486,229,2479,201,2468,175,2445,137,2418,101,2365,46"/>
+<area shape="rect" id="Node000025" href="$MeshSelectManager_8h.html" title=" " alt="" coords="2221,182,2459,210"/>
+<area shape="poly" id="edge28_Node000001_Node000025" title=" " alt="" coords="2342,46,2342,184,2338,180,2338,50"/>
+<area shape="rect" id="Node000026" href="$SelectManager_8h.html" title=" " alt="" coords="2082,275,2286,302"/>
+<area shape="poly" id="edge38_Node000001_Node000026" title=" " alt="" coords="2316,43,2262,101,2234,137,2212,175,2201,201,2194,229,2187,276,2183,273,2189,228,2196,200,2207,172,2230,134,2258,98,2311,45"/>
+<area shape="rect" id="Node000030" href="$SelectorHighlight_8h.html" title=" " alt="" coords="3417,90,3636,117"/>
+<area shape="poly" id="edge39_Node000001_Node000030" title=" " alt="" coords="2417,23,3419,94,3414,95,2418,29"/>
+<area shape="rect" id="Node000032" href="$VertexSelectorHighlight_8cpp.html" title=" " alt="" coords="4427,174,4618,218"/>
+<area shape="poly" id="edge51_Node000001_Node000032" title=" " alt="" coords="2418,19,2935,36,3288,53,3648,78,3867,100,4084,127,4430,179,4424,179,4084,133,3867,106,3648,84,3288,58,2934,41,2418,25"/>
+<area shape="rect" id="Node000038" href="$ModelData_8h.html" title="负责管理和操作网格模型数据的核心类" alt="" coords="4846,90,5028,117"/>
+<area shape="poly" id="edge53_Node000001_Node000038" title=" " alt="" coords="2418,18,2771,22,3325,32,3989,50,4673,78,4848,93,4843,94,4673,84,3989,55,3325,37,2771,27,2418,24"/>
+<area shape="rect" id="Node000061" href="$TestSessionPlugins_8cpp.html" title="Session 插件装载冒烟测试：动态插件注册与功能信息（Qt 插件机制，需 QCoreApplication）" alt="" coords="5638,544,5813,589"/>
+<area shape="poly" id="edge81_Node000001_Node000061" title=" " alt="" coords="2418,18,2953,23,3777,33,4634,51,4994,64,5265,78,5360,79,5486,75,5630,69,5780,67,5920,73,5982,81,6037,93,6083,110,6118,132,6141,160,6147,176,6149,195,6149,383,6151,446,6143,472,6123,498,6101,513,6070,525,5990,544,5899,557,5813,564,5813,558,5899,551,5989,539,6069,520,6099,508,6119,494,6139,470,6145,445,6144,383,6144,195,6142,178,6136,162,6115,136,6081,115,6036,98,5981,86,5919,78,5780,72,5631,74,5486,80,5360,85,5265,84,4994,69,4634,57,3777,39,2953,28,2418,24"/>
+<area shape="rect" id="Node000065" href="$TestFeatureIO_8cpp.html" title="文件 Feature 的声明、参数、导入记账与导出回归。" alt="" coords="4286,452,4458,496"/>
+<area shape="poly" id="edge82_Node000001_Node000065" title=" " alt="" coords="2418,20,2938,34,3303,48,3688,66,4053,89,4362,118,4483,134,4576,152,4635,172,4651,182,4657,194,4657,290,4650,312,4632,335,4605,358,4571,380,4496,421,4425,454,4424,448,4494,416,4569,375,4602,353,4628,331,4646,310,4652,290,4652,195,4647,186,4633,176,4574,157,4482,140,4361,123,4053,95,3687,72,3303,53,2937,40,2418,25"/>
+<area shape="rect" id="Node000090" href="$SessionQuery_8h.html" title="会话层查询接口：模型层只读查询的原生（非 Qt）视图" alt="" coords="5427,368,5645,395"/>
+<area shape="poly" id="edge75_Node000001_Node000090" title=" " alt="" coords="2418,18,2917,19,3676,26,4080,34,4462,45,4792,59,5040,78,5115,83,5182,81,5299,75,5353,80,5405,94,5458,124,5511,172,5528,195,5539,221,5546,249,5549,278,5547,330,5540,369,5537,365,5542,329,5543,278,5540,250,5534,223,5523,198,5507,175,5454,128,5403,99,5352,85,5299,80,5182,86,5115,88,5040,84,4791,65,4462,50,4080,39,3676,32,2917,24,2418,23"/>
+<area shape="rect" id="Node000003" href="$QArgObject_8cpp.html" title=" " alt="" coords="853,275,1048,302"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="645,211,898,273,893,275,645,217"/>
+<area shape="rect" id="Node000004" href="$QFeatureSystemAdaptor_8cpp.html" title=" " alt="" coords="5,266,216,311"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="492,216,217,269,215,264,495,211"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="672,198,777,204,891,216,992,235,1032,248,1061,264,1083,288,1098,316,1111,368,1106,366,1093,318,1079,291,1058,268,1030,253,991,240,890,221,777,209,673,203"/>
+<area shape="rect" id="Node000006" href="$QRenderWindow_8h.html" title=" " alt="" coords="341,275,555,302"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="547,218,468,276,465,272,543,221"/>
+<area shape="rect" id="Node000009" href="$TestUndoQml_8cpp.html" title="实际 QML 删除与选择器失效路径回归测试" alt="" coords="3157,460,3349,488"/>
+<area shape="poly" id="edge10_Node000002_Node000009" title=" " alt="" coords="476,210,412,224,355,245,334,258,323,273,321,290,331,309,373,353,415,380,458,394,503,399,605,397,664,396,728,401,954,422,1255,438,1602,450,1972,459,2675,468,3159,473,3154,473,2675,473,1972,464,1602,455,1254,443,954,427,728,406,663,402,605,402,503,405,457,399,413,385,370,357,327,313,316,291,318,271,331,254,352,240,411,219,481,207"/>
+<area shape="rect" id="Node000010" href="$TestSelectionParameter_8cpp.html" title="选择器空值从 QML 适配层写入功能参数的回归测试" alt="" coords="1051,460,1308,488"/>
+<area shape="poly" id="edge8_Node000002_Node000010" title=" " alt="" coords="476,209,421,219,363,232,316,248,299,258,287,268,266,303,258,336,265,369,287,402,301,411,324,420,394,435,488,446,599,455,839,466,1054,472,1048,472,839,471,599,460,488,452,393,440,322,425,298,416,283,406,260,371,253,336,261,301,283,265,296,253,314,243,362,227,420,214,481,206"/>
+<area shape="rect" id="Node000011" href="$TestToolbarNavigation_8cpp.html" title="通用功能导航、文件入口及实际工具栏加载测试" alt="" coords="579,275,828,302"/>
+<area shape="poly" id="edge9_Node000002_Node000011" title=" " alt="" coords="607,216,688,274,682,274,606,222"/>
+<area shape="poly" id="edge6_Node000006_Node000005" title=" " alt="" coords="533,303,567,308,795,340,998,367,993,367,795,345,566,314,534,308"/>
+<area shape="poly" id="edge7_Node000006_Node000009" title=" " alt="" coords="510,304,719,355,851,381,984,401,1186,419,1452,433,2091,454,2719,465,3159,472,3154,472,2719,470,2091,459,1452,438,1185,424,984,406,850,386,718,360,510,310"/>
+<area shape="rect" id="Node000013" href="$ComponentSelectorHighlight_8cpp.html" title=" " alt="" coords="1923,174,2146,218"/>
+<area shape="poly" id="edge12_Node000012_Node000013" title=" " alt="" coords="2036,139,2037,175,2032,172,2033,143"/>
+<area shape="rect" id="Node000014" href="$SelectManager_8cpp.html" title=" " alt="" coords="1832,368,2050,395"/>
+<area shape="poly" id="edge13_Node000012_Node000014" title=" " alt="" coords="1956,132,1931,153,1913,175,1909,186,1909,195,1913,218,1926,303,1940,369,1936,366,1921,304,1908,219,1903,195,1903,185,1908,172,1928,149,1951,134"/>
+<area shape="poly" id="edge20_Node000019_Node000014" title=" " alt="" coords="1524,218,1585,238,1643,264,1658,275,1668,287,1678,298,1693,309,1734,328,1777,343,1861,367,1856,367,1775,348,1732,333,1690,313,1675,302,1664,291,1655,279,1640,269,1583,243,1524,224"/>
+<area shape="poly" id="edge19_Node000019_Node000018" title=" " alt="" coords="1519,220,1712,266,1706,266,1518,225"/>
+<area shape="poly" id="edge21_Node000019_Node000020" title=" " alt="" coords="1369,226,1313,268,1311,263,1364,229"/>
+<area shape="rect" id="Node000021" href="$TestGeometrySurfacePrecision_8cpp.html" title=" " alt="" coords="1414,266,1629,311"/>
+<area shape="poly" id="edge22_Node000019_Node000021" title=" " alt="" coords="1448,226,1497,266,1492,265,1447,231"/>
+<area shape="poly" id="edge24_Node000022_Node000018" title=" " alt="" coords="1531,139,1547,180,1559,200,1574,216,1595,229,1626,242,1706,266,1701,266,1624,247,1592,234,1570,220,1555,203,1543,183,1529,144"/>
+<area shape="poly" id="edge25_Node000022_Node000019" title=" " alt="" coords="1486,134,1437,176,1435,171,1481,137"/>
+<area shape="rect" id="Node000023" href="$GeometrySelectorHighlight_8cpp.html" title=" " alt="" coords="1584,174,1797,218"/>
+<area shape="poly" id="edge26_Node000022_Node000023" title=" " alt="" coords="1576,131,1653,174,1648,173,1576,136"/>
+<area shape="poly" id="edge30_Node000025_Node000014" title=" " alt="" coords="2233,213,2151,236,2110,251,2072,269,2035,292,2002,320,1953,369,1951,365,1998,316,2032,288,2069,264,2108,246,2149,231,2228,214"/>
+<area shape="poly" id="edge29_Node000025_Node000024" title=" " alt="" coords="2376,215,2476,275,2470,274,2375,221"/>
+<area shape="poly" id="edge31_Node000025_Node000026" title=" " alt="" coords="2306,217,2207,277,2206,272,2301,219"/>
+<area shape="poly" id="edge33_Node000026_Node000005" title=" " alt="" coords="2064,300,1226,373,1225,368,2069,299"/>
+<area shape="poly" id="edge35_Node000026_Node000014" title=" " alt="" coords="2137,308,1977,369,1976,364,2132,309"/>
+<area shape="rect" id="Node000027" href="$InteractionService_8cpp.html" title="通用视口交互服务实现：拾取解析、标注绘制、事件路由" alt="" coords="2546,368,2787,395"/>
+<area shape="poly" id="edge32_Node000026_Node000027" title=" " alt="" coords="2269,303,2599,367,2594,367,2269,309"/>
+<area shape="rect" id="Node000028" href="$QRenderWindowStyle_8cpp.html" title=" " alt="" coords="2074,359,2278,404"/>
+<area shape="poly" id="edge34_Node000026_Node000028" title=" " alt="" coords="2183,316,2180,360,2176,357,2179,320"/>
+<area shape="rect" id="Node000029" href="$TestInteractionService_8cpp.html" title="通用视口交互服务的独立测试：拾取转发、标注拉取、结果回调与生命周期" alt="" coords="2302,359,2522,404"/>
+<area shape="poly" id="edge36_Node000026_Node000029" title=" " alt="" coords="2232,306,2360,359,2354,358,2231,311"/>
+<area shape="poly" id="edge40_Node000030_Node000015" title=" " alt="" coords="3399,115,3131,142,2812,176,2753,184,2752,179,2812,171,3130,137,3404,115"/>
+<area shape="poly" id="edge41_Node000030_Node000016" title=" " alt="" coords="3431,120,3039,184,3039,179,3426,121"/>
+<area shape="poly" id="edge42_Node000030_Node000024" title=" " alt="" coords="3652,103,3850,108,4074,119,4177,128,4265,139,4331,154,4353,162,4367,172,4375,184,4378,196,4375,208,4367,220,4341,232,4290,242,4125,258,3896,270,3626,279,3060,288,2623,290,2623,285,3060,283,3625,274,3896,265,4125,253,4289,237,4339,227,4363,216,4370,206,4373,196,4370,186,4363,176,4351,167,4329,159,4265,145,4177,133,4074,124,3850,113,3652,108"/>
+<area shape="poly" id="edge43_Node000030_Node000025" title=" " alt="" coords="3399,112,3009,138,2521,176,2447,184,2446,179,2521,171,3008,133,3404,111"/>
+<area shape="rect" id="Node000031" href="$SolidSelectorHighlight_8cpp.html" title=" " alt="" coords="3967,174,4147,218"/>
+<area shape="poly" id="edge44_Node000030_Node000031" title=" " alt="" coords="3630,117,3955,171,3969,176,3964,176,3954,176,3629,123"/>
+<area shape="poly" id="edge45_Node000030_Node000032" title=" " alt="" coords="3652,108,3994,129,4202,147,4410,171,4429,176,4424,176,4409,176,4201,153,3994,135,3652,113"/>
+<area shape="rect" id="Node000033" href="$TestEdgeSelectorHighlight_8cpp.html" title=" " alt="" coords="4171,174,4354,218"/>
+<area shape="poly" id="edge46_Node000030_Node000033" title=" " alt="" coords="3652,112,3888,136,4160,171,4173,176,4168,175,4159,176,3888,141,3652,118"/>
+<area shape="rect" id="Node000034" href="$TestFaceSelectorHighlight_8cpp.html" title=" " alt="" coords="3112,174,3291,218"/>
+<area shape="poly" id="edge47_Node000030_Node000034" title=" " alt="" coords="3467,121,3280,176,3279,170,3462,122"/>
+<area shape="rect" id="Node000035" href="$TestSelectorHighlightDeselect_8cpp.html" title=" " alt="" coords="3316,174,3519,218"/>
+<area shape="poly" id="edge48_Node000030_Node000035" title=" " alt="" coords="3502,126,3444,176,3442,171,3497,128"/>
+<area shape="rect" id="Node000036" href="$TestSolidSelectorHighlight_8cpp.html" title=" " alt="" coords="3543,174,3726,218"/>
+<area shape="poly" id="edge49_Node000030_Node000036" title=" " alt="" coords="3554,124,3611,174,3606,172,3553,130"/>
+<area shape="rect" id="Node000037" href="$TestVertexSelectorHighlight_8cpp.html" title=" " alt="" coords="3750,174,3943,218"/>
+<area shape="poly" id="edge50_Node000030_Node000037" title=" " alt="" coords="3588,119,3772,173,3767,173,3587,125"/>
+<area shape="rect" id="Node000039" href="$ComponentOperator_8cpp.html" title=" " alt="" coords="4932,460,5190,488"/>
+<area shape="poly" id="edge54_Node000038_Node000039" title=" " alt="" coords="4952,129,4998,229,5023,292,5045,358,5057,414,5062,462,5058,458,5052,415,5040,360,5018,294,4993,231,4949,133"/>
+<area shape="rect" id="Node000040" href="$ModelData_8cpp.html" title="实现 ModelData 类的核心功能，用于管理和操作网格数据" alt="" coords="5300,182,5497,210"/>
+<area shape="poly" id="edge55_Node000038_Node000040" title=" " alt="" coords="5019,118,5334,182,5329,181,5019,123"/>
+<area shape="rect" id="Node000041" href="$ModelLayer_8h.html" title="负责管理多个模型实例的类" alt="" coords="4844,368,5030,395"/>
+<area shape="poly" id="edge56_Node000038_Node000041" title=" " alt="" coords="4939,131,4939,369,4935,366,4935,134"/>
+<area shape="rect" id="Node000071" href="$UndoStack_8cpp.html" title="撤销/重做栈实现（语义见 UndoStack.h 文件头注释）" alt="" coords="4482,460,4678,488"/>
+<area shape="poly" id="edge72_Node000038_Node000071" title=" " alt="" coords="4919,128,4883,175,4841,241,4812,297,4780,349,4756,377,4725,406,4674,439,4622,462,4620,457,4671,435,4722,402,4753,373,4776,346,4808,294,4836,239,4879,172,4914,131"/>
+<area shape="poly" id="edge73_Node000038_Node000065" title=" " alt="" coords="4907,125,4848,176,4810,225,4765,294,4719,361,4696,388,4674,406,4459,456,4458,451,4672,401,4692,384,4714,358,4761,291,4806,222,4845,172,4902,127"/>
+<area shape="rect" id="Node000067" href="$TestFeatureSystem_8cpp.html" title=" " alt="" coords="4702,452,4908,496"/>
+<area shape="poly" id="edge74_Node000038_Node000067" title=" " alt="" coords="4927,130,4883,231,4834,360,4811,453,4807,449,4829,358,4878,229,4922,133"/>
+<area shape="rect" id="Node000088" href="$ModelOperator_8h.html" title=" " alt="" coords="5134,275,5341,302"/>
+<area shape="poly" id="edge67_Node000038_Node000088" title=" " alt="" coords="5044,113,5103,122,5161,134,5209,151,5227,161,5239,172,5251,198,5254,226,5250,254,5244,276,5240,272,5245,253,5248,226,5246,199,5235,175,5224,165,5206,156,5159,139,5102,127,5044,118"/>
+<area shape="rect" id="Node000089" href="$ModelOperatorBase_8h.html" title=" " alt="" coords="5028,174,5225,218"/>
+<area shape="poly" id="edge70_Node000038_Node000089" title=" " alt="" coords="4979,122,5084,173,5078,173,4978,127"/>
+<area shape="poly" id="edge59_Node000041_Node000009" title=" " alt="" coords="4831,388,3350,470,3350,465,4826,389"/>
+<area shape="poly" id="edge57_Node000041_Node000010" title=" " alt="" coords="4828,388,1309,472,1309,467,4828,383"/>
+<area shape="poly" id="edge60_Node000041_Node000039" title=" " alt="" coords="4968,402,5046,460,5040,459,4966,407"/>
+<area shape="rect" id="Node000045" href="$TestTreeModel_8cpp.html" title="瀵硅薄鏍戝閲忚淇″彿涓庡睍寮€鐘舵€佽韩浠藉洖褰掓祴璇?" alt="" coords="5911,460,6110,488"/>
+<area shape="poly" id="edge58_Node000041_Node000045" title=" " alt="" coords="5046,384,5424,404,5661,423,5899,449,5950,460,5945,459,5898,454,5660,428,5424,409,5046,389"/>
+<area shape="poly" id="edge61_Node000041_Node000071" title=" " alt="" coords="4873,399,4632,462,4631,457,4868,400"/>
+<area shape="rect" id="Node000079" href="$Session_8h.html" title="会话组合根：模型层、undo 栈、事件总线与插件系统的装配与有序拆解（不依赖 Qt）" alt="" coords="5214,460,5396,488"/>
+<area shape="poly" id="edge62_Node000041_Node000079" title=" " alt="" coords="5006,397,5254,460,5249,459,5005,402"/>
+<area shape="rect" id="Node000082" href="$SessionQuery_8cpp.html" title="会话层查询接口实现（自 QModelQuery 下沉）" alt="" coords="5420,460,5654,488"/>
+<area shape="poly" id="edge64_Node000041_Node000082" title=" " alt="" coords="5045,395,5408,449,5460,460,5455,459,5407,454,5044,401"/>
+<area shape="poly" id="edge65_Node000041_Node000065" title=" " alt="" coords="4831,396,4660,423,4470,454,4459,456,4458,451,4469,449,4659,418,4826,397"/>
+<area shape="poly" id="edge66_Node000041_Node000067" title=" " alt="" coords="4908,403,4838,454,4836,449,4903,405"/>
+<area shape="poly" id="edge63_Node000079_Node000061" title=" " alt="" coords="5381,489,5640,547,5634,546,5381,494"/>
+<area shape="poly" id="edge69_Node000088_Node000041" title=" " alt="" coords="5182,307,4981,370,4980,364,5176,308"/>
+<area shape="poly" id="edge68_Node000088_Node000045" title=" " alt="" coords="5356,302,5501,325,5658,356,5749,381,5838,409,5979,460,5973,459,5837,414,5748,386,5657,362,5500,330,5356,307"/>
+<area shape="poly" id="edge71_Node000089_Node000088" title=" " alt="" coords="5165,226,5224,275,5219,273,5163,231"/>
+<area shape="poly" id="edge78_Node000090_Node000009" title=" " alt="" coords="5414,388,5043,406,3350,472,3350,466,5042,401,5408,388"/>
+<area shape="poly" id="edge77_Node000090_Node000045" title=" " alt="" coords="5620,396,5944,460,5939,459,5619,401"/>
+<area shape="poly" id="edge79_Node000090_Node000079" title=" " alt="" coords="5491,401,5339,462,5338,457,5485,402"/>
+<area shape="poly" id="edge80_Node000090_Node000082" title=" " alt="" coords="5538,408,5539,462,5535,458,5534,412"/>
+<area shape="rect" id="Node000091" href="$QModelQuery_8cpp.html" title="模型层查询的 QML 适配器实现（逻辑委托给 SessionQuery）" alt="" coords="5678,460,5887,488"/>
+<area shape="poly" id="edge76_Node000090_Node000091" title=" " alt="" coords="5586,398,5749,460,5744,459,5585,403"/>
 </map>

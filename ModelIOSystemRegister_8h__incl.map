@@ -1,9 +1,0 @@
-<map id="model/systems/io/ModelIOSystemRegister.h" name="model/systems/io/ModelIOSystemRegister.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,250,50"/>
-<area shape="rect" id="Node000002" href="$SystemRegisterBase_8h.html" title=" " alt="" coords="43,98,212,126"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="129,48,130,83,125,82,126,53"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="29,174,130,201"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="121,125,98,162,94,159,117,128"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="154,174,200,201"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="138,124,162,161,157,160,135,129"/>
-</map>

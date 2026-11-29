@@ -2,86 +2,78 @@
 <area shape="rect" id="Node000000" href="$classElementEnum.html" title=" " alt="" coords="48,5,161,33"/>
 <area shape="rect" id="Node000001" href="$classElement.html" title="Element在QML中暴露了枚举Element::Type，在QML中以Element.Face获取枚举值" alt="" coords="338,5,413,33"/>
 <area shape="poly" id="edge15_Node000000_Node000001" title=" " alt="" coords="174,17,339,17,335,21,177,21"/>
-<area shape="rect" id="Node000031" href="$classdock_1_1LayoutClient.html" title="被布局引擎托管的实体接口" alt="" coords="304,1768,446,1796"/>
-<area shape="rect" id="Node000030" href="$classdock_1_1PanelGroup.html" title="选项卡分组" alt="" coords="552,1389,687,1417"/>
-<area shape="poly" id="edge16_Node000031_Node000030" title=" " alt="" coords="461,1773,480,1765,497,1753,532,1714,559,1669,580,1620,595,1571,611,1479,617,1420,620,1415,616,1480,600,1572,585,1622,564,1672,536,1717,501,1757,483,1769,463,1778"/>
-<area shape="rect" id="Node000012" href="$classModelObserver.html" title=" " alt="" coords="44,1625,165,1653"/>
-<area shape="rect" id="Node000013" href="$structDummyObserver.html" title=" " alt="" coords="309,1596,442,1624"/>
-<area shape="poly" id="edge17_Node000012_Node000013" title=" " alt="" coords="179,1629,311,1615,307,1619,180,1634"/>
-<area shape="rect" id="Node000011" href="$classQModelObserver.html" title="QModelObserver：用于监听模型数据更改并向外通知的观察者类" alt="" coords="310,1544,440,1572"/>
-<area shape="poly" id="edge18_Node000012_Node000011" title=" " alt="" coords="153,1617,251,1582,312,1569,308,1571,252,1587,155,1621"/>
-<area shape="rect" id="Node000014" href="$classsession_1_1Session_1_1ObserverRelay.html" title="内部转发观察者：宿主观察者（可为 nullptr）照常收到模型层通知， 同时把通知桥接为 ModelEvent 发布到事件总线（与原 app 层 Qt connect 等价）" alt="" coords="278,1648,473,1692"/>
-<area shape="poly" id="edge19_Node000012_Node000014" title=" " alt="" coords="180,1645,280,1657,275,1660,180,1650"/>
-<area shape="rect" id="Node000015" href="$classsystems_1_1job_1_1ShadowComponent.html" title=" " alt="" coords="256,1716,494,1744"/>
-<area shape="poly" id="edge20_Node000012_Node000015" title=" " alt="" coords="147,1658,197,1681,252,1702,294,1715,289,1716,251,1707,195,1686,147,1663"/>
-<area shape="rect" id="Node000040" href="$classsystems_1_1PluginBase.html" title="插件对象基类，定义与插件交互的接口。" alt="" coords="26,65,183,93"/>
-<area shape="rect" id="Node000039" href="$classsystems_1_1feature_1_1SetupNavigationTestPlugin.html" title=" " alt="" coords="252,57,499,102"/>
-<area shape="poly" id="edge21_Node000040_Node000039" title=" " alt="" coords="196,77,253,77,249,81,200,81"/>
-<area shape="rect" id="Node000018" title=" " alt="" coords="5,125,204,153"/>
-<area shape="rect" id="Node000017" href="$classQNativeTitleBar.html" title="将主窗口的主题色同步到支持的平台原生标题栏。" alt="" coords="313,125,438,153"/>
-<area shape="poly" id="edge22_Node000018_Node000017" title=" " alt="" coords="218,137,314,137,310,141,221,141"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="68,749,141,777"/>
-<area shape="poly" id="edge24_Node000002_Node000001" title=" " alt="" coords="107,733,130,578,166,359,208,155,229,82,240,58,250,43,269,28,292,20,339,15,336,19,293,25,272,33,254,46,244,60,234,84,213,156,171,360,135,579,113,734"/>
-<area shape="poly" id="edge32_Node000002_Node000011" title=" " alt="" coords="107,790,120,946,145,1168,164,1283,188,1387,218,1472,235,1505,253,1529,280,1547,313,1557,307,1558,277,1551,250,1533,230,1508,213,1475,183,1389,159,1284,140,1169,115,946,107,795"/>
-<area shape="poly" id="edge54_Node000002_Node000039" title=" " alt="" coords="106,734,120,602,149,415,168,320,191,233,218,161,234,133,250,112,267,100,265,104,254,116,238,136,223,163,196,235,173,321,154,416,126,602,111,734"/>
-<area shape="poly" id="edge34_Node000002_Node000017" title=" " alt="" coords="106,734,122,611,151,439,170,352,193,273,220,208,234,183,250,164,279,146,314,138,311,142,281,151,253,168,239,186,224,210,198,275,175,354,156,440,127,612,112,734"/>
-<area shape="rect" id="Node000003" href="$classAppPalette.html" title=" " alt="" coords="330,1492,421,1520"/>
-<area shape="poly" id="edge23_Node000002_Node000003" title=" " alt="" coords="108,790,122,938,148,1145,167,1251,191,1347,220,1426,236,1456,254,1479,270,1491,289,1499,332,1507,327,1509,288,1504,267,1495,250,1482,232,1459,215,1428,186,1349,162,1252,143,1146,117,938,107,795"/>
-<area shape="rect" id="Node000004" href="$classQAlgorithmInfo.html" title="向Qml暴露的算法信息，Qml据此构造算法按钮、输入框等算法所需参数的UI" alt="" coords="315,177,436,205"/>
-<area shape="poly" id="edge25_Node000002_Node000004" title=" " alt="" coords="107,734,124,620,154,465,174,386,196,314,222,256,250,216,280,197,317,189,313,193,282,202,253,220,226,258,201,316,179,387,160,466,129,621,112,734"/>
-<area shape="rect" id="Node000005" href="$classQApplicationStartup.html" title="由主程序持有的启动协调对象，生命周期覆盖 QML 引擎。" alt="" coords="300,229,451,257"/>
-<area shape="poly" id="edge26_Node000002_Node000005" title=" " alt="" coords="102,733,106,643,112,582,124,517,142,449,168,383,204,321,250,268,273,253,301,245,298,249,275,258,253,272,208,324,173,385,147,451,129,518,117,583,111,643,108,734"/>
-<area shape="rect" id="Node000006" href="$classQArgObject.html" title="QML中使用的参数类型实例对象值，用于参数列表中的model。是对应QArgType描述的参数类型的变量实例，封装了QArgType参数类型和参数值QVariant" alt="" coords="328,281,423,309"/>
-<area shape="poly" id="edge27_Node000002_Node000006" title=" " alt="" coords="103,734,110,652,118,598,131,540,149,480,174,421,208,367,250,320,267,308,287,300,329,293,325,297,288,305,270,312,253,324,212,370,179,424,154,482,136,541,123,599,115,652,109,734"/>
-<area shape="rect" id="Node000007" href="$classQEditInfo.html" title="向Qml暴露的编辑操作信息，Qml据此构造操作按钮、输入框等调用参数UI" alt="" coords="335,333,416,361"/>
-<area shape="poly" id="edge28_Node000002_Node000007" title=" " alt="" coords="105,733,114,660,138,562,156,510,181,459,212,412,250,372,269,359,291,351,336,345,333,348,292,356,272,364,253,376,216,416,185,462,161,512,143,563,120,661,110,734"/>
-<area shape="rect" id="Node000008" href="$classQFeatureInfo.html" title="向 QML 暴露功能参数、执行身份及关联入口，菜单位置由入口声明。" alt="" coords="323,385,428,413"/>
-<area shape="poly" id="edge29_Node000002_Node000008" title=" " alt="" coords="107,734,119,669,145,585,163,541,187,498,216,458,250,424,285,405,324,398,320,402,286,410,253,428,220,461,191,500,168,543,150,587,125,670,112,734"/>
-<area shape="rect" id="Node000009" href="$classQLogManager.html" title=" " alt="" coords="320,437,431,465"/>
-<area shape="poly" id="edge30_Node000002_Node000009" title=" " alt="" coords="109,734,125,678,152,608,171,572,193,536,219,504,250,476,283,459,321,451,317,455,285,464,253,480,223,507,197,539,175,574,157,610,130,680,114,735"/>
-<area shape="rect" id="Node000010" href="$classQModelManager.html" title=" " alt="" coords="311,489,440,517"/>
-<area shape="poly" id="edge31_Node000002_Node000010" title=" " alt="" coords="113,734,131,688,160,632,200,575,223,550,250,528,279,513,313,505,309,509,281,518,253,532,227,553,204,578,165,634,136,690,118,735"/>
-<area shape="rect" id="Node000016" href="$classQModelQuery.html" title="ModelQuery 类封装所有网格数据的查询操作（CQRS 查询部分的 QML 适配器）" alt="" coords="320,541,430,569"/>
-<area shape="poly" id="edge33_Node000002_Node000016" title=" " alt="" coords="117,735,139,699,169,657,206,615,250,580,284,565,322,557,318,561,286,570,253,584,210,618,173,660,143,702,122,737"/>
-<area shape="rect" id="Node000019" href="$classQPythonRuntime.html" title="app 内嵌 Python 运行环境的 QML 接入层：QPythonRuntime 仅是 python::Runtime（无 Qt 解释器宿主）之上的 QObject 薄壳" alt="" coords="310,593,441,621"/>
-<area shape="poly" id="edge35_Node000002_Node000019" title=" " alt="" coords="125,736,178,682,213,655,250,631,279,620,311,613,307,617,281,625,253,636,216,659,182,686,130,739"/>
-<area shape="rect" id="Node000020" href="$classQSelection.html" title="Selection类的QML交互接口。Selection可以存于QSelection中，就可以在QML代码中进行交互。C++中使用new来创建对象，QML中为只读对象" alt="" coords="330,645,421,673"/>
-<area shape="poly" id="edge36_Node000002_Node000020" title=" " alt="" coords="139,739,191,710,251,683,331,664,327,668,253,688,194,715,143,742"/>
-<area shape="rect" id="Node000021" href="$classQTaskStatus.html" title="GUI 展示对象；宿主必须先 stop Runner，再销毁本对象。" alt="" coords="325,697,426,725"/>
-<area shape="poly" id="edge37_Node000002_Node000021" title=" " alt="" coords="154,751,326,719,322,723,158,755"/>
-<area shape="rect" id="Node000022" href="$classQUndoStackAdaptor.html" title="undo 栈的 QML 适配器" alt="" coords="299,749,452,777"/>
-<area shape="poly" id="edge38_Node000002_Node000022" title=" " alt="" coords="155,761,300,761,297,765,158,765"/>
-<area shape="rect" id="Node000023" href="$classQWasmBridge.html" title=" " alt="" coords="319,801,432,829"/>
-<area shape="poly" id="edge39_Node000002_Node000023" title=" " alt="" coords="155,771,320,803,316,806,157,775"/>
-<area shape="rect" id="Node000024" href="$classWallpaperLibrary.html" title="壁纸库 QML 单例：导入/移除/启动校验用户壁纸" alt="" coords="310,853,441,881"/>
-<area shape="poly" id="edge40_Node000002_Node000024" title=" " alt="" coords="140,783,194,812,253,838,312,855,307,858,251,843,191,816,142,788"/>
-<area shape="rect" id="Node000025" href="$classdock_1_1DockObject.html" title="控制器基类" alt="" coords="308,905,443,933"/>
-<area shape="poly" id="edge41_Node000002_Node000025" title=" " alt="" coords="127,786,182,840,216,867,253,890,280,901,309,910,305,912,278,906,250,895,213,872,178,844,128,791"/>
-<area shape="rect" id="Node000032" href="$classdock_1_1DragSession.html" title="拖拽状态机" alt="" coords="305,957,446,985"/>
-<area shape="poly" id="edge47_Node000002_Node000032" title=" " alt="" coords="119,788,143,825,173,866,210,908,253,942,278,954,307,963,302,966,276,959,250,947,206,912,169,870,139,828,120,793"/>
-<area shape="rect" id="Node000033" href="$classdock_1_1ui_1_1DockTheme.html" title="停靠组件主题单例" alt="" coords="296,1009,454,1037"/>
-<area shape="poly" id="edge48_Node000002_Node000033" title=" " alt="" coords="115,789,136,836,165,892,204,948,227,973,253,994,274,1006,298,1015,293,1017,272,1010,250,999,223,977,200,951,160,895,131,839,116,794"/>
-<area shape="rect" id="Node000034" href="$classdock_1_1ui_1_1GlobalMouseRelay.html" title="全局输入事件过滤器" alt="" coords="274,1061,476,1089"/>
-<area shape="poly" id="edge49_Node000002_Node000034" title=" " alt="" coords="112,789,130,846,157,916,175,952,197,987,223,1019,253,1046,276,1060,271,1062,250,1051,219,1023,193,990,171,955,152,918,125,848,112,794"/>
-<area shape="rect" id="Node000035" href="$classsystems_1_1QSystemPluginManager.html" title=" " alt="" coords="255,1113,496,1141"/>
-<area shape="poly" id="edge50_Node000002_Node000035" title=" " alt="" coords="109,790,125,856,150,940,168,983,191,1026,220,1065,253,1098,274,1112,269,1114,250,1103,216,1068,187,1029,163,986,145,942,119,858,110,795"/>
-<area shape="rect" id="Node000036" href="$classsystems_1_1algo_1_1QAlgorithmSystemAdaptor.html" title=" " alt="" coords="278,1165,472,1210"/>
-<area shape="poly" id="edge51_Node000002_Node000036" title=" " alt="" coords="108,790,121,865,144,961,163,1013,187,1063,217,1110,253,1150,280,1169,275,1171,250,1155,213,1113,182,1066,158,1015,139,963,116,866,108,795"/>
-<area shape="rect" id="Node000037" href="$classsystems_1_1edit_1_1QEditSystemAdaptor.html" title="模型编辑系统的QML适配器，负责C++的编辑系统功能暴露给QML、Qt类型与C++类型的转换" alt="" coords="275,1234,476,1279"/>
-<area shape="poly" id="edge52_Node000002_Node000037" title=" " alt="" coords="106,790,115,876,123,931,136,991,154,1053,179,1114,212,1170,253,1220,277,1237,272,1239,250,1224,207,1173,174,1116,149,1055,130,993,118,932,110,877,106,795"/>
-<area shape="rect" id="Node000038" href="$classsystems_1_1feature_1_1QFeatureSystemAdaptor.html" title="功能系统的QML适配器，负责C++的功能系统功能暴露给QML、Qt类型与C++类型的转换， 并承接UI产生的按键事件与活动模型状态同步" alt="" coords="276,1304,474,1348"/>
-<area shape="poly" id="edge53_Node000002_Node000038" title=" " alt="" coords="110,790,131,902,162,1051,182,1127,204,1196,228,1252,254,1289,279,1308,273,1309,250,1293,223,1254,199,1198,176,1128,157,1053,126,903,110,795"/>
-<area shape="rect" id="Node000041" href="$classsystems_1_1io_1_1QModelIOInfo.html" title="向Qml暴露的受支持的文件类型信息，Qml据此提示用户以文件类型、拓展名" alt="" coords="279,1372,472,1400"/>
-<area shape="poly" id="edge55_Node000002_Node000041" title=" " alt="" coords="109,790,127,915,156,1086,175,1173,198,1252,224,1316,239,1340,253,1358,281,1377,276,1378,250,1363,234,1343,220,1318,193,1254,170,1174,151,1087,122,916,109,795"/>
-<area shape="rect" id="Node000042" href="$classsystems_1_1io_1_1QModelIOSystemAdaptor.html" title="向Qml暴露的ModelIOSystem适配器，向界面暴露IO功能：读取模型、写出模型等各种功能操作" alt="" coords="267,1424,484,1468"/>
-<area shape="poly" id="edge56_Node000002_Node000042" title=" " alt="" coords="109,790,126,924,154,1109,173,1204,197,1291,223,1362,238,1389,254,1409,269,1423,264,1424,250,1413,234,1392,218,1364,191,1292,168,1205,149,1110,121,924,108,795"/>
-<area shape="poly" id="edge46_Node000025_Node000030" title=" " alt="" coords="457,921,481,930,501,944,525,979,547,1031,566,1095,582,1165,607,1299,619,1390,614,1388,601,1300,577,1166,561,1096,542,1033,521,982,497,948,479,935,459,926"/>
-<area shape="rect" id="Node000026" href="$classdock_1_1DockHost.html" title="主停靠窗口" alt="" coords="558,984,681,1012"/>
-<area shape="poly" id="edge42_Node000025_Node000026" title=" " alt="" coords="457,931,500,943,524,956,548,969,579,983,574,984,546,974,522,960,498,948,459,936"/>
-<area shape="rect" id="Node000027" href="$classdock_1_1DockPanel.html" title="逻辑停靠面板" alt="" coords="556,828,684,856"/>
-<area shape="poly" id="edge43_Node000025_Node000027" title=" " alt="" coords="457,902,498,890,522,879,546,866,579,855,575,858,548,871,524,883,500,895,460,906"/>
-<area shape="rect" id="Node000028" href="$classdock_1_1DockRegion.html" title="停靠区域" alt="" coords="550,880,689,908"/>
-<area shape="poly" id="edge44_Node000025_Node000028" title=" " alt="" coords="457,908,552,899,548,903,460,913"/>
-<area shape="rect" id="Node000029" href="$classdock_1_1DockWindow.html" title="浮动窗口" alt="" coords="547,932,692,960"/>
-<area shape="poly" id="edge45_Node000025_Node000029" title=" " alt="" coords="457,926,549,937,544,939,459,931"/>
+<area shape="rect" id="Node000030" href="$classdock_1_1LayoutClient.html" title="被布局引擎托管的实体接口" alt="" coords="304,1527,446,1554"/>
+<area shape="rect" id="Node000029" href="$classdock_1_1PanelGroup.html" title="选项卡分组" alt="" coords="552,1363,687,1390"/>
+<area shape="poly" id="edge16_Node000030_Node000029" title=" " alt="" coords="461,1527,498,1512,535,1483,566,1450,608,1392,613,1389,570,1453,538,1487,500,1516,462,1532"/>
+<area shape="rect" id="Node000011" href="$classModelObserver.html" title=" " alt="" coords="44,1384,165,1412"/>
+<area shape="rect" id="Node000012" href="$structDummyObserver.html" title=" " alt="" coords="309,1355,442,1382"/>
+<area shape="poly" id="edge17_Node000011_Node000012" title=" " alt="" coords="179,1387,311,1374,307,1377,180,1392"/>
+<area shape="rect" id="Node000010" href="$classQModelObserver.html" title="QModelObserver：用于监听模型数据更改并向外通知的观察者类" alt="" coords="310,1303,440,1330"/>
+<area shape="poly" id="edge18_Node000011_Node000010" title=" " alt="" coords="153,1375,251,1341,312,1327,308,1330,252,1346,155,1380"/>
+<area shape="rect" id="Node000013" href="$classsession_1_1Session_1_1ObserverRelay.html" title="内部转发观察者：宿主观察者（可为 nullptr）照常收到模型层通知， 同时把通知桥接为 ModelEvent 发布到事件总线（与原 app 层 Qt connect 等价）" alt="" coords="278,1406,473,1451"/>
+<area shape="poly" id="edge19_Node000011_Node000013" title=" " alt="" coords="180,1404,280,1416,275,1419,180,1409"/>
+<area shape="rect" id="Node000014" href="$classsystems_1_1job_1_1ShadowComponent.html" title=" " alt="" coords="256,1475,494,1502"/>
+<area shape="poly" id="edge20_Node000011_Node000014" title=" " alt="" coords="147,1416,197,1440,252,1461,294,1474,289,1474,251,1466,195,1444,147,1422"/>
+<area shape="rect" id="Node000038" href="$classsystems_1_1PluginBase.html" title="插件对象基类，定义与插件交互的接口。" alt="" coords="26,65,183,93"/>
+<area shape="rect" id="Node000037" href="$classsystems_1_1feature_1_1SetupNavigationTestPlugin.html" title=" " alt="" coords="252,57,499,102"/>
+<area shape="poly" id="edge21_Node000038_Node000037" title=" " alt="" coords="196,77,253,77,249,81,200,81"/>
+<area shape="rect" id="Node000017" title=" " alt="" coords="5,125,204,153"/>
+<area shape="rect" id="Node000016" href="$classQNativeTitleBar.html" title="将主窗口的主题色同步到支持的平台原生标题栏。" alt="" coords="313,125,438,153"/>
+<area shape="poly" id="edge22_Node000017_Node000016" title=" " alt="" coords="218,137,314,137,310,141,221,141"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="68,679,141,706"/>
+<area shape="poly" id="edge24_Node000002_Node000001" title=" " alt="" coords="108,663,132,522,169,325,211,142,231,78,250,43,269,29,292,20,339,15,335,19,293,25,272,33,254,46,236,80,216,144,174,326,137,523,113,664"/>
+<area shape="poly" id="edge31_Node000002_Node000010" title=" " alt="" coords="109,719,127,844,156,1015,175,1102,198,1181,224,1245,239,1270,253,1288,280,1305,312,1315,307,1316,278,1310,250,1292,234,1273,220,1248,193,1183,170,1103,151,1016,122,845,109,724"/>
+<area shape="poly" id="edge52_Node000002_Node000037" title=" " alt="" coords="107,664,123,544,153,379,173,295,196,218,221,155,250,112,267,100,265,104,254,116,226,158,201,220,178,296,158,380,129,545,112,664"/>
+<area shape="poly" id="edge33_Node000002_Node000016" title=" " alt="" coords="107,663,125,553,156,403,175,327,198,258,222,202,250,164,279,146,314,138,311,142,281,151,253,168,227,205,203,260,181,328,161,404,130,553,113,663"/>
+<area shape="rect" id="Node000003" href="$classAppPalette.html" title=" " alt="" coords="330,367,421,394"/>
+<area shape="poly" id="edge23_Node000002_Node000003" title=" " alt="" coords="109,663,125,608,152,538,171,501,193,466,219,433,250,405,268,394,289,386,331,379,327,383,290,391,271,399,253,409,223,437,197,469,175,504,157,540,130,609,114,664"/>
+<area shape="rect" id="Node000004" href="$classQApplicationStartup.html" title="由主程序持有的启动协调对象，生命周期覆盖 QML 引擎。" alt="" coords="300,419,451,446"/>
+<area shape="poly" id="edge25_Node000002_Node000004" title=" " alt="" coords="113,663,131,617,160,561,200,504,223,479,250,457,274,444,301,437,298,441,276,449,253,461,227,483,204,508,165,564,136,619,118,665"/>
+<area shape="rect" id="Node000005" href="$classQArgObject.html" title="QML中使用的参数类型实例对象值，用于参数列表中的model。是对应QArgType描述的参数类型的变量实例，封装了QArgType参数类型和参数值QVariant" alt="" coords="328,471,423,498"/>
+<area shape="poly" id="edge26_Node000002_Node000005" title=" " alt="" coords="117,664,139,628,169,586,206,544,250,509,288,493,329,485,325,489,290,498,253,513,210,548,173,589,143,631,122,666"/>
+<area shape="rect" id="Node000006" href="$classQEditInfo.html" title="向Qml暴露的编辑操作信息，Qml据此构造操作按钮、输入框等调用参数UI" alt="" coords="335,523,416,550"/>
+<area shape="poly" id="edge27_Node000002_Node000006" title=" " alt="" coords="125,665,178,612,213,584,251,561,293,545,336,538,332,542,294,551,253,566,216,588,182,616,130,668"/>
+<area shape="rect" id="Node000007" href="$classQFeatureInfo.html" title="向 QML 暴露功能参数、执行身份及关联入口，菜单位置由入口声明。" alt="" coords="323,575,428,602"/>
+<area shape="poly" id="edge28_Node000002_Node000007" title=" " alt="" coords="139,669,191,639,251,613,324,595,321,598,253,618,194,644,143,672"/>
+<area shape="rect" id="Node000008" href="$classQLogManager.html" title=" " alt="" coords="320,627,431,654"/>
+<area shape="poly" id="edge29_Node000002_Node000008" title=" " alt="" coords="155,681,321,649,317,653,158,685"/>
+<area shape="rect" id="Node000009" href="$classQModelManager.html" title=" " alt="" coords="311,679,440,706"/>
+<area shape="poly" id="edge30_Node000002_Node000009" title=" " alt="" coords="155,690,313,691,309,694,158,695"/>
+<area shape="rect" id="Node000015" href="$classQModelQuery.html" title="ModelQuery 类封装所有网格数据的查询操作（CQRS 查询部分的 QML 适配器）" alt="" coords="320,731,430,758"/>
+<area shape="poly" id="edge32_Node000002_Node000015" title=" " alt="" coords="155,700,322,732,318,736,157,705"/>
+<area shape="rect" id="Node000018" href="$classQPythonRuntime.html" title="app 内嵌 Python 运行环境的 QML 接入层：QPythonRuntime 仅是 python::Runtime（无 Qt 解释器宿主）之上的 QObject 薄壳" alt="" coords="310,783,441,810"/>
+<area shape="poly" id="edge34_Node000002_Node000018" title=" " alt="" coords="140,712,194,741,253,767,312,785,307,787,251,772,191,746,142,717"/>
+<area shape="rect" id="Node000019" href="$classQSelection.html" title="Selection类的QML交互接口。Selection可以存于QSelection中，就可以在QML代码中进行交互。C++中使用new来创建对象，QML中为只读对象" alt="" coords="330,835,421,862"/>
+<area shape="poly" id="edge35_Node000002_Node000019" title=" " alt="" coords="127,716,182,769,216,797,253,819,291,834,331,843,327,846,290,839,250,824,213,801,178,773,128,721"/>
+<area shape="rect" id="Node000020" href="$classQTaskStatus.html" title="GUI 展示对象；宿主必须先 stop Runner，再销毁本对象。" alt="" coords="325,887,426,914"/>
+<area shape="poly" id="edge36_Node000002_Node000020" title=" " alt="" coords="119,717,143,754,173,796,210,837,253,872,288,887,326,896,322,899,286,892,250,876,206,841,169,799,139,757,120,722"/>
+<area shape="rect" id="Node000021" href="$classQUndoStackAdaptor.html" title="undo 栈的 QML 适配器" alt="" coords="299,939,452,966"/>
+<area shape="poly" id="edge37_Node000002_Node000021" title=" " alt="" coords="115,718,136,766,165,821,204,877,227,902,253,924,275,936,301,945,297,947,273,940,250,928,223,906,200,881,160,824,131,768,116,724"/>
+<area shape="rect" id="Node000022" href="$classQWasmBridge.html" title=" " alt="" coords="319,991,432,1018"/>
+<area shape="poly" id="edge38_Node000002_Node000022" title=" " alt="" coords="112,718,130,776,157,845,175,881,197,916,223,948,253,976,285,992,321,1001,316,1004,283,997,250,980,219,952,193,919,171,884,152,847,125,777,112,724"/>
+<area shape="rect" id="Node000023" href="$classWallpaperLibrary.html" title="壁纸库 QML 单例：导入/移除/启动校验用户壁纸" alt="" coords="310,1043,441,1070"/>
+<area shape="poly" id="edge39_Node000002_Node000023" title=" " alt="" coords="109,719,125,786,150,869,168,913,191,955,220,994,253,1028,280,1043,312,1053,307,1055,278,1048,250,1032,216,998,187,958,163,915,145,871,119,787,110,724"/>
+<area shape="rect" id="Node000024" href="$classdock_1_1DockObject.html" title="控制器基类" alt="" coords="308,1095,443,1122"/>
+<area shape="poly" id="edge40_Node000002_Node000024" title=" " alt="" coords="108,719,120,795,143,892,161,944,185,994,216,1040,253,1080,279,1095,310,1105,305,1107,277,1100,250,1084,212,1043,181,997,156,946,138,894,114,796,108,725"/>
+<area shape="rect" id="Node000031" href="$classdock_1_1DragSession.html" title="拖拽状态机" alt="" coords="305,1147,446,1174"/>
+<area shape="poly" id="edge46_Node000002_Node000031" title=" " alt="" coords="106,719,115,803,123,857,136,915,154,974,179,1032,212,1086,253,1132,277,1147,307,1157,302,1159,275,1152,250,1136,208,1089,174,1034,149,976,131,916,118,858,110,804,106,724"/>
+<area shape="rect" id="Node000032" href="$classdock_1_1ui_1_1DockTheme.html" title="停靠组件主题单例" alt="" coords="296,1199,454,1226"/>
+<area shape="poly" id="edge47_Node000002_Node000032" title=" " alt="" coords="105,719,111,813,117,872,129,938,147,1005,173,1070,208,1131,253,1184,273,1197,298,1207,293,1209,271,1202,250,1188,204,1134,168,1073,142,1006,124,939,112,873,106,813,105,725"/>
+<area shape="rect" id="Node000033" href="$classdock_1_1ui_1_1GlobalMouseRelay.html" title="全局输入事件过滤器" alt="" coords="274,1251,476,1278"/>
+<area shape="poly" id="edge48_Node000002_Node000033" title=" " alt="" coords="110,719,129,835,160,990,179,1068,201,1140,226,1197,254,1236,276,1252,271,1253,250,1240,222,1200,196,1142,174,1070,154,991,124,836,110,724"/>
+<area shape="rect" id="Node000034" href="$classsystems_1_1QSystemPluginManager.html" title=" " alt="" coords="255,177,496,205"/>
+<area shape="poly" id="edge49_Node000002_Node000034" title=" " alt="" coords="103,663,107,575,114,517,126,454,144,389,170,325,205,266,250,215,268,203,266,208,253,218,209,269,175,327,149,390,131,455,119,518,112,576,108,663"/>
+<area shape="rect" id="Node000035" href="$classsystems_1_1edit_1_1QEditSystemAdaptor.html" title="模型编辑系统的QML适配器，负责C++的编辑系统功能暴露给QML、Qt类型与C++类型的转换" alt="" coords="275,229,476,274"/>
+<area shape="poly" id="edge50_Node000002_Node000035" title=" " alt="" coords="105,663,114,587,137,485,156,431,180,377,211,328,250,284,276,268,273,273,253,288,216,331,185,380,161,433,142,487,119,588,110,663"/>
+<area shape="rect" id="Node000036" href="$classsystems_1_1feature_1_1QFeatureSystemAdaptor.html" title="功能系统的QML适配器，负责C++的功能系统功能暴露给QML、Qt类型与C++类型的转换， 并承接UI产生的按键事件与活动模型状态同步" alt="" coords="276,298,474,343"/>
+<area shape="poly" id="edge51_Node000002_Node000036" title=" " alt="" coords="107,663,121,599,146,515,165,471,188,428,216,388,250,353,277,337,274,342,253,357,221,392,193,431,170,474,151,517,126,600,113,664"/>
+<area shape="poly" id="edge45_Node000024_Node000029" title=" " alt="" coords="458,1113,481,1121,501,1133,524,1169,557,1235,615,1363,610,1362,553,1237,520,1172,497,1137,479,1126,459,1118"/>
+<area shape="rect" id="Node000025" href="$classdock_1_1DockHost.html" title="主停靠窗口" alt="" coords="558,1173,681,1201"/>
+<area shape="poly" id="edge41_Node000024_Node000025" title=" " alt="" coords="458,1120,500,1133,524,1145,548,1158,579,1172,574,1173,546,1163,522,1150,498,1138,459,1126"/>
+<area shape="rect" id="Node000026" href="$classdock_1_1DockPanel.html" title="逻辑停靠面板" alt="" coords="556,1017,684,1045"/>
+<area shape="poly" id="edge42_Node000024_Node000026" title=" " alt="" coords="457,1091,498,1079,522,1068,546,1055,580,1044,575,1047,548,1060,524,1073,500,1084,460,1096"/>
+<area shape="rect" id="Node000027" href="$classdock_1_1DockRegion.html" title="停靠区域" alt="" coords="550,1069,689,1097"/>
+<area shape="poly" id="edge43_Node000024_Node000027" title=" " alt="" coords="458,1097,553,1089,548,1092,460,1102"/>
+<area shape="rect" id="Node000028" href="$classdock_1_1DockWindow.html" title="浮动窗口" alt="" coords="547,1121,692,1149"/>
+<area shape="poly" id="edge44_Node000024_Node000028" title=" " alt="" coords="458,1115,549,1126,544,1128,459,1120"/>
 </map>

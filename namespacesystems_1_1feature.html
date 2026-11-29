@@ -94,8 +94,6 @@ $(function() {
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">功能系统的功能接口，插件继承它实现具体功能  <a href="classsystems_1_1feature_1_1FeatureHandler.html#details">更多...</a><br /></td></tr>
 <tr class="memitem:FeatureInfo" id="r_FeatureInfo"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsystems_1_1feature_1_1FeatureInfo.html">FeatureInfo</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">功能信息：元数据与 setup() 声明的聚合，供 UI 查询  <a href="structsystems_1_1feature_1_1FeatureInfo.html#details">更多...</a><br /></td></tr>
-<tr class="memitem:FeatureIOSystemRegister" id="r_FeatureIOSystemRegister"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsystems_1_1feature_1_1FeatureIOSystemRegister.html">FeatureIOSystemRegister</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">旧 IO 插件的迁移注册器；功能系统及其借用的 IO 系统须覆盖本对象生命周期。  <a href="classsystems_1_1feature_1_1FeatureIOSystemRegister.html#details">更多...</a><br /></td></tr>
 <tr class="memitem:FeatureNavigation" id="r_FeatureNavigation"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsystems_1_1feature_1_1FeatureNavigation.html">FeatureNavigation</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">统一声明入口与子功能显示属性，不区分普通菜单和分类。  <a href="classsystems_1_1feature_1_1FeatureNavigation.html#details">更多...</a><br /></td></tr>
 <tr class="memitem:FeatureNavigationEntry" id="r_FeatureNavigationEntry"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsystems_1_1feature_1_1FeatureNavigationEntry.html">FeatureNavigationEntry</a></td></tr>
@@ -151,6 +149,10 @@ $(function() {
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 枚举</h2></td></tr>
+<tr class="memitem:a92d5995b486a296653265c0d5bef31c2" id="r_a92d5995b486a296653265c0d5bef31c2"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a92d5995b486a296653265c0d5bef31c2">JobPresentation</a> { <a class="el" href="#a92d5995b486a296653265c0d5bef31c2ad019be548232acf6b5fe8b65c3dd67f2">StatusOnly</a>
+, <a class="el" href="#a92d5995b486a296653265c0d5bef31c2a602234b06c145ec59f6561c21e91c7a7">BusyOverlay</a>
+ }</td></tr>
+<tr class="memdesc:a92d5995b486a296653265c0d5bef31c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">任务在 Qt 宿主中的呈现方式。调度、模型占用和撤销规则由框架统一处理。  <a href="#a92d5995b486a296653265c0d5bef31c2">更多...</a><br /></td></tr>
 <tr class="memitem:aa694b03577b0a0b189ff31ee99f65264" id="r_aa694b03577b0a0b189ff31ee99f65264"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa694b03577b0a0b189ff31ee99f65264">FileDirection</a> { <a class="el" href="#aa694b03577b0a0b189ff31ee99f65264a72d6d7a1885885bb55a565fd1070581a">Import</a>
 , <a class="el" href="#aa694b03577b0a0b189ff31ee99f65264a0095a9fa74d1713e43e370a7d7846224">Export</a>
  }</td></tr>
@@ -259,6 +261,36 @@ $(function() {
 <table class="fieldtable">
 <tr><th colspan="2">枚举值</th></tr><tr><td class="fieldname"><a id="aa694b03577b0a0b189ff31ee99f65264a72d6d7a1885885bb55a565fd1070581a" name="aa694b03577b0a0b189ff31ee99f65264a72d6d7a1885885bb55a565fd1070581a"></a>Import&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="aa694b03577b0a0b189ff31ee99f65264a0095a9fa74d1713e43e370a7d7846224" name="aa694b03577b0a0b189ff31ee99f65264a0095a9fa74d1713e43e370a7d7846224"></a>Export&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+</div>
+</div>
+<a id="a92d5995b486a296653265c0d5bef31c2" name="a92d5995b486a296653265c0d5bef31c2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a92d5995b486a296653265c0d5bef31c2">&#9670;&#160;</a></span>JobPresentation</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a92d5995b486a296653265c0d5bef31c2">systems::feature::JobPresentation</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>任务在 Qt 宿主中的呈现方式。调度、模型占用和撤销规则由框架统一处理。 </p>
+<table class="fieldtable">
+<tr><th colspan="2">枚举值</th></tr><tr><td class="fieldname"><a id="a92d5995b486a296653265c0d5bef31c2ad019be548232acf6b5fe8b65c3dd67f2" name="a92d5995b486a296653265c0d5bef31c2ad019be548232acf6b5fe8b65c3dd67f2"></a>StatusOnly&#160;</td><td class="fielddoc"><p>只在状态栏显示任务。 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a92d5995b486a296653265c0d5bef31c2a602234b06c145ec59f6561c21e91c7a7" name="a92d5995b486a296653265c0d5bef31c2a602234b06c145ec59f6561c21e91c7a7"></a>BusyOverlay&#160;</td><td class="fielddoc"><p>额外显示忙碌遮罩，暂停业务区交互。 </p>
+</td></tr>
 </table>
 
 </div>

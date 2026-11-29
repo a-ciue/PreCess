@@ -115,12 +115,13 @@ WallpaperProvider 的协作图:</div>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public 成员函数</h2></td></tr>
-<tr class="memitem:abc9610bfaba9a0ec6039c67bc78fc4be" id="r_abc9610bfaba9a0ec6039c67bc78fc4be"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc9610bfaba9a0ec6039c67bc78fc4be">WallpaperProvider</a> (<a class="el" href="structWallpaperProvider_1_1DecodeLimits.html">DecodeLimits</a> limits={}, QSize decode_limit_override={}, bool query_primary_screen=true)</td></tr>
+<tr class="memitem:a5e4d436a17cb540835111c49fdccc469" id="r_a5e4d436a17cb540835111c49fdccc469"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5e4d436a17cb540835111c49fdccc469">WallpaperProvider</a> (QString wallpaper_dir, <a class="el" href="structWallpaperProvider_1_1DecodeLimits.html">DecodeLimits</a> limits={ }, QSize decode_limit_override={ }, bool query_primary_screen=true)</td></tr>
 <tr class="memitem:a09357a239dfc346bc83ddb1e19773daa" id="r_a09357a239dfc346bc83ddb1e19773daa"><td class="memItemLeft" align="right" valign="top">QImage&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a09357a239dfc346bc83ddb1e19773daa">requestImage</a> (const QString &amp;<a class="el" href="TestComponentModel_8cpp.html#a39f48d78b28941e045e423f59f774459">id</a>, QSize *size, const QSize &amp;requestedSize) override</td></tr>
 <tr class="memdesc:a09357a239dfc346bc83ddb1e19773daa"><td class="mdescLeft">&#160;</td><td class="mdescRight">按 EXIF 方向读取并缩放到目标尺寸（KeepAspectRatioByExpanding，禁止放大）  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private 属性</h2></td></tr>
+<tr class="memitem:aab8f2c569230dc1ec59cc9b4c8da83d3" id="r_aab8f2c569230dc1ec59cc9b4c8da83d3"><td class="memItemLeft" align="right" valign="top">const QString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aab8f2c569230dc1ec59cc9b4c8da83d3">wallpaper_dir_</a></td></tr>
 <tr class="memitem:a24ac9d679c9e38d1fa104ca6a1b333d8" id="r_a24ac9d679c9e38d1fa104ca6a1b333d8"><td class="memItemLeft" align="right" valign="top">QSize&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a24ac9d679c9e38d1fa104ca6a1b333d8">decode_limit_</a></td></tr>
 <tr class="memdesc:a24ac9d679c9e38d1fa104ca6a1b333d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">无 QML 请求尺寸时的解码上限（主屏分辨率 × 设备像素比）  <br /></td></tr>
 <tr class="memitem:a185ae01614def9f55f02789603e862f6" id="r_a185ae01614def9f55f02789603e862f6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structWallpaperProvider_1_1DecodeLimits.html">DecodeLimits</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a185ae01614def9f55f02789603e862f6">limits_</a></td></tr>
@@ -131,8 +132,8 @@ Private 属性</h2></td></tr>
 <p>id 为托管目录内的文件名；非法 id 或缺失文件返回空图像，QML 侧回退纯色背景。 解码遵循“不放大、限制输出规模、按 EXIF 方向显示”的规则：优先采用 QML 请求 尺寸，否则以主屏分辨率（含设备像素比）为解码上限；小图保留原始像素由显示层 放大，超大图按像素总量与最长边上限降低解码分辨率。</p>
 <p>QML 引擎会按 image:// URL 缓存 provider 结果；当前请求不设置 sourceSize， 不随布局变化重复解码，因此不需要额外的 provider 内部缓存。 </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">构造及析构函数说明</h2>
-<a id="abc9610bfaba9a0ec6039c67bc78fc4be" name="abc9610bfaba9a0ec6039c67bc78fc4be"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abc9610bfaba9a0ec6039c67bc78fc4be">&#9670;&#160;</a></span>WallpaperProvider()</h2>
+<a id="a5e4d436a17cb540835111c49fdccc469" name="a5e4d436a17cb540835111c49fdccc469"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5e4d436a17cb540835111c49fdccc469">&#9670;&#160;</a></span>WallpaperProvider()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -143,12 +144,17 @@ Private 属性</h2></td></tr>
         <tr>
           <td class="memname">WallpaperProvider::WallpaperProvider </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structWallpaperProvider_1_1DecodeLimits.html">DecodeLimits</a></td>          <td class="paramname"><span class="paramname"><em>limits</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+          <td class="paramtype">QString</td>          <td class="paramname"><span class="paramname"><em>wallpaper_dir</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">QSize</td>          <td class="paramname"><span class="paramname"><em>decode_limit_override</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+          <td class="paramtype"><a class="el" href="structWallpaperProvider_1_1DecodeLimits.html">DecodeLimits</a></td>          <td class="paramname"><span class="paramname"><em>limits</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{&#160;}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">QSize</td>          <td class="paramname"><span class="paramname"><em>decode_limit_override</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{&#160;}</span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -164,6 +170,7 @@ Private 属性</h2></td></tr>
 </div><div class="memdoc">
 <dl class="params"><dt>参数</dt><dd>
   <table class="params">
+    <tr><td class="paramname">wallpaper_dir</td><td>托管壁纸目录 </td></tr>
     <tr><td class="paramname">limits</td><td>输出规模上限 </td></tr>
     <tr><td class="paramname">decode_limit_override</td><td>显式解码目标；有效时优先于主屏探测 </td></tr>
     <tr><td class="paramname">query_primary_screen</td><td>是否探测主屏分辨率；false 时直接使用兜底目标 </td></tr>
@@ -256,6 +263,28 @@ Private 属性</h2></td></tr>
 </div><div class="memdoc">
 
 <p>输出规模上限 </p>
+
+</div>
+</div>
+<a id="aab8f2c569230dc1ec59cc9b4c8da83d3" name="aab8f2c569230dc1ec59cc9b4c8da83d3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aab8f2c569230dc1ec59cc9b4c8da83d3">&#9670;&#160;</a></span>wallpaper_dir_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const QString WallpaperProvider::wallpaper_dir_</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>

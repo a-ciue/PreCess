@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['job_0',['Job',['../classsystems_1_1job_1_1Job.html',1,'systems::job']]],
+  ['job_0',['Job',['../classJob.html',1,'Job'],['../classsystems_1_1job_1_1Job.html',1,'systems::job::Job']]],
   ['jobcancelledexception_1',['JobCancelledException',['../classsystems_1_1job_1_1JobCancelledException.html',1,'systems::job']]],
   ['joboptions_2',['JobOptions',['../structsystems_1_1job_1_1JobOptions.html',1,'systems::job']]],
   ['jobprogressslot_3',['JobProgressSlot',['../classJobProgressSlot.html',1,'']]],

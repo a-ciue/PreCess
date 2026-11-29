@@ -1,27 +1,29 @@
 <map id="model/systems/feature/InteractionContext.h" name="model/systems/feature/InteractionContext.h">
-<area shape="rect" id="Node000001" title="视口交互上下文：功能订阅拾取/悬停回调、产出标注的入口" alt="" coords="232,5,404,50"/>
-<area shape="rect" id="Node000002" href="$InteractionState_8h.html" title="视口交互状态：功能经上下文订阅回调、产出标注；渲染层据此驱动与拉取" alt="" coords="196,98,334,126"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="306,48,284,86,280,83,303,52"/>
-<area shape="rect" id="Node000011" title=" " alt="" coords="344,174,431,201"/>
-<area shape="poly" id="edge14_Node000001_Node000011" title=" " alt="" coords="329,48,378,160,373,159,326,53"/>
-<area shape="rect" id="Node000003" href="$InteractiveTypes_8h.html" title="视口交互的纯数据类型：拾取结果与标注图元（无 VTK 依赖，供渲染层与插件两侧共用）" alt="" coords="180,174,320,201"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="264,124,258,160,254,157,261,128"/>
-<area shape="rect" id="Node000010" title=" " alt="" coords="89,174,156,201"/>
-<area shape="poly" id="edge12_Node000002_Node000010" title=" " alt="" coords="238,128,163,169,160,164,241,124"/>
-<area shape="poly" id="edge13_Node000002_Node000011" title=" " alt="" coords="287,124,356,165,350,166,287,129"/>
-<area shape="rect" id="Node000004" href="$Core_8h.html" title=" " alt="" coords="181,249,245,277"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="246,200,228,237,224,234,242,204"/>
+<area shape="rect" id="Node000001" title="视口交互上下文：功能订阅拾取/悬停回调、产出标注的入口" alt="" coords="332,5,504,50"/>
+<area shape="rect" id="Node000002" href="$InteractionState_8h.html" title="视口交互状态：功能经上下文订阅回调、产出标注；渲染层据此驱动与拉取" alt="" coords="296,98,434,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="406,49,384,86,380,83,402,52"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="444,174,531,201"/>
+<area shape="poly" id="edge15_Node000001_Node000012" title=" " alt="" coords="429,48,478,160,473,159,426,53"/>
+<area shape="rect" id="Node000003" href="$InteractiveTypes_8h.html" title="视口交互的纯数据类型：拾取结果与标注图元（无 VTK 依赖，供渲染层与插件两侧共用）" alt="" coords="280,174,420,201"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="364,124,358,160,354,157,361,128"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="189,174,256,201"/>
+<area shape="poly" id="edge13_Node000002_Node000011" title=" " alt="" coords="337,128,262,169,260,164,342,125"/>
+<area shape="poly" id="edge14_Node000002_Node000012" title=" " alt="" coords="387,124,456,165,450,166,387,129"/>
+<area shape="rect" id="Node000004" href="$Core_8h.html" title=" " alt="" coords="279,249,342,277"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="345,200,327,237,323,234,341,204"/>
 <area shape="rect" id="Node000005" title=" " alt="" coords="5,325,61,353"/>
-<area shape="poly" id="edge9_Node000003_Node000005" title=" " alt="" coords="233,204,66,318,63,314,230,200"/>
-<area shape="rect" id="Node000008" title=" " alt="" coords="260,325,318,353"/>
-<area shape="poly" id="edge10_Node000003_Node000008" title=" " alt="" coords="255,200,284,311,279,309,252,203"/>
-<area shape="rect" id="Node000009" title=" " alt="" coords="342,325,404,353"/>
-<area shape="poly" id="edge11_Node000003_Node000009" title=" " alt="" coords="262,199,355,312,350,313,259,204"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="182,280,76,323,74,318,180,275"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="185,325,236,353"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="214,276,214,311,209,308,211,279"/>
-<area shape="rect" id="Node000007" title=" " alt="" coords="84,325,160,353"/>
-<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="199,277,152,317,149,313,194,278"/>
-<area shape="poly" id="edge7_Node000004_Node000008" title=" " alt="" coords="228,275,267,315,262,314,226,280"/>
-<area shape="poly" id="edge8_Node000004_Node000009" title=" " alt="" coords="242,275,333,318,328,319,241,280"/>
+<area shape="poly" id="edge10_Node000003_Node000005" title=" " alt="" coords="324,204,76,320,73,316,322,199"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="373,325,432,353"/>
+<area shape="poly" id="edge11_Node000003_Node000009" title=" " alt="" coords="356,199,395,311,390,309,353,204"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="455,325,518,353"/>
+<area shape="poly" id="edge12_Node000003_Node000010" title=" " alt="" coords="363,199,467,313,462,313,361,204"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="279,275,77,326,75,321,278,269"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="84,325,174,353"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="281,277,176,321,174,316,276,278"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="197,325,248,353"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="297,277,251,317,248,313,292,278"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="272,325,348,353"/>
+<area shape="poly" id="edge7_Node000004_Node000008" title=" " alt="" coords="312,276,313,311,308,308,308,279"/>
+<area shape="poly" id="edge8_Node000004_Node000009" title=" " alt="" coords="328,275,377,316,372,315,326,280"/>
+<area shape="poly" id="edge9_Node000004_Node000010" title=" " alt="" coords="342,275,444,319,438,319,341,280"/>
 </map>
