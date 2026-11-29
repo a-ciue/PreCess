@@ -81,14 +81,14 @@ std::any TaskDemoHandler::execute(FeatureContext& ctx)
                 return point_count; }, [](ComponentOperator& op, std::size_t& point_count, systems::job::ProgressFn report) {
                 // 捕获已验证网格，任务占用期间目标不会被其他操作修改。
                 op.appendPoint({ static_cast<double>(point_count), 1.0, 0.0 });
-                report(1.0, "回写完成：已向目标组件添加一点。"); });
+                report(1.0, "回写完成：已向目标组件添加一点。"); }, JobPresentation::StatusOnly);
         if (!job)
             spdlog::warn("TaskDemo: writeback job rejected (slot busy / no runner)");
         return { };
     }
 
-    // 自由通道：无写面、不遮罩——状态栏进度与红叉可用，用户可继续只读交互与参数更新
-    auto job = ctx.runComputeJob("自由任务演示",
+    // 无回写任务只显示状态栏进度，用户可继续浏览界面和调整参数。
+    auto job = ctx.runJob("自由任务演示",
         [](systems::job::ProgressFn report) {
             for (int i = 1; i <= 10; ++i) {
                 report(i / 10.0, "自由阶段 " + std::to_string(i) + "/10");

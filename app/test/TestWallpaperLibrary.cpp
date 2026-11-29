@@ -11,11 +11,10 @@
 #include <QElapsedTimer>
 #include <QEventLoop>
 #include <QFile>
-#include <QFileInfo>
 #include <QImage>
 #include <QSize>
-#include <QStandardPaths>
 #include <QString>
+#include <QTemporaryDir>
 #include <QUrl>
 #include <catch2/catch_test_macros.hpp>
 
@@ -33,10 +32,9 @@ QCoreApplication& testApplication()
 //! @brief 生成指定尺寸与颜色的测试图片并保存为 PNG
 QString writePng(const QString& path, const QSize& size, const QColor& color)
 {
-    QDir().mkpath(QFileInfo(path).absolutePath());
     QImage image(size, QImage::Format_RGB32);
     image.fill(color);
-    image.save(path, "PNG");
+    REQUIRE(image.save(path, "PNG"));
     return path;
 }
 
@@ -54,66 +52,57 @@ QString copyResource(const QString& resource, const QString& path)
     return path;
 }
 
-//! @brief 隔离真实用户数据：启用 Qt 测试模式并清空托管目录
-//!
-//! 本二进制仅含壁纸相关用例（precess_add_test 每个目标为独立进程），
-//! 故 setTestModeEnabled 的进程级副作用不会影响其它套件。
-void prepareTestEnv()
-{
-    QStandardPaths::setTestModeEnabled(true);
-    QCoreApplication::setOrganizationName(QStringLiteral("PreCessTest"));
-    QCoreApplication::setApplicationName(QStringLiteral("PreCessTest"));
-    QDir(WallpaperLibrary::userWallpaperDir()).removeRecursively();
-}
+//! @brief 每个用例拥有独立的源图片和托管目录，允许 CTest 并行运行。
+struct WallpaperFixture {
+    WallpaperFixture()
+    {
+        REQUIRE(temp_dir.isValid());
+        wallpaper_dir = temp_dir.filePath(QStringLiteral("wallpapers"));
+    }
 
-//! @brief 托管目录内的文件数
-int storedCount()
-{
-    QDir dir(WallpaperLibrary::userWallpaperDir());
-    if (!dir.exists())
-        return 0;
-    return dir.entryList(QDir::Files | QDir::NoDotAndDotDot).size();
-}
+    qsizetype storedCount() const
+    {
+        return QDir(wallpaper_dir).entryList(QDir::Files | QDir::NoDotAndDotDot).size();
+    }
+
+    QTemporaryDir temp_dir;
+    QString wallpaper_dir;
+};
 
 }
 
-TEST_CASE("WallpaperLibrary: reject invalid sources", "[Wallpaper]")
+TEST_CASE_METHOD(WallpaperFixture, "WallpaperLibrary: reject invalid sources", "[Wallpaper]")
 {
-    prepareTestEnv();
-    WallpaperLibrary library;
+    WallpaperLibrary library(wallpaper_dir);
 
     // 非本地 URL
     REQUIRE(library.importWallpaper(QUrl(QStringLiteral("http://example.com/a.png"))).isEmpty());
 
     // 不支持的后缀（内容为合法 PNG，但扩展名不在白名单）
-    const QString png = writePng(QDir::tempPath() + "/wallpaper_src.png", QSize(320, 240), Qt::red);
-    const QString gif = QDir::tempPath() + "/wallpaper_src.gif";
-    QFile::remove(gif);
+    const QString png = writePng(temp_dir.filePath(QStringLiteral("wallpaper_src.png")), QSize(320, 240), Qt::red);
+    const QString gif = temp_dir.filePath(QStringLiteral("wallpaper_src.gif"));
     REQUIRE(QFile::copy(png, gif));
     REQUIRE(library.importWallpaper(QUrl::fromLocalFile(gif)).isEmpty());
-    QFile::remove(gif);
 
     REQUIRE(storedCount() == 0);
 }
 
-TEST_CASE("WallpaperLibrary: accepts any resolution and file size", "[Wallpaper]")
+TEST_CASE_METHOD(WallpaperFixture, "WallpaperLibrary: accepts any resolution and file size", "[Wallpaper]")
 {
-    prepareTestEnv();
-    WallpaperLibrary library;
+    WallpaperLibrary library(wallpaper_dir);
 
     // 小图不再被拒绝（自适应填充由显示层放大铺设）
-    const QString small = writePng(QDir::tempPath() + "/wallpaper_small.png", QSize(64, 48), Qt::blue);
+    const QString small = writePng(temp_dir.filePath(QStringLiteral("wallpaper_small.png")), QSize(64, 48), Qt::blue);
     REQUIRE_FALSE(library.importWallpaper(QUrl::fromLocalFile(small)).isEmpty());
     REQUIRE(storedCount() == 1);
 }
 
-TEST_CASE("WallpaperLibrary: async import completes and reports result", "[Wallpaper]")
+TEST_CASE_METHOD(WallpaperFixture, "WallpaperLibrary: async import completes and reports result", "[Wallpaper]")
 {
     testApplication();
-    prepareTestEnv();
-    WallpaperLibrary library;
+    WallpaperLibrary library(wallpaper_dir);
 
-    const QString image = writePng(QDir::tempPath() + "/wallpaper_async.png", QSize(320, 240), Qt::yellow);
+    const QString image = writePng(temp_dir.filePath(QStringLiteral("wallpaper_async.png")), QSize(320, 240), Qt::yellow);
     QString imported_id;
     bool finished = false;
     bool failed = false;
@@ -138,11 +127,10 @@ TEST_CASE("WallpaperLibrary: async import completes and reports result", "[Wallp
     REQUIRE(storedCount() == 1);
 }
 
-TEST_CASE("WallpaperLibrary: async import reports invalid source", "[Wallpaper]")
+TEST_CASE_METHOD(WallpaperFixture, "WallpaperLibrary: async import reports invalid source", "[Wallpaper]")
 {
     testApplication();
-    prepareTestEnv();
-    WallpaperLibrary library;
+    WallpaperLibrary library(wallpaper_dir);
 
     bool finished = false;
     bool failed = false;
@@ -162,17 +150,16 @@ TEST_CASE("WallpaperLibrary: async import reports invalid source", "[Wallpaper]"
     REQUIRE(storedCount() == 0);
 }
 
-TEST_CASE("WallpaperLibrary: async import defers stale cleanup", "[Wallpaper]")
+TEST_CASE_METHOD(WallpaperFixture, "WallpaperLibrary: async import defers stale cleanup", "[Wallpaper]")
 {
     testApplication();
-    prepareTestEnv();
-    WallpaperLibrary library;
+    WallpaperLibrary library(wallpaper_dir);
 
-    const QString first = writePng(QDir::tempPath() + "/wallpaper_cleanup_first.png", QSize(64, 48), Qt::red);
+    const QString first = writePng(temp_dir.filePath(QStringLiteral("wallpaper_cleanup_first.png")), QSize(64, 48), Qt::red);
     REQUIRE_FALSE(library.importWallpaper(QUrl::fromLocalFile(first)).isEmpty());
 
-    const QString second = writePng(QDir::tempPath() + "/wallpaper_cleanup_second.png", QSize(320, 240), Qt::blue);
-    int count_in_signal = -1;
+    const QString second = writePng(temp_dir.filePath(QStringLiteral("wallpaper_cleanup_second.png")), QSize(320, 240), Qt::blue);
+    qsizetype count_in_signal = -1;
     bool finished = false;
     bool failed = false;
     QObject::connect(&library, &WallpaperLibrary::importFinished, [&](const QString&) {
@@ -196,17 +183,16 @@ TEST_CASE("WallpaperLibrary: async import defers stale cleanup", "[Wallpaper]")
     REQUIRE(storedCount() == 1);
 }
 
-TEST_CASE("WallpaperLibrary: reconcile skips while import is running", "[Wallpaper]")
+TEST_CASE_METHOD(WallpaperFixture, "WallpaperLibrary: reconcile skips while import is running", "[Wallpaper]")
 {
     testApplication();
-    prepareTestEnv();
-    WallpaperLibrary library;
+    WallpaperLibrary library(wallpaper_dir);
 
-    const QString first = writePng(QDir::tempPath() + "/wallpaper_reconcile_first.png", QSize(64, 48), Qt::red);
+    const QString first = writePng(temp_dir.filePath(QStringLiteral("wallpaper_reconcile_first.png")), QSize(64, 48), Qt::red);
     const QString saved_id = library.importWallpaper(QUrl::fromLocalFile(first));
     REQUIRE_FALSE(saved_id.isEmpty());
 
-    const QString second = writePng(QDir::tempPath() + "/wallpaper_reconcile_second.png", QSize(320, 240), Qt::blue);
+    const QString second = writePng(temp_dir.filePath(QStringLiteral("wallpaper_reconcile_second.png")), QSize(320, 240), Qt::blue);
     bool finished = false;
     bool failed = false;
     QObject::connect(&library, &WallpaperLibrary::importFinished, [&](const QString&) { finished = true; });
@@ -228,12 +214,11 @@ TEST_CASE("WallpaperLibrary: reconcile skips while import is running", "[Wallpap
     REQUIRE(storedCount() == 1);
 }
 
-TEST_CASE("WallpaperLibrary: import copies and single-slot replaces", "[Wallpaper]")
+TEST_CASE_METHOD(WallpaperFixture, "WallpaperLibrary: import copies and single-slot replaces", "[Wallpaper]")
 {
-    prepareTestEnv();
-    WallpaperLibrary library;
+    WallpaperLibrary library(wallpaper_dir);
 
-    const QString first = writePng(QDir::tempPath() + "/wallpaper_a.png", QSize(1920, 1080), Qt::red);
+    const QString first = writePng(temp_dir.filePath(QStringLiteral("wallpaper_a.png")), QSize(1920, 1080), Qt::red);
     const QString first_id = library.importWallpaper(QUrl::fromLocalFile(first));
     REQUIRE_FALSE(first_id.isEmpty());
     REQUIRE(storedCount() == 1);
@@ -243,7 +228,7 @@ TEST_CASE("WallpaperLibrary: import copies and single-slot replaces", "[Wallpape
     REQUIRE(storedCount() == 1);
 
     // 导入另一张不同内容：单张模式删除旧图，目录仍只有一张
-    const QString second = writePng(QDir::tempPath() + "/wallpaper_b.png", QSize(1920, 1080), Qt::green);
+    const QString second = writePng(temp_dir.filePath(QStringLiteral("wallpaper_b.png")), QSize(1920, 1080), Qt::green);
     const QString second_id = library.importWallpaper(QUrl::fromLocalFile(second));
     REQUIRE_FALSE(second_id.isEmpty());
     REQUIRE(second_id != first_id);
@@ -257,38 +242,36 @@ TEST_CASE("WallpaperLibrary: import copies and single-slot replaces", "[Wallpape
     REQUIRE(storedCount() == 0);
 }
 
-TEST_CASE("WallpaperLibrary: destruction before completion keeps previous file", "[Wallpaper]")
+TEST_CASE_METHOD(WallpaperFixture, "WallpaperLibrary: destruction before completion keeps previous file", "[Wallpaper]")
 {
     testApplication();
-    prepareTestEnv();
 
-    const QString first = writePng(QDir::tempPath() + "/wallpaper_exit_first.png", QSize(64, 48), Qt::red);
-    const QString second = writePng(QDir::tempPath() + "/wallpaper_exit_second.png", QSize(320, 240), Qt::blue);
+    const QString first = writePng(temp_dir.filePath(QStringLiteral("wallpaper_exit_first.png")), QSize(64, 48), Qt::red);
+    const QString second = writePng(temp_dir.filePath(QStringLiteral("wallpaper_exit_second.png")), QSize(320, 240), Qt::blue);
     QString saved_id;
     {
-        WallpaperLibrary library;
+        WallpaperLibrary library(wallpaper_dir);
         saved_id = library.importWallpaper(QUrl::fromLocalFile(first));
         REQUIRE_FALSE(saved_id.isEmpty());
         library.importWallpaperAsync(QUrl::fromLocalFile(second));
         REQUIRE(library.importing());
     } // 析构等待 worker，但不处理排队的完成回调
 
-    const QString saved_path = WallpaperLibrary::userWallpaperDir() + QLatin1Char('/') + saved_id;
+    const QString saved_path = QDir(wallpaper_dir).filePath(saved_id);
     REQUIRE(QFile::exists(saved_path));
 
     // 模拟下次启动 reconcile：保留旧选择并清理可能残留的新图
-    WallpaperLibrary recovered;
+    WallpaperLibrary recovered(wallpaper_dir);
     REQUIRE(recovered.reconcile(saved_id) == saved_id);
     REQUIRE(storedCount() == 1);
     REQUIRE(QFile::exists(saved_path));
 }
 
-TEST_CASE("WallpaperLibrary: reconcile follows the saved choice", "[Wallpaper]")
+TEST_CASE_METHOD(WallpaperFixture, "WallpaperLibrary: reconcile follows the saved choice", "[Wallpaper]")
 {
-    prepareTestEnv();
-    WallpaperLibrary library;
+    WallpaperLibrary library(wallpaper_dir);
 
-    const QString image = writePng(QDir::tempPath() + "/wallpaper_c.png", QSize(1920, 1080), Qt::magenta);
+    const QString image = writePng(temp_dir.filePath(QStringLiteral("wallpaper_c.png")), QSize(1920, 1080), Qt::magenta);
     const QString id = library.importWallpaper(QUrl::fromLocalFile(image));
     REQUIRE_FALSE(id.isEmpty());
 
@@ -305,16 +288,15 @@ TEST_CASE("WallpaperLibrary: reconcile follows the saved choice", "[Wallpaper]")
     REQUIRE(storedCount() == 0);
 }
 
-TEST_CASE("WallpaperProvider: adaptive scale and invalid id", "[Wallpaper]")
+TEST_CASE_METHOD(WallpaperFixture, "WallpaperProvider: adaptive scale and invalid id", "[Wallpaper]")
 {
-    prepareTestEnv();
-    WallpaperLibrary library;
+    WallpaperLibrary library(wallpaper_dir);
 
-    const QString image = writePng(QDir::tempPath() + "/wallpaper_provider.png", QSize(400, 200), Qt::cyan);
+    const QString image = writePng(temp_dir.filePath(QStringLiteral("wallpaper_provider.png")), QSize(400, 200), Qt::cyan);
     const QString id = library.importWallpaper(QUrl::fromLocalFile(image));
     REQUIRE_FALSE(id.isEmpty());
 
-    WallpaperProvider provider;
+    WallpaperProvider provider(wallpaper_dir);
     QSize out_size;
     const QImage scaled = provider.requestImage(id, &out_size, QSize(100, 100));
     REQUIRE_FALSE(scaled.isNull());
@@ -330,17 +312,16 @@ TEST_CASE("WallpaperProvider: adaptive scale and invalid id", "[Wallpaper]")
     REQUIRE(provider.requestImage(QStringLiteral("../evil.png"), nullptr, QSize(10, 10)).isNull());
 }
 
-TEST_CASE("WallpaperProvider: headless fallback bounds targetless decode", "[Wallpaper]")
+TEST_CASE_METHOD(WallpaperFixture, "WallpaperProvider: headless fallback bounds targetless decode", "[Wallpaper]")
 {
-    prepareTestEnv();
-    WallpaperLibrary library;
+    WallpaperLibrary library(wallpaper_dir);
 
-    const QString image = writePng(QDir::tempPath() + "/wallpaper_headless.png", QSize(4500, 3000), Qt::darkCyan);
+    const QString image = writePng(temp_dir.filePath(QStringLiteral("wallpaper_headless.png")), QSize(4500, 3000), Qt::darkCyan);
     const QString id = library.importWallpaper(QUrl::fromLocalFile(image));
     REQUIRE_FALSE(id.isEmpty());
 
     // 强制无主屏分支：空 requestedSize 应回退 4K 目标而不是保留原图尺寸
-    WallpaperProvider provider(WallpaperProvider::DecodeLimits {}, QSize(), false);
+    WallpaperProvider provider(wallpaper_dir, WallpaperProvider::DecodeLimits { }, QSize(), false);
     const QImage decoded = provider.requestImage(id, nullptr, QSize());
     REQUIRE_FALSE(decoded.isNull());
     REQUIRE(decoded.size() != QSize(4500, 3000));
@@ -348,51 +329,48 @@ TEST_CASE("WallpaperProvider: headless fallback bounds targetless decode", "[Wal
     REQUIRE(decoded.height() < 3000);
 }
 
-TEST_CASE("WallpaperProvider: never upscales small images", "[Wallpaper]")
+TEST_CASE_METHOD(WallpaperFixture, "WallpaperProvider: never upscales small images", "[Wallpaper]")
 {
-    prepareTestEnv();
-    WallpaperLibrary library;
+    WallpaperLibrary library(wallpaper_dir);
 
-    const QString image = writePng(QDir::tempPath() + "/wallpaper_small_provider.png", QSize(64, 48), Qt::darkBlue);
+    const QString image = writePng(temp_dir.filePath(QStringLiteral("wallpaper_small_provider.png")), QSize(64, 48), Qt::darkBlue);
     const QString id = library.importWallpaper(QUrl::fromLocalFile(image));
     REQUIRE_FALSE(id.isEmpty());
 
-    WallpaperProvider provider;
+    WallpaperProvider provider(wallpaper_dir);
     const QImage decoded = provider.requestImage(id, nullptr, QSize(100, 100));
     REQUIRE_FALSE(decoded.isNull());
     // 小图保留原始像素，由显示层放大
     REQUIRE(decoded.size() == QSize(64, 48));
 }
 
-TEST_CASE("WallpaperProvider: thin images stay bounded", "[Wallpaper]")
+TEST_CASE_METHOD(WallpaperFixture, "WallpaperProvider: thin images stay bounded", "[Wallpaper]")
 {
-    prepareTestEnv();
-    WallpaperLibrary library;
+    WallpaperLibrary library(wallpaper_dir);
 
-    const QString image = writePng(QDir::tempPath() + "/wallpaper_thin_provider.png", QSize(4000, 10), Qt::darkRed);
+    const QString image = writePng(temp_dir.filePath(QStringLiteral("wallpaper_thin_provider.png")), QSize(4000, 10), Qt::darkRed);
     const QString id = library.importWallpaper(QUrl::fromLocalFile(image));
     REQUIRE_FALSE(id.isEmpty());
 
-    WallpaperProvider provider;
+    WallpaperProvider provider(wallpaper_dir);
     const QImage decoded = provider.requestImage(id, nullptr, QSize(192, 108));
     REQUIRE_FALSE(decoded.isNull());
     // 铺满所需的放大交给显示层，不生成 43200x108 的中间图
     REQUIRE(decoded.size() == QSize(4000, 10));
 }
 
-TEST_CASE("WallpaperProvider: scales formats without scaled decoding", "[Wallpaper]")
+TEST_CASE_METHOD(WallpaperFixture, "WallpaperProvider: scales formats without scaled decoding", "[Wallpaper]")
 {
-    prepareTestEnv();
-    WallpaperLibrary library;
+    WallpaperLibrary library(wallpaper_dir);
 
-    const QString path = QDir::tempPath() + "/wallpaper_unscaled.bmp";
+    const QString path = temp_dir.filePath(QStringLiteral("wallpaper_unscaled.bmp"));
     QImage source(QSize(2000, 1000), QImage::Format_RGB32);
     source.fill(Qt::yellow);
     REQUIRE(source.save(path, "BMP"));
     const QString id = library.importWallpaper(QUrl::fromLocalFile(path));
     REQUIRE_FALSE(id.isEmpty());
 
-    WallpaperProvider provider;
+    WallpaperProvider provider(wallpaper_dir);
     QSize out_size;
     const QImage decoded = provider.requestImage(id, &out_size, QSize(192, 108));
     REQUIRE_FALSE(decoded.isNull());
@@ -403,19 +381,18 @@ TEST_CASE("WallpaperProvider: scales formats without scaled decoding", "[Wallpap
     REQUIRE(out_size == decoded.size());
 }
 
-TEST_CASE("WallpaperProvider: caps output pixels", "[Wallpaper]")
+TEST_CASE_METHOD(WallpaperFixture, "WallpaperProvider: caps output pixels", "[Wallpaper]")
 {
-    prepareTestEnv();
-    WallpaperLibrary library;
+    WallpaperLibrary library(wallpaper_dir);
 
-    const QString image = writePng(QDir::tempPath() + "/wallpaper_large_provider.png", QSize(4000, 2000), Qt::darkGreen);
+    const QString image = writePng(temp_dir.filePath(QStringLiteral("wallpaper_large_provider.png")), QSize(4000, 2000), Qt::darkGreen);
     const QString id = library.importWallpaper(QUrl::fromLocalFile(image));
     REQUIRE_FALSE(id.isEmpty());
 
     WallpaperProvider::DecodeLimits limits;
     limits.max_pixels = 10000;
     limits.max_dimension = 1000;
-    WallpaperProvider provider(limits);
+    WallpaperProvider provider(wallpaper_dir, limits);
 
     const QImage decoded = provider.requestImage(id, nullptr, QSize(192, 108));
     REQUIRE_FALSE(decoded.isNull());
@@ -423,18 +400,16 @@ TEST_CASE("WallpaperProvider: caps output pixels", "[Wallpaper]")
     REQUIRE(qMax(decoded.width(), decoded.height()) <= limits.max_dimension);
 }
 
-TEST_CASE("WallpaperProvider: applies EXIF orientation", "[Wallpaper]")
+TEST_CASE_METHOD(WallpaperFixture, "WallpaperProvider: applies EXIF orientation", "[Wallpaper]")
 {
-    prepareTestEnv();
-    WallpaperLibrary library;
+    WallpaperLibrary library(wallpaper_dir);
 
-    const QString path = QDir::tempPath() + "/wallpaper_exif6.jpg";
-    QFile::remove(path);
+    const QString path = temp_dir.filePath(QStringLiteral("wallpaper_exif6.jpg"));
     REQUIRE_FALSE(copyResource(QStringLiteral(":/test-data/wallpaper_exif6.jpg"), path).isEmpty());
     const QString id = library.importWallpaper(QUrl::fromLocalFile(path));
     REQUIRE_FALSE(id.isEmpty());
 
-    WallpaperProvider provider;
+    WallpaperProvider provider(wallpaper_dir);
     QSize out_size;
     // 原始 400x200 + Orientation=6 显示为 200x400；缩放到 100x200
     const QImage decoded = provider.requestImage(id, &out_size, QSize(100, 100));

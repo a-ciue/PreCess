@@ -23,6 +23,12 @@
 struct MeshData;
 struct GeometryData;
 
+//! @brief 创建模型所需的数据，提交时将组件所有权交给 ModelLayer。
+struct ModelPayload {
+    std::string model_name; ///< UTF-8 模型名
+    ComponentDatas components;
+};
+
 //! @brief Model主要负责处理模型数据，先更新模型数据，再更新ModelActor调函数
 /**
  *@brief 负责管理和操作网格模型数据的核心类

@@ -18,6 +18,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <any>
+#include <stdexcept>
 #include <thread>
 
 using namespace systems;
@@ -194,4 +195,49 @@ TEST_CASE("ExtrudeFace cancellation and compute failure discard the result", "[E
     REQUIRE(model.findComponent(target)->geometry->index.solid_local_to_global.size() == 2);
     REQUIRE_FALSE(undo.canUndo());
     REQUIRE(results == 0);
+}
+
+TEST_CASE("ExtrudeFace reports synchronous job results", "[ExtrudeFacePlugin][job]")
+{
+    ModelLayer model;
+    const auto target = addBoxGeometryComponent(model);
+    UndoStack undo(model);
+    model.setUndoRecorder(&undo);
+    OwnerQueue queue;
+    job::JobRunner runner(model, &undo, queue.dispatcher());
+    core::EventBus bus;
+    FeatureSystem system(model, bus, &undo, true);
+    REQUIRE(system.registerHandler(handlerMetaData(), FeatureSystem::SystemHandlerPtr { new ExtrudeFaceHandler }));
+
+    const auto& geometry = *model.findComponent(target)->geometry;
+    auto selection = std::make_shared<Selection>();
+    selection->type = ElementEnum::GeometryFace;
+    selection->ids = { geometry.index.face_local_to_global[1] };
+    REQUIRE(system.setParameter("ExtrudeFace", 0, core::ArgObject::create<ArgTypeEnum::Selector>(selection)));
+
+    bool invalid_length = false;
+    bool has_runner = true;
+    SECTION("successful execution returns a completed job") { }
+    SECTION("failed execution returns a failed job to the status adapter") { invalid_length = true; }
+    SECTION("native execution propagates the failure")
+    {
+        invalid_length = true;
+        has_runner = false;
+    }
+    if (invalid_length)
+        REQUIRE(system.setParameter("ExtrudeFace", 4, core::ArgObject::create<ArgTypeEnum::Float>(0.0)));
+    if (has_runner) {
+        system.setJobRunner(&runner);
+        const auto result = std::any_cast<std::shared_ptr<job::Job>>(system.invoke("ExtrudeFace"));
+        REQUIRE(result);
+        CHECK(result->state() == (invalid_length ? job::JobState::Failed : job::JobState::Done));
+        if (invalid_length)
+            CHECK_FALSE(result->error().empty());
+    } else {
+        CHECK_THROWS_AS(system.invoke("ExtrudeFace"), std::runtime_error);
+    }
+
+    CHECK_FALSE(model.writesPending());
+    CHECK(model.findComponent(target)->geometry->index.solid_local_to_global.size() == (invalid_length ? 2 : 3));
+    CHECK(undo.canUndo() == !invalid_length);
 }

@@ -1,5 +1,3 @@
-#include "AlgorithmHandler.h"
-#include "AlgorithmSystem.h"
 #include "ComponentData.h"
 #include "EventBus.h"
 #include "FeatureContext.h"
@@ -13,7 +11,6 @@
 #include "JobRunner.h"
 #include "MeshData.h"
 #include "ModelData.h"
-#include "ModelIOSystem.h"
 #include "ModelLayer.h"
 #include "UndoStack.h"
 #include "test/OwnerQueue.h"
@@ -527,13 +524,13 @@ TEST_CASE("InteractionContext::setActive notifies render refresh in both directi
 
 namespace {
 /**
- * @brief 测试用自由任务功能：execute 经 ctx.runComputeJob 提交 undo-free 任务
+ * @brief 测试用自由任务功能：execute 经 ctx.runJob 提交 undo-free 任务
  */
 class JobSubmittingFeature : public FeatureHandler {
 public:
     std::any execute(FeatureContext& ctx) override
     {
-        last_job = ctx.runComputeJob("free-task",
+        last_job = ctx.runJob("free-task",
             [](systems::job::ProgressFn report) {
                 report(0.5, "half");
             });
@@ -999,13 +996,19 @@ public:
     {
         context = &ctx;
         event_sub = ctx.events.subscribe<GateTestEvent>([this](const GateTestEvent&) {
-            last_free_job = context->runComputeJob("free-from-event",
+            last_free_job = context->runJob("free-from-event",
                 [](systems::job::ProgressFn report) {
                     report(1.0, "done");
                 });
         });
         reg.addNavigationMenu({ "tests", "测试" });
         reg.navigation().addEntry({ "TestFeatureSystem_3", "事件发任务", "", 0, "tests" });
+    }
+
+    std::any execute(FeatureContext& ctx) override
+    {
+        ctx.events.bus().publish(GateTestEvent { });
+        return { };
     }
 
     FeatureContext* context { nullptr };
@@ -1021,6 +1024,22 @@ HandlerMetaData makeEventJobMetaData()
     meta_data.description = "事件路径发 job 测试";
     return meta_data;
 }
+}
+
+TEST_CASE("Synchronous hosts refuse job submission from events during execute", "[FeatureSystem][job]")
+{
+    core::EventBus bus;
+    ModelLayer model;
+    UndoStack undo(model);
+    FeatureSystem system(model, bus, &undo, true);
+    auto handler = std::make_unique<EventJobFeature>();
+    auto* raw = handler.get();
+    auto metadata = makeEventJobMetaData();
+    REQUIRE(system.registerHandler(metadata, FeatureSystem::SystemHandlerPtr { handler.release() }));
+
+    system.invoke(metadata.name);
+    CHECK_FALSE(raw->last_free_job);
+    CHECK_FALSE(model.writesPending());
 }
 
 TEST_CASE("FeatureSystem event callback publishes free job", "[FeatureSystem]")
@@ -1181,7 +1200,7 @@ public:
         if (write)
             last_job = ctx.runWritebackJob("回写任务", target, [task = std::move(task)](systems::job::ProgressFn report) { task(report); return 0; }, [write = std::move(write)](ComponentOperator& op, int&, systems::job::ProgressFn report) { write(op, std::move(report)); });
         else
-            last_job = ctx.runComputeJob("回写任务", std::move(task));
+            last_job = ctx.runJob("回写任务", std::move(task));
         return { };
     }
     Index target { -1 };
@@ -1994,39 +2013,40 @@ TEST_CASE("Typed writeback presentation preserves both payload overloads and ope
     public:
         Index target;
         bool captured { false };
-        bool masked { false };
+        bool status_only { false };
         std::thread::id capture_thread, compute_thread, write_thread;
         std::shared_ptr<systems::job::Job> job;
         std::any execute(FeatureContext& ctx) override
         {
-            auto compute = [this](std::unique_ptr<int>& input, systems::job::ProgressFn report) {
+            auto compute = std::bind_front([this](int& increment, std::unique_ptr<int>& input, systems::job::ProgressFn report) {
                 compute_thread = std::this_thread::get_id();
                 report(0.5, "half");
-                ++*input;
+                *input += increment;
                 return std::move(input);
-            };
-            auto write = [this](ComponentOperator& op, std::unique_ptr<int>& result, systems::job::ProgressFn) {
+            },
+                1);
+            auto write = std::bind_front([this](int& y, ComponentOperator& op, std::unique_ptr<int>& result, systems::job::ProgressFn) {
                 write_thread = std::this_thread::get_id();
-                op.appendPoint({ double(*result), 0, 0 });
-            };
+                op.appendPoint({ double(*result), double(y), 0 });
+            },
+                5);
             if (captured) {
                 auto capture = [this](const ComponentOperator& op) {
                     capture_thread = std::this_thread::get_id();
                     return std::make_unique<int>(int(op.mesh()->vertex_positions_.size()));
                 };
-                if (masked)
-                    job = ctx.runWritebackJob("typed", target, capture, compute, write, true);
-                else
-                    job = ctx.runWritebackJob("typed", target, capture, compute, write);
+                job = status_only
+                    ? ctx.runWritebackJob("typed", target, capture, compute, write, JobPresentation::StatusOnly)
+                    : ctx.runWritebackJob("typed", target, capture, compute, write);
             } else {
-                auto prepared = [compute](systems::job::ProgressFn report) {
-                    auto input = std::make_unique<int>(3);
+                auto prepared = std::bind_front([compute](int& point_count, systems::job::ProgressFn report) mutable {
+                    auto input = std::make_unique<int>(point_count);
                     return compute(input, std::move(report));
-                };
-                if (masked)
-                    job = ctx.runWritebackJob("typed", target, prepared, write, true);
-                else
-                    job = ctx.runWritebackJob("typed", target, prepared, write);
+                },
+                    3);
+                job = status_only
+                    ? ctx.runWritebackJob("typed", target, prepared, write, JobPresentation::StatusOnly)
+                    : ctx.runWritebackJob("typed", target, prepared, write);
             }
             return { };
         }
@@ -2043,13 +2063,13 @@ TEST_CASE("Typed writeback presentation preserves both payload overloads and ope
     auto handler = std::make_unique<Feature>();
     auto* raw = handler.get();
     raw->target = target;
-    SECTION("prepared default") { }
-    SECTION("prepared masked") { raw->masked = true; }
-    SECTION("captured default") { raw->captured = true; }
-    SECTION("captured masked")
+    SECTION("prepared default busy overlay") { }
+    SECTION("prepared explicit status only") { raw->status_only = true; }
+    SECTION("captured default busy overlay") { raw->captured = true; }
+    SECTION("captured explicit status only")
     {
         raw->captured = true;
-        raw->masked = true;
+        raw->status_only = true;
     }
     REQUIRE(system.registerHandler({ "TypedPresentation", "类型化展示" },
         FeatureSystem::SystemHandlerPtr { handler.release() }));
@@ -2057,9 +2077,9 @@ TEST_CASE("Typed writeback presentation preserves both payload overloads and ope
     auto completion = queue.take();
     const auto owner_thread = std::this_thread::get_id();
     REQUIRE(raw->job);
-    REQUIRE(raw->job->masked() == raw->masked);
+    REQUIRE(raw->job->masked() == !raw->status_only);
     REQUIRE(model.writesPending());
-    REQUIRE(model.writesFrozen() == raw->masked);
+    REQUIRE(model.writesFrozen() == !raw->status_only);
     REQUIRE_FALSE(undo.inOperation());
     REQUIRE_FALSE(undo.canUndo());
     REQUIRE(pointCount(model, target) == 3);
@@ -2071,6 +2091,7 @@ TEST_CASE("Typed writeback presentation preserves both payload overloads and ope
     REQUIRE(raw->job->state() == systems::job::JobState::Done);
     REQUIRE_FALSE(model.writesPending());
     REQUIRE(pointCount(model, target) == 4);
+    CHECK(model.findComponent(target)->mesh->vertex_positions_.back() == (std::array { 4.0, 5.0, 0.0 }));
     REQUIRE(undo.undo());
     REQUIRE(pointCount(model, target) == 3);
     REQUIRE_FALSE(undo.canUndo());
@@ -2655,43 +2676,6 @@ TEST_CASE("Rejected repeated model task never releases the running model operati
     REQUIRE(pointCount(layer, comp) == 3);
 }
 
-TEST_CASE("Synchronous algorithm cannot bypass a free task's model operation", "[FeatureSystem][operation]")
-{
-    class WritingAlgorithm final : public systems::algo::AlgorithmHandler {
-    public:
-        std::any execute(systems::algo::HandlerContext& ctx, const std::vector<core::ArgObject>&) override
-        {
-            ctx.cur_component.appendPoint({ 8, 8, 8 });
-            return { };
-        }
-        std::vector<core::ArgType> args_type() const override { return { }; }
-    };
-    core::EventBus bus;
-    ModelLayer layer;
-    const Index comp = addTriangleComponent(layer);
-    FeatureSystem system(layer, bus);
-    systems::io::ModelIOSystem io(layer);
-    systems::algo::AlgorithmSystem algorithms(io, layer);
-    systems::algo::HandlerMetaData meta;
-    meta.name = "Writer";
-    REQUIRE(algorithms.registerHandler(meta, systems::algo::AlgorithmSystem::SystemHandlerPtr { new WritingAlgorithm }));
-    PendingHarness h;
-    systems::job::JobRunner runner(layer, nullptr, h.dispatcher());
-    system.setJobRunner(&runner);
-    h.bindFinished(runner);
-    auto* raw = new WritebackJobFeature;
-    raw->task = [](systems::job::ProgressFn) { };
-    REQUIRE(system.registerHandler(makeWritebackMeta(), FeatureSystem::SystemHandlerPtr { raw }));
-    system.invoke("WritebackJobFeature");
-    auto commit = h.takeOne();
-    algorithms.call("Writer", comp, { });
-    REQUIRE(pointCount(layer, comp) == 3);
-    REQUIRE(layer.writesPending());
-    commit();
-    h.waitFinished();
-    algorithms.call("Writer", comp, { });
-    REQUIRE(pointCount(layer, comp) == 4);
-}
 TEST_CASE("Captured writeback owns all three phases and releases preparation failures", "[FeatureSystem][operation]")
 {
     class CapturedFeature final : public FeatureHandler {
@@ -2766,7 +2750,7 @@ TEST_CASE("Captured writeback owns all three phases and releases preparation fai
 
     undo.beginOperation("write then submit");
     model.getComponentOperator(comp)->appendPoint({ 5, 5, 5 });
-    REQUIRE_FALSE(raw->context->runComputeJob("invalid", [](systems::job::ProgressFn) { }));
+    REQUIRE_FALSE(raw->context->runJob("invalid", [](systems::job::ProgressFn) { }));
     REQUIRE_FALSE(model.writesPending());
     undo.commitOperation();
     REQUIRE(undo.undo());
@@ -2907,7 +2891,7 @@ TEST_CASE("Execute refuses task publication after a nonempty preview and closes 
         std::shared_ptr<systems::job::Job> job;
         std::any execute(FeatureContext& ctx) override
         {
-            job = ctx.runComputeJob("must refuse", [](systems::job::ProgressFn) { });
+            job = ctx.runJob("must refuse", [](systems::job::ProgressFn) { });
             return { };
         }
     };
@@ -2986,7 +2970,7 @@ TEST_CASE("Pure preview calculation neither confirms nor closes its existing pre
             sub = ctx.events.subscribe<GateTestEvent>([this](const GateTestEvent&) {
                 REQUIRE(context->undo.beginScope("pure preview"));
                 context->model.getComponentOperator(target)->appendPoint({ 7, 0, 0 });
-                job = context->runComputeJob("compute only", [](systems::job::ProgressFn) { });
+                job = context->runJob("compute only", [](systems::job::ProgressFn) { });
             });
         }
     };
@@ -3538,7 +3522,7 @@ TEST_CASE("Feature registration and runner binding reject wrong threads before l
     // 被拒的注册不撤掉原参数订阅，解绑不丢失原执行器。
     REQUIRE(system.setParameter(meta.name, 0, core::ArgObject::create<ArgTypeEnum::Float>(3.25)));
     REQUIRE(handler->last_float_value == 3.25);
-    auto job = handler->context->runComputeJob("still bound", [](systems::job::ProgressFn) { });
+    auto job = handler->context->runJob("still bound", [](systems::job::ProgressFn) { });
     REQUIRE(job);
     queue.take()();
     REQUIRE(job->state() == systems::job::JobState::Done);

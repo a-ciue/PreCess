@@ -7,7 +7,7 @@
 #include "ComponentOperator.h" // std::optional<ComponentOperator> 需要完整类型
 #include "Core.h"
 #include "FeatureEventGateway.h" // events 成员类型（功能经其订阅事件，调用点需完整类型）
-#include "Job.h" // runComputeJob 成员类型（systems::job::Job / JobTaskFn）
+#include "Job.h" // runJob 成员类型（systems::job::Job / JobTaskFn）
 
 #include <functional>
 #include <memory>
@@ -23,6 +23,12 @@ class FeatureParams;
 class InteractionContext;
 class FeatureSystem;
 struct FeatureContext;
+
+//! @brief 任务在 Qt 宿主中的呈现方式。调度、模型占用和撤销规则由框架统一处理。
+enum class JobPresentation {
+    StatusOnly, //!< 只在状态栏显示任务。
+    BusyOverlay, //!< 额外显示忙碌遮罩，暂停业务区交互。
+};
 
 //! 影子组件任务体：写面 = 影子目标组件的操作句柄（scope 限目标组件，无 io、无其他组件访问）
 //! report 为心跳（含取消检查）；写入落影子层，由框架在 undo 边界内提交/丢弃
@@ -84,14 +90,22 @@ struct FeatureContext {
     std::optional<ComponentOperator> componentOperator(Index component_id) const;
     UndoContext undo; //> undo 上下文（插件层接口入口；语义见 UndoContext 注释）
     /**
-     * @brief 纯计算任务；不得持活模型句柄，无模型回写与 undo 记录。
-     * 输入须在 GUI 复制，失败抛异常。任务到 GUI 清理结束持续占用模型；忙或未装配时返回空。
-     * 进度是计算线程的取消检查点；提交、清理与终态均由框架回所属线程完成。
+     * @brief 执行无需回写模型的任务，例如统计或导出文件。
+     * 任务期间可只读借用 model。共享数据和缓存保持只读，模型引用只在任务回调内使用。
+     * 任务从受理到清理结束持续占用模型，执行方式由宿主决定。
+     * @param label 状态栏显示的任务名称。
+     * @param task 执行回调。每次调用 report 时检查取消请求，业务失败通过异常上报。
+     * @param presentation 任务的界面呈现方式。后台执行期间状态栏提供进度和取消入口。
+     * @return 受理后返回 Job，拒绝时返回空。同步宿主在正式 execute 内完成任务，返回终态 Job。
      */
-    std::shared_ptr<systems::job::Job> runComputeJob(std::string label, systems::job::JobTaskFn task);
+    std::shared_ptr<systems::job::Job> runJob(std::string label, systems::job::JobTaskFn task,
+        JobPresentation presentation = JobPresentation::StatusOnly);
+
     /**
-     * @brief 单组件影子修改；仅正式入口且无预览时发布，GUI 自动提交或丢弃。
-     * worker 只操作影子写面，失败抛异常；几何／映射目标暂不支持。遮罩只影响展示。
+     * @brief 单组件影子回写的语法糖，框架负责复制组件并提交副本。
+     * 后台回调修改副本，宿主线程提交。计算失败或提交前取消时丢弃副本。
+     * 需要后台执行器并固定开启忙碌遮罩。仅在无预览层的正式 execute 中首次模型写入前提交。
+     * 目标限无几何和映射的组件。
      */
     std::shared_ptr<systems::job::Job> runComponentJob(std::string label, Index component_id, ComponentJobTaskFn task);
 
@@ -99,79 +113,96 @@ struct FeatureContext {
     FeatureContext(FeatureSystem& system, std::string owner, FeatureEventGateway& events,
         FeatureParams& params, InteractionContext& interaction);
 
-    /** @brief 输入已准备的类型化回写；masked 仅控制交互遮罩，默认不遮罩。 */
+    //! @brief 已有自持输入时，可直接提供计算和回写回调，默认显示忙碌遮罩。
     template <typename Compute, typename Write>
-        requires std::is_invocable_v<Compute, systems::job::ProgressFn>
-        && !std::is_void_v<std::invoke_result_t<Compute, systems::job::ProgressFn>>
-        && std::is_invocable_v<Write, ComponentOperator&,
-            std::invoke_result_t<Compute, systems::job::ProgressFn>&, systems::job::ProgressFn>
+        requires std::is_invocable_v<Compute&, systems::job::ProgressFn>
+        && !std::is_void_v<std::invoke_result_t<Compute&, systems::job::ProgressFn>>
+        && std::is_invocable_v<Write&, ComponentOperator&,
+            std::decay_t<std::invoke_result_t<Compute&, systems::job::ProgressFn>>&, systems::job::ProgressFn>
     std::shared_ptr<systems::job::Job> runWritebackJob(
-        std::string label, Index component_id, Compute compute, Write write, bool masked = false)
+        std::string label, Index component_id, Compute compute, Write write,
+        JobPresentation presentation = JobPresentation::BusyOverlay)
     {
-        return runWritebackJob(std::move(label), component_id, [](const ComponentOperator&) { return 0; }, [compute = std::move(compute)](int&, systems::job::ProgressFn report) mutable { return compute(std::move(report)); }, std::move(write), masked);
+        auto compute_without_capture = [compute = std::move(compute)](int&, systems::job::ProgressFn report) mutable -> decltype(auto) {
+            return std::invoke(compute, std::move(report));
+        };
+        return runWritebackJob(std::move(label), component_id, [](const ComponentOperator&) { return 0; }, std::move(compute_without_capture), std::move(write), presentation);
     }
 
     /**
-     * @brief GUI 捕获输入 → worker 计算 → GUI 回写。插件只提供业务函数，不传递通用结果包。
-     * 框架先占用并交付只读目标；compute 抛异常或取消则不调用 write。
-     * 正式／预览归属在发布时固定；预览回写只进入原身份的层。
-     * compute/write 都接收 report；计算上报是取消心跳，提交上报只更新展示。
-     * masked 仅控制交互遮罩，不改变模型占用、取消与记账规则。
+     * @brief 捕获目标组件的输入，计算成功后在宿主线程回写。
+     * 框架先占用模型，capture 从只读目标提取输入。compute 失败或提交前取消时跳过 write。
+     * 提交时沿用发布时的正式撤销边界或预览层身份。
+     * compute 和 write 都可上报进度，计算期间的 report 同时检查取消请求。
+     * @param presentation 默认显示忙碌遮罩。需要持续交互的预览可传入 JobPresentation::StatusOnly。
      */
     template <typename Capture, typename Compute, typename Write>
-        requires std::is_invocable_v<Capture, const ComponentOperator&>
+        requires std::is_invocable_v<const Capture&, const ComponentOperator&>
     std::shared_ptr<systems::job::Job> runWritebackJob(
-        std::string label, Index component_id, Capture capture, Compute compute, Write write, bool masked = false)
+        std::string label, Index component_id, Capture capture, Compute compute, Write write,
+        JobPresentation presentation = JobPresentation::BusyOverlay)
     {
-        using Input = std::decay_t<std::invoke_result_t<Capture, const ComponentOperator&>>;
-        using Result = std::decay_t<std::invoke_result_t<Compute, Input&, systems::job::ProgressFn>>;
+        using Input = std::decay_t<std::invoke_result_t<const Capture&, const ComponentOperator&>>;
+        using Result = std::decay_t<std::invoke_result_t<Compute&, Input&, systems::job::ProgressFn>>;
         // 访问阶段由 Runner 定序；一个载体同时持有输入与结果，不再分别共享。
         struct Payload {
             std::optional<Input> input;
             std::optional<Result> result;
         };
         auto payload = std::make_shared<Payload>();
-        return runCapturedWriteback(std::move(label), component_id, [capture = std::move(capture), compute = std::move(compute), payload](const ComponentOperator& op) {
-                payload->input.emplace(capture(op));
-                return systems::job::JobTaskFn {
-                    [compute, payload](systems::job::ProgressFn report) mutable {
-                        payload->result.emplace(compute(*payload->input, std::move(report)));
-                    }
-                }; }, [write = std::move(write), payload](ComponentOperator& op, systems::job::ProgressFn report) mutable { write(op, *payload->result, std::move(report)); }, masked);
+        auto prepare = [capture = std::move(capture), compute = std::move(compute), payload](const ComponentOperator& op) {
+            payload->input.emplace(std::invoke(capture, op));
+            return systems::job::JobTaskFn {
+                [compute, payload](systems::job::ProgressFn report) mutable {
+                    payload->result.emplace(std::invoke(compute, *payload->input, std::move(report)));
+                }
+            };
+        };
+        auto apply = [write = std::move(write), payload](ComponentOperator& op, systems::job::ProgressFn report) mutable {
+            std::invoke(write, op, *payload->result, std::move(report));
+        };
+        return runCapturedWriteback(std::move(label), component_id, std::move(prepare), std::move(apply), presentation);
     }
 
     /**
-     * @brief 通用模型层回写：GUI 捕获多目标输入，worker 计算，GUI 安装结果。
-     * 不要求已有目标或网格；模型增删、几何结果及多组件写共用原操作归属。
-     * 几何内部处理和输入生命周期由插件维护，框架不自动复制底层形状。
+     * @brief 捕获模型层输入，计算成功后在宿主线程安装结果。
+     * 支持增删模型、安装几何以及修改多个组件。插件负责准备自持输入和独立的几何结果。
+     * 同步宿主的正式 execute 沿用当前边界完成回写，返回终态 Job。
+     * @param presentation 默认显示忙碌遮罩。传入 JobPresentation::StatusOnly 时只显示状态栏。
      */
     template <typename Capture, typename Compute, typename Write>
-        requires std::is_invocable_v<Capture, const ModelLayer&>
+        requires std::is_invocable_v<const Capture&, const ModelLayer&>
     std::shared_ptr<systems::job::Job> runWritebackJob(
-        std::string label, Capture capture, Compute compute, Write write, bool masked = false)
+        std::string label, Capture capture, Compute compute, Write write,
+        JobPresentation presentation = JobPresentation::BusyOverlay)
     {
-        using Input = std::decay_t<std::invoke_result_t<Capture, const ModelLayer&>>;
-        using Result = std::decay_t<std::invoke_result_t<Compute, Input&, systems::job::ProgressFn>>;
+        using Input = std::decay_t<std::invoke_result_t<const Capture&, const ModelLayer&>>;
+        using Result = std::decay_t<std::invoke_result_t<Compute&, Input&, systems::job::ProgressFn>>;
         struct Payload {
             std::optional<Input> input;
             std::optional<Result> result;
         };
         auto payload = std::make_shared<Payload>();
-        return runCapturedWriteback(std::move(label), [capture = std::move(capture), compute = std::move(compute), payload](const ModelLayer& layer) {
-                payload->input.emplace(capture(layer));
-                return systems::job::JobTaskFn {
-                    [compute, payload](systems::job::ProgressFn report) mutable {
-                        payload->result.emplace(compute(*payload->input, std::move(report)));
-                    }
-                }; }, [write = std::move(write), payload](ModelLayer& layer, systems::job::ProgressFn report) mutable { write(layer, *payload->result, std::move(report)); }, masked);
+        auto prepare = [capture = std::move(capture), compute = std::move(compute), payload](const ModelLayer& layer) {
+            payload->input.emplace(std::invoke(capture, layer));
+            return systems::job::JobTaskFn {
+                [compute, payload](systems::job::ProgressFn report) mutable {
+                    payload->result.emplace(std::invoke(compute, *payload->input, std::move(report)));
+                }
+            };
+        };
+        auto apply = [write = std::move(write), payload](ModelLayer& layer, systems::job::ProgressFn report) mutable {
+            std::invoke(write, layer, *payload->result, std::move(report));
+        };
+        return runCapturedWriteback(std::move(label), std::move(prepare), std::move(apply), presentation);
     }
 
 private:
     //! @brief 类型化入口复用系统的目标捕获、占用与提交规则。
     std::shared_ptr<systems::job::Job> runCapturedWriteback(std::string label, Index component_id,
-        CaptureJobFn capture, WritebackFn write, bool masked);
+        CaptureJobFn capture, WritebackFn write, JobPresentation presentation);
     std::shared_ptr<systems::job::Job> runCapturedWriteback(std::string label,
-        LayerCaptureJobFn capture, LayerWritebackFn write, bool masked);
+        LayerCaptureJobFn capture, LayerWritebackFn write, JobPresentation presentation);
     FeatureSystem& system_;
     const std::string owner_;
 };

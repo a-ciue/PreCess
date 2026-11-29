@@ -157,7 +157,7 @@ TEST_CASE("Qt model shutdown stops the worker without publishing task updates", 
         /** @brief 等待实际取消检查，不用固定延时假定工作线程已开始。 */
         std::any execute(systems::feature::FeatureContext& context) override
         {
-            state_.job = context.runComputeJob("关闭任务", [this](systems::job::ProgressFn report) {
+            state_.job = context.runJob("关闭任务", [this](systems::job::ProgressFn report) {
                 state_.started.set_value();
                 try {
                     for (;;) {
