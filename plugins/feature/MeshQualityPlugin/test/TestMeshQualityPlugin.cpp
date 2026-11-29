@@ -221,15 +221,15 @@ TEST_CASE("MeshQuality computes scalar attributes", "[MeshQualityPlugin]")
     const std::any execution_result = feature_system.invoke("MeshQuality");
     REQUIRE(execution_result.type() == typeid(std::string));
     REQUIRE(std::any_cast<const std::string&>(execution_result).find("Scaled Jacobian") != std::string::npos);
-    REQUIRE(display_requests == std::vector<std::string> { "s_mesh_quality_scaled_jacobian_1" });
+    REQUIRE(display_requests == std::vector<std::string> { "s_scaled_jacobian_1" });
     REQUIRE(display_component_ids == std::vector<Index> { component_id });
 
     const ComponentData* component = model_layer.findComponent(component_id);
     REQUIRE(component != nullptr);
     REQUIRE(component->mesh != nullptr);
 
-    const auto& face_quality = component->mesh->face_attributes_.at("f_mesh_quality_scaled_jacobian_1");
-    const auto& solid_quality = component->mesh->solid_attributes_.at("s_mesh_quality_scaled_jacobian_1");
+    const auto& face_quality = component->mesh->face_attributes_.at("f_scaled_jacobian_1");
+    const auto& solid_quality = component->mesh->solid_attributes_.at("s_scaled_jacobian_1");
     REQUIRE(face_quality.size() == 1);
     REQUIRE(solid_quality.size() == 1);
     REQUIRE(face_quality.front() == Catch::Approx(1.0));
@@ -240,21 +240,21 @@ TEST_CASE("MeshQuality computes scalar attributes", "[MeshQualityPlugin]")
         "MeshQuality", 1, core::ArgObject::create<ArgTypeEnum::Combo>(1)));
     const std::any skew_result = feature_system.invoke("MeshQuality");
     REQUIRE(skew_result.type() == typeid(std::string));
-    REQUIRE(display_requests.back() == "s_mesh_quality_equiangle_skew_1");
+    REQUIRE(display_requests.back() == "s_equiangle_skew_1");
     REQUIRE(display_requests.size() == 2);
     REQUIRE(display_component_ids.back() == component_id);
-    REQUIRE(component->mesh->face_attributes_.count("f_mesh_quality_scaled_jacobian_1") == 1);
-    REQUIRE(component->mesh->solid_attributes_.count("s_mesh_quality_scaled_jacobian_1") == 1);
-    REQUIRE(component->mesh->face_attributes_.count("f_mesh_quality_equiangle_skew_1") == 1);
-    REQUIRE(component->mesh->solid_attributes_.count("s_mesh_quality_equiangle_skew_1") == 1);
+    REQUIRE(component->mesh->face_attributes_.count("f_scaled_jacobian_1") == 1);
+    REQUIRE(component->mesh->solid_attributes_.count("s_scaled_jacobian_1") == 1);
+    REQUIRE(component->mesh->face_attributes_.count("f_equiangle_skew_1") == 1);
+    REQUIRE(component->mesh->solid_attributes_.count("s_equiangle_skew_1") == 1);
 
     // 功能退出（活动操作切走）时删除本次写入的全部质量属性
     REQUIRE(feature_system.setFeatureActive("MeshQuality"));
     REQUIRE(feature_system.setFeatureActive(""));
-    REQUIRE(component->mesh->face_attributes_.count("f_mesh_quality_scaled_jacobian_1") == 0);
-    REQUIRE(component->mesh->solid_attributes_.count("s_mesh_quality_scaled_jacobian_1") == 0);
-    REQUIRE(component->mesh->face_attributes_.count("f_mesh_quality_equiangle_skew_1") == 0);
-    REQUIRE(component->mesh->solid_attributes_.count("s_mesh_quality_equiangle_skew_1") == 0);
+    REQUIRE(component->mesh->face_attributes_.count("f_scaled_jacobian_1") == 0);
+    REQUIRE(component->mesh->solid_attributes_.count("s_scaled_jacobian_1") == 0);
+    REQUIRE(component->mesh->face_attributes_.count("f_equiangle_skew_1") == 0);
+    REQUIRE(component->mesh->solid_attributes_.count("s_equiangle_skew_1") == 0);
 }
 
 TEST_CASE("MeshQuality exposes component selection and metric parameters", "[MeshQualityPlugin]")
@@ -322,7 +322,7 @@ TEST_CASE("MeshQuality isolates unavailable values and preserves cell indices", 
 
     // NaN 保留单元位置，VTK 的正常值域应仅由可用结果决定。
     vtkNew<vtkDoubleArray> array;
-    for (double value : fixture.mesh().solid_attributes_.at("s_mesh_quality_scaled_jacobian_1"))
+    for (double value : fixture.mesh().solid_attributes_.at("s_scaled_jacobian_1"))
         array->InsertNextValue(value);
     double range[2];
     array->GetRange(range);
@@ -351,11 +351,11 @@ TEST_CASE("MeshQuality preserves double precision under large coordinate transla
     }
     QualityFixture fixture(std::move(mesh));
     fixture.execute(kScaledJacobian);
-    CHECK(fixture.mesh().solid_attributes_.at("s_mesh_quality_scaled_jacobian_1")[0] == Catch::Approx(1.0));
+    CHECK(fixture.mesh().solid_attributes_.at("s_scaled_jacobian_1")[0] == Catch::Approx(1.0));
     fixture.execute(kEquiangleSkew);
-    CHECK(fixture.mesh().solid_attributes_.at("s_mesh_quality_equiangle_skew_1")[0] == Catch::Approx(0.0).margin(1e-12));
+    CHECK(fixture.mesh().solid_attributes_.at("s_equiangle_skew_1")[0] == Catch::Approx(0.0).margin(1e-12));
     fixture.execute(kEdgeRatio);
-    CHECK(fixture.mesh().solid_attributes_.at("s_mesh_quality_edge_ratio_1")[0] == Catch::Approx(1.0));
+    CHECK(fixture.mesh().solid_attributes_.at("s_edge_ratio_1")[0] == Catch::Approx(1.0));
 }
 
 TEST_CASE("MeshQuality excludes finite Verdict sentinels without repeated vertices", "[MeshQualityPlugin]")
@@ -379,7 +379,7 @@ TEST_CASE("MeshQuality collapse ratio uses each opposite face longest edge", "[M
     QualityFixture fixture(std::move(mesh));
     fixture.execute(kTetCollapse);
     // 四个面的高/该面最长边的最小值，独立按几何公式求得。
-    CHECK(fixture.mesh().solid_attributes_.at("s_mesh_quality_tet_collapse_1")[0]
+    CHECK(fixture.mesh().solid_attributes_.at("s_tet_collapse_1")[0]
         == Catch::Approx(0.07842675750005629).epsilon(1e-12));
 }
 
@@ -388,21 +388,25 @@ TEST_CASE("MeshQuality preserves preexisting attributes and reuses its own names
     auto mesh = makeHexMesh();
     mesh->face_vertices_ = { 0, 1, 2, 3 };
     mesh->face_vertices_offset_ = { 0, 4 };
-    mesh->face_attributes_["f_mesh_quality_scaled_jacobian_1"] = { 42.0 };
-    mesh->solid_attributes_["s_mesh_quality_scaled_jacobian_1"] = { 43.0 };
+    mesh->face_attributes_["f_scaled_jacobian_1"] = { 42.0 };
+    mesh->solid_attributes_["s_scaled_jacobian_1"] = { 43.0 };
+    mesh->solid_attributes_["s_mesh_quality_scaled_jacobian_1"] = { 44.0 };
     QualityFixture fixture(std::move(mesh));
     REQUIRE(fixture.feature_system.setFeatureActive("MeshQuality"));
     fixture.execute(kScaledJacobian);
     fixture.execute(kScaledJacobian);
-    CHECK(fixture.mesh().face_attributes_.at("f_mesh_quality_scaled_jacobian_1")[0] == 42.0);
-    CHECK(fixture.mesh().solid_attributes_.at("s_mesh_quality_scaled_jacobian_1")[0] == 43.0);
+    CHECK(fixture.mesh().face_attributes_.at("f_scaled_jacobian_1")[0] == 42.0);
+    CHECK(fixture.mesh().solid_attributes_.at("s_scaled_jacobian_1")[0] == 43.0);
     CHECK(fixture.mesh().face_attributes_.size() == 2);
-    CHECK(fixture.mesh().solid_attributes_.size() == 2);
+    CHECK(fixture.mesh().solid_attributes_.size() == 3);
+    CHECK(fixture.mesh().face_attributes_.contains("f_scaled_jacobian_2_1"));
+    CHECK(fixture.mesh().solid_attributes_.contains("s_scaled_jacobian_2_1"));
     REQUIRE(fixture.feature_system.setFeatureActive(""));
     CHECK(fixture.mesh().face_attributes_.size() == 1);
-    CHECK(fixture.mesh().solid_attributes_.size() == 1);
-    CHECK(fixture.mesh().face_attributes_.at("f_mesh_quality_scaled_jacobian_1")[0] == 42.0);
-    CHECK(fixture.mesh().solid_attributes_.at("s_mesh_quality_scaled_jacobian_1")[0] == 43.0);
+    CHECK(fixture.mesh().solid_attributes_.size() == 2);
+    CHECK(fixture.mesh().face_attributes_.at("f_scaled_jacobian_1")[0] == 42.0);
+    CHECK(fixture.mesh().solid_attributes_.at("s_scaled_jacobian_1")[0] == 43.0);
+    CHECK(fixture.mesh().solid_attributes_.at("s_mesh_quality_scaled_jacobian_1")[0] == 44.0);
 }
 
 TEST_CASE("MeshQuality rejects invalid metric indices", "[MeshQualityPlugin]")
@@ -480,7 +484,7 @@ TEST_CASE("MeshQuality covers supported linear cell and metric combinations", "[
         return;
     }
     REQUIRE(attributes.size() == 1);
-    const auto& values = attributes.at(std::string(is_face ? "f_" : "s_") + "mesh_quality_" + std::string(kMetricKeys[metric]) + "_1");
+    const auto& values = attributes.at(std::string(is_face ? "f_" : "s_") + std::string(kMetricKeys[metric]) + "_1");
     REQUIRE(values.size() == 1);
     double expected = 1.0;
     if (metric == kEquiangleSkew)
@@ -504,18 +508,18 @@ TEST_CASE("MeshQuality keeps signed inverted and zero quality values", "[MeshQua
     {
         QualityFixture fixture(std::move(mesh));
         fixture.execute(kScaledJacobian);
-        CHECK(fixture.mesh().solid_attributes_.at("s_mesh_quality_scaled_jacobian_1")[0] < 0.0);
+        CHECK(fixture.mesh().solid_attributes_.at("s_scaled_jacobian_1")[0] < 0.0);
         fixture.execute(kTetCollapse);
-        CHECK(fixture.mesh().solid_attributes_.at("s_mesh_quality_tet_collapse_1")[0] < 0.0);
+        CHECK(fixture.mesh().solid_attributes_.at("s_tet_collapse_1")[0] < 0.0);
     }
     SECTION("flat tetrahedron with distinct vertices")
     {
         mesh->vertex_positions_[3] = { 1, 1, 0 };
         QualityFixture fixture(std::move(mesh));
         fixture.execute(kScaledJacobian);
-        CHECK(fixture.mesh().solid_attributes_.at("s_mesh_quality_scaled_jacobian_1")[0] == 0.0);
+        CHECK(fixture.mesh().solid_attributes_.at("s_scaled_jacobian_1")[0] == 0.0);
         fixture.execute(kTetCollapse);
-        CHECK(fixture.mesh().solid_attributes_.at("s_mesh_quality_tet_collapse_1")[0] == 0.0);
+        CHECK(fixture.mesh().solid_attributes_.at("s_tet_collapse_1")[0] == 0.0);
     }
 }
 
@@ -606,7 +610,7 @@ TEST_CASE("MeshQuality computes signed wedge scaled Jacobians in shape function 
     const auto original_positions = mesh->vertex_positions_;
     QualityFixture fixture(std::move(mesh));
     const auto output = fixture.execute(kScaledJacobian);
-    const auto& values = fixture.mesh().solid_attributes_.at("s_mesh_quality_scaled_jacobian_1");
+    const auto& values = fixture.mesh().solid_attributes_.at("s_scaled_jacobian_1");
     REQUIRE(values.size() == 1);
     // 直棱柱的六角点质量为底角正弦乘 2/sqrt(3)，取有符号最小值。
     // 直角三角形底的最小正值与倒置后的最小负值不互为相反数，防止以取绝对值或反号修补。
@@ -633,7 +637,7 @@ TEST_CASE("MeshQuality preserves orientation when a wedge collapses to a tetrahe
         std::swap(mesh->vertex_positions_[1], mesh->vertex_positions_[2]);
     QualityFixture fixture(std::move(mesh));
     const auto output = fixture.execute(kScaledJacobian);
-    CHECK(fixture.mesh().solid_attributes_.at("s_mesh_quality_scaled_jacobian_1")[0]
+    CHECK(fixture.mesh().solid_attributes_.at("s_scaled_jacobian_1")[0]
         == Catch::Approx(inverted ? -1.0 : 1.0).margin(1e-12));
     CHECK(output.find("折叠转换 1") != std::string::npos);
     CHECK(output.find("四面体 1") != std::string::npos);
@@ -653,7 +657,7 @@ TEST_CASE("MeshQuality evaluates folded cells as their actual standard types", "
     QualityFixture native(makeCollapsedMesh(type, false));
     const auto output = folded.execute(metric);
     native.execute(metric);
-    const std::string key = "s_mesh_quality_" + std::string(kMetricKeys[metric]) + "_1";
+    const std::string key = "s_" + std::string(kMetricKeys[metric]) + "_1";
     if (native.mesh().solid_attributes_.empty()) {
         CHECK(folded.mesh().solid_attributes_.empty());
     } else {
@@ -682,7 +686,7 @@ TEST_CASE("MeshQuality preserves original IDs across recognized and unavailable 
     const auto original_offsets = mesh->solid_vertices_offset_;
     QualityFixture fixture(std::move(mesh));
     const auto output = fixture.execute(kEdgeRatio);
-    const auto& values = fixture.mesh().solid_attributes_.at("s_mesh_quality_edge_ratio_1");
+    const auto& values = fixture.mesh().solid_attributes_.at("s_edge_ratio_1");
     REQUIRE(values.size() == 3);
     CHECK(std::isnan(values[0])); // 金字塔已识别，但 VTK 不支持该类型的 Edge Ratio。
     CHECK(std::isnan(values[1])); // 四个不同角点的自粘面不是标准四面体。
@@ -704,14 +708,14 @@ TEST_CASE("MeshQuality keeps inverted and flat folded tetrahedra signed", "[Mesh
             point[0] = -point[0];
         QualityFixture fixture(std::move(mesh));
         fixture.execute(kScaledJacobian);
-        CHECK(fixture.mesh().solid_attributes_.at("s_mesh_quality_scaled_jacobian_1")[0] < 0);
+        CHECK(fixture.mesh().solid_attributes_.at("s_scaled_jacobian_1")[0] < 0);
     }
     SECTION("zero height with distinct vertices")
     {
         mesh->vertex_positions_[3][2] = 0;
         QualityFixture fixture(std::move(mesh));
         fixture.execute(kScaledJacobian);
-        CHECK(fixture.mesh().solid_attributes_.at("s_mesh_quality_scaled_jacobian_1")[0] == 0);
+        CHECK(fixture.mesh().solid_attributes_.at("s_scaled_jacobian_1")[0] == 0);
     }
 }
 
@@ -743,7 +747,7 @@ TEST_CASE("MeshQuality reuses folded patterns without sharing node IDs or geomet
     mesh->solid_vertices_.clear();
     mesh->solid_vertices_offset_ = { 0 };
     std::vector<double> expected_values;
-    const std::string key = "s_mesh_quality_" + std::string(kMetricKeys[metric]) + "_1";
+    const std::string key = "s_" + std::string(kMetricKeys[metric]) + "_1";
 
     // 相同模式使用不同实际编号、几何尺寸和朝向，防止误复用坐标或质量数值。
     constexpr Index copy_count = 24;
@@ -820,8 +824,9 @@ TEST_CASE("MeshQuality exposes only a usable selected metric", "[MeshQualityPlug
     if (usable) {
         REQUIRE(fixture.mesh().solid_attributes_.size() == 1);
         REQUIRE(infos.size() == 1);
-        CHECK(infos.front().name == "s_mesh_quality_tet_collapse_1");
-        CHECK(requests == std::vector<std::string> { "s_mesh_quality_tet_collapse_1" });
+        CHECK(infos.front().name == "s_tet_collapse_1");
+        CHECK(infos.front().display_name == "tet_collapse");
+        CHECK(requests == std::vector<std::string> { "s_tet_collapse_1" });
     } else {
         CHECK(fixture.mesh().solid_attributes_.empty());
         CHECK(infos.empty());
@@ -834,12 +839,12 @@ TEST_CASE("MeshQuality exposes only a usable selected metric", "[MeshQualityPlug
 TEST_CASE("MeshQuality removes only stale owned results of the selected metric", "[MeshQualityPlugin][QualityOutput]")
 {
     auto mesh = makeCollapsedMesh(VTK_TETRA, false);
-    mesh->solid_attributes_["s_mesh_quality_tet_collapse_1"] = { 99.0 };
+    mesh->solid_attributes_["s_tet_collapse_1"] = { 99.0 };
     QualityFixture fixture(std::move(mesh));
     REQUIRE(fixture.feature_system.setFeatureActive("MeshQuality"));
     fixture.execute(kScaledJacobian);
     fixture.execute(kTetCollapse);
-    REQUIRE(fixture.mesh().solid_attributes_.contains("s_mesh_quality_tet_collapse_2_1"));
+    REQUIRE(fixture.mesh().solid_attributes_.contains("s_tet_collapse_2_1"));
     auto op = fixture.model_layer.getComponentOperator(fixture.component_id);
     REQUIRE(op);
     auto& editable = op->editableMesh(MeshEditKind::Topology);
@@ -855,13 +860,13 @@ TEST_CASE("MeshQuality removes only stale owned results of the selected metric",
     auto subscription = fixture.bus.subscribe<ScalarAttributeDisplayRequestedEvent>(
         [&](const auto& event) { requests.push_back(event.attribute_name); });
     fixture.execute(kTetCollapse);
-    CHECK_FALSE(fixture.mesh().solid_attributes_.contains("s_mesh_quality_tet_collapse_2_1"));
-    CHECK(fixture.mesh().solid_attributes_.at("s_mesh_quality_tet_collapse_1") == std::vector<double> { 99.0 });
-    CHECK(fixture.mesh().solid_attributes_.contains("s_mesh_quality_scaled_jacobian_1"));
+    CHECK_FALSE(fixture.mesh().solid_attributes_.contains("s_tet_collapse_2_1"));
+    CHECK(fixture.mesh().solid_attributes_.at("s_tet_collapse_1") == std::vector<double> { 99.0 });
+    CHECK(fixture.mesh().solid_attributes_.contains("s_scaled_jacobian_1"));
     CHECK(requests.empty());
     REQUIRE(fixture.feature_system.setFeatureActive(""));
     REQUIRE(fixture.mesh().solid_attributes_.size() == 1);
-    CHECK(fixture.mesh().solid_attributes_.at("s_mesh_quality_tet_collapse_1") == std::vector<double> { 99.0 });
+    CHECK(fixture.mesh().solid_attributes_.at("s_tet_collapse_1") == std::vector<double> { 99.0 });
 }
 
 TEST_CASE("MeshQuality displays usable faces when the solid metric is unavailable", "[MeshQualityPlugin][QualityOutput]")
@@ -876,10 +881,11 @@ TEST_CASE("MeshQuality displays usable faces when the solid metric is unavailabl
     const auto output = fixture.execute(kEdgeRatio);
     REQUIRE(fixture.mesh().face_attributes_.size() == 1);
     CHECK(fixture.mesh().solid_attributes_.empty());
-    CHECK(requests == std::vector<std::string> { "f_mesh_quality_edge_ratio_1" });
+    CHECK(requests == std::vector<std::string> { "f_edge_ratio_1" });
     const auto infos = session::SessionQuery(fixture.model_layer).componentAttributeInfos(fixture.component_id);
     REQUIRE(infos.size() == 1);
-    CHECK(infos.front().name == "f_mesh_quality_edge_ratio_1");
+    CHECK(infos.front().name == "f_edge_ratio_1");
+    CHECK(infos.front().display_name == "edge_ratio");
     CHECK(output.find("指标不支持 1") != std::string::npos);
 }
 
@@ -892,7 +898,7 @@ TEST_CASE("MeshQuality retains partial Tet Collapse slots including zero and neg
     QualityFixture fixture(std::move(mesh));
     const auto output = fixture.execute(kTetCollapse);
     REQUIRE(fixture.mesh().solid_attributes_.size() == 1);
-    const auto& values = fixture.mesh().solid_attributes_.at("s_mesh_quality_tet_collapse_1");
+    const auto& values = fixture.mesh().solid_attributes_.at("s_tet_collapse_1");
     REQUIRE(values.size() == 4);
     CHECK(values[0] > 0.0);
     CHECK(std::isnan(values[1]));
