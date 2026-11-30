@@ -28,6 +28,43 @@ Item {
             valid: false
         })
 
+    // 保存最近一次自动应用的标量属性身份，供切换操作时清理。
+    property string _featureAttributeKey: ""
+
+    // 请求宿主打开属性渲染面板。
+    signal showRequested()
+
+    // 定位活动组件的结果属性，并用已保存的标量范围显示结果。
+    function displayScalarAttribute(attribute) {
+        rememberedAttributes[String(App.selection.activeComponentId)] = {
+            name: attribute.name,
+            type: attribute.attrType,
+            mode: 1
+        };
+        refreshAttributes();
+        Qt.callLater(revealSelectedAttribute);
+        return rangeState.apply(selectedKey) ? selectedKey : "";
+    }
+
+    // 停靠布局确定后，分别定位属性列表和外层滚动区中的结果行。
+    function revealSelectedAttribute() {
+        if (selectedIndex < 0)
+            return;
+
+        attributeList.forceLayout();
+        attributeList.positionViewAtIndex(selectedIndex, ListView.Contain);
+        const row = attributeList.currentItem;
+        if (!row)
+            return;
+
+        const top = row.mapToItem(parameterViewport.contentItem, 0, 0).y;
+        const bottom = top + row.height;
+        if (top < parameterViewport.contentY)
+            parameterViewport.contentY = top;
+        else if (bottom > parameterViewport.contentY + parameterViewport.height)
+            parameterViewport.contentY = Math.min(top, bottom - parameterViewport.height);
+    }
+
     // 面板仅查询原始元信息，用户范围统一保存在界面参数对象中。
     function refreshRangeMetadata() {
         let attr = selectedAttribute();
@@ -482,6 +519,40 @@ Item {
         fileMode: FileDialog.OpenFile
         nameFilters: ["Image files (*.png *.jpg *.jpeg *.bmp)", "All files (*)"]
         onAccepted: texturePathField.text = root.urlToPath(selectedFile)
+    }
+
+    Connections {
+        target: QModelManager.featureSystem
+        function onScalarAttributeDisplayRequested(componentId, attributeName) {
+            const ranges = root.rangeState;
+            const tree = App.registry.objectTree;
+            if (!ranges || !ranges.renderWindow || !tree)
+                return;
+
+            const attribute = ranges.attributeInfo(componentId, attributeName);
+            if (!attribute || attribute.componentCount !== 1 || !tree.selectComponent(componentId))
+                return;
+
+            root.showRequested();
+            root._featureAttributeKey = root.displayScalarAttribute(attribute);
+        }
+    }
+
+    Connections {
+        target: App
+        function onActiveOperationChanged() {
+            if (!root._featureAttributeKey)
+                return;
+
+            // 用户另选属性后，当前显示已由面板接管。
+            const ranges = root.rangeState;
+            if (ranges) {
+                const result = ranges.parameters(root._featureAttributeKey);
+                if (ranges.activeKeys[String(result.component)] === root._featureAttributeKey)
+                    ranges.cancel(result.component);
+            }
+            root._featureAttributeKey = "";
+        }
     }
 
     Connections {

@@ -2,6 +2,7 @@
  * @brief 实际 QML 删除与选择器失效路径回归测试
  */
 #include "ComponentData.h"
+#include "Docking.h"
 #include "FeatureContext.h"
 #include "FeatureHandler.h"
 #include "FeatureRegistrar.h"
@@ -818,6 +819,127 @@ TEST_CASE("Scalar UI skips unrenderable named attributes and applies the matchin
 
     CHECK(query.scalarHistogramInfo(component_id, "value") == histogram);
     CHECK(viewport.window() == nullptr);
+}
+
+TEST_CASE("Quality result activates its component and opens the attribute render panel", "[QML][quality-display]")
+{
+    application();
+    QmlFixture f;
+    dock::init(&f.engine);
+    auto* viewport = f.viewport->findChild<QRenderWindow*>();
+    REQUIRE(viewport);
+    auto ranges = load(f.engine, "ScalarRangeState.qml", {
+        { "query", QVariant::fromValue(f.manager->getModelQuery()) },
+        { "renderWindow", QVariant::fromValue(viewport) },
+    });
+    auto* registry = f.app->property("registry").value<QObject*>();
+    REQUIRE(registry);
+    REQUIRE(registry->setProperty("scalarRanges", QVariant::fromValue(ranges.get())));
+
+    // 按默认布局将属性渲染面板独立停靠，初始隐藏。
+    QQmlComponent layout(&f.engine);
+    layout.setData(R"QML(
+        import QtQuick
+        import PreCess.Docking as Docking
+
+        Docking.DockHost {
+            id: host
+            width: 600
+            height: 460
+            Docking.DockPanel {
+                id: renderDock
+                objectName: "qualityAttributeDock"
+                AttributeRenderPanel {
+                    objectName: "qualityAttributes"
+                    anchors.fill: parent
+                    onShowRequested: renderDock.showPanel()
+                }
+            }
+            Component.onCompleted: host.placePanel(renderDock, Docking.Tokens.DockEdge.Bottom,
+                                                   null, Qt.size(0, 300), Docking.Tokens.PanelLaunch.Hidden)
+        }
+    )QML", QUrl("qrc:/undo-ui/QualityDisplayTest.qml"));
+    INFO(layout.errorString().toStdString());
+    std::unique_ptr<QObject> host(layout.create());
+    REQUIRE(host);
+    auto* attribute_dock = host->findChild<QObject*>("qualityAttributeDock");
+    auto* panel = host->findChild<QQuickItem*>("qualityAttributes");
+    REQUIRE(attribute_dock);
+    REQUIRE(panel);
+    REQUIRE_FALSE(attribute_dock->property("shown").toBool());
+
+    auto& model = *f.manager->getModelManager();
+    model.setUndoRecorder(nullptr);
+    ComponentDatas previous_components;
+    previous_components.push_back(std::make_unique<ComponentData>());
+    const auto previous_model_id = model.addModel("previous", std::move(previous_components));
+    const auto previous_id = model.modelById(previous_model_id)->componentIds().front();
+    REQUIRE(f.selection_state->setProperty("activeModelId", previous_model_id));
+    REQUIRE(f.selection_state->setProperty("activeComponentId", previous_id));
+
+    auto target = std::make_unique<ComponentData>();
+    target->mesh = std::make_unique<MeshData>();
+    auto& mesh = *target->mesh;
+    mesh.vertex_positions_ = { { 0, 0, 0 }, { 1, 0, 0 }, { 0, 1, 0 } };
+    mesh.vertex_count_ = 3;
+    mesh.face_vertices_ = { 0, 1, 2 };
+    mesh.face_vertices_offset_ = { 0, 3 };
+    mesh.face_attributes_["f_scaled_jacobian_1"] = { 0.8 };
+    mesh.face_attributes_["f_edge_ratio_1"] = { 1.4 };
+    ComponentDatas target_components;
+    target_components.push_back(std::make_unique<ComponentData>());
+    target_components.push_back(std::move(target));
+    const auto target_model_id = model.addModel("target", std::move(target_components));
+    const auto target_id = model.modelById(target_model_id)->componentIds().back();
+    auto* tree_model = f.tree->findChild<TreeModel*>();
+    auto* tree_view = f.tree->findChild<QObject*>("objectTreeView");
+    REQUIRE(tree_model);
+    REQUIRE(tree_view);
+    REQUIRE_FALSE(tree_model->findIndexByNodeId(target_id, 1).isValid());
+
+    auto* feature = f.manager->getFeatureSystemAdaptor();
+    feature->notifyScalarAttributeDisplayRequested(target_id, "missing");
+    pumpEvents();
+    CHECK_FALSE(attribute_dock->property("shown").toBool());
+    CHECK(f.selection_state->property("activeComponentId").toInt() == previous_id);
+
+    // 模型通知仍在合并时，显示请求必须定位新组件并应用本次结果。
+    feature->notifyScalarAttributeDisplayRequested(target_id, "f_scaled_jacobian_1");
+    pumpEvents();
+    auto* selection = tree_view->property("selectionModel").value<QItemSelectionModel*>();
+    REQUIRE(selection);
+    const auto target_index = tree_model->findIndexByNodeId(target_id, 1);
+    REQUIRE(target_index.isValid());
+    CHECK(selection->isSelected(target_index));
+    CHECK(f.selection_state->property("activeModelId").toInt() == target_model_id);
+    CHECK(f.selection_state->property("activeComponentId").toInt() == target_id);
+    CHECK(attribute_dock->property("shown").toBool());
+    CHECK(panel->isVisible());
+    auto* attribute_list = panel->findChild<QObject*>("attributeRenderList");
+    auto* render_mode = panel->findChild<QObject*>("attributeRenderMode");
+    REQUIRE(attribute_list);
+    REQUIRE(render_mode);
+    const auto selected_name = [&] {
+        const int row = attribute_list->property("currentIndex").toInt();
+        return panel->property("attributes").toList().value(row).toMap().value("name").toString();
+    };
+    const auto active_key = [&] {
+        return ranges->property("activeKeys").value<QJSValue>().property(QString::number(target_id));
+    };
+    CHECK(selected_name() == "f_scaled_jacobian_1");
+    CHECK(render_mode->property("currentIndex").toInt() == 1);
+    CHECK(active_key().toString() == QString("[%1,\"f_scaled_jacobian_1\"]").arg(target_id));
+
+    // 面板已打开时，下一次计算切换到新指标。
+    feature->notifyScalarAttributeDisplayRequested(target_id, "f_edge_ratio_1");
+    pumpEvents();
+    CHECK(panel->isVisible());
+    CHECK(selected_name() == "f_edge_ratio_1");
+    CHECK(active_key().toString() == QString("[%1,\"f_edge_ratio_1\"]").arg(target_id));
+
+    REQUIRE(f.app->setProperty("activeOperation", QVariant::fromValue(f.engine.newObject())));
+    CHECK(active_key().isUndefined());
+    CHECK(attribute_dock->property("shown").toBool());
 }
 
 TEST_CASE("Actual QML synchronizes reversed mesh and geometry visibility across tree refresh", "[QML][visibility]")

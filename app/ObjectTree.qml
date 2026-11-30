@@ -39,6 +39,27 @@ Pane {
         return components.length > 0 ? components[0].component_id : -1
     }
 
+    // 定位结果组件，同步活动对象和树中的选中行。
+    function selectComponent(componentId) {
+        let index = treeModel.findIndexByNodeId(componentId, 1)
+        if (!index.valid) {
+            // 组件可能刚加入模型，增量刷新尚未消费结构通知。
+            treeModel.refresh()
+            index = treeModel.findIndexByNodeId(componentId, 1)
+        }
+        if (!index.valid)
+            return false
+
+        objectTree.makeNodeCurrent(componentId, 1, componentId)
+        treeView.expandToIndex(index)
+        treeView.forceLayout()
+        treeView.selectionModel.setCurrentIndex(index, ItemSelectionModel.ClearAndSelect)
+        const row = treeView.rowAtIndex(index)
+        if (row >= 0)
+            treeView.positionViewAtRow(row, TableView.Contain)
+        return true
+    }
+
     readonly property int _nodeTypeModel: 0
     readonly property int _nodeTypeComponent: 1
     readonly property int _nodeTypeMesh: 2
