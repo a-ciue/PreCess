@@ -27,12 +27,9 @@
 class ModelLayer;
 class UndoStack;
 
-namespace systems::io {
-class ModelIOSystem;
-}
-
 namespace systems::job {
 class JobRunner;
+struct JobOptions;
 struct JobWork;
 }
 
@@ -53,7 +50,7 @@ struct HandlerMetaData {
 /**
  * @brief 功能系统：管理功能插件的注册、注销、调用与事件路由
  *
- * 非单例，由 Session 组合持有。与算法/编辑系统不同，功能在注册后即常驻，
+ * 非单例，由 Session 组合持有。与旧编辑系统不同，功能在注册后即常驻，
  * 可持续响应按键、参数变更与模型事件；并随活动操作切换被反复
  * 进入 activate() / 退出 deactivate()（见 setFeatureActive）。
  */
@@ -63,16 +60,11 @@ public:
     using SystemHandlerPtr = ::systems::SystemHandlerPtr<SystemHandler>; //> 兼容跨 dll 边界析构的智能指针
     static const std::string name; //> 系统唯一名称，用于插件注册时的识别
 
-    /**
-     * @brief 装配功能系统，可借用宿主的模型 IO 系统作为迁移入口
-     * @param io_system 非拥有指针，可空；宿主须保证其存活覆盖功能系统的生命周期
-     */
+    /** @brief 将功能系统装配到宿主模型、事件总线与可选 undo 栈。 */
+    //! @brief 宿主可为正式 execute 配置同步任务；默认使用注入的后台执行器。
     FeatureSystem(ModelLayer& model_layer, core::EventBus& event_bus, UndoStack* undo_stack = nullptr,
-        io::ModelIOSystem* io_system = nullptr);
+        bool synchronous_jobs = false);
     ~FeatureSystem();
-
-    /** @brief 获取宿主注入的模型 IO 系统；未注入时返回空指针。 */
-    io::ModelIOSystem* ioSystem() const noexcept { return io_system_; }
 
     /**
      * @brief 空闲时注册功能：装配上下文 → setup 收集声明 → 载入参数默认值；占用期拒绝
@@ -173,7 +165,6 @@ public:
     void flushDeferredEvents();
 
 private:
-    friend class FeatureIOSystemRegister;
     friend struct FeatureContext;
     friend class UndoContext;
     friend class InteractionContext;
@@ -206,12 +197,14 @@ private:
     std::shared_ptr<systems::job::Job> submitWriteJob(std::string label, const std::string& owner,
         std::function<systems::job::JobWork()> prepare,
         std::optional<std::uint64_t> preview_scope = std::nullopt, bool masked = false);
+    bool shouldRunJobSynchronously(const std::string& owner) const noexcept;
+    std::shared_ptr<systems::job::Job> runSynchronousJob(std::string label,
+        std::function<systems::job::JobWork()> prepare, systems::job::JobOptions options);
+    systems::job::JobRunner* taskRunner() const noexcept;
 
     bool routeKeyEvent(const KeyEvent& event); //> 按键绑定路由，返回事件是否被消费
-    /**
-     * @brief 纯计算任务提交（FeatureContext::runComputeJob 的实现）：无执行器或单槽忙时返回空
-     */
-    std::shared_ptr<systems::job::Job> submitComputeJob(std::string name, systems::job::JobTaskFn task, const std::string& owner);
+    //! @brief 提交计算或只读任务；同步宿主在正式执行边界内完成。
+    std::shared_ptr<systems::job::Job> submitComputeJob(std::string name, systems::job::JobTaskFn task, const std::string& owner, bool masked);
     //! @brief 类型化入口的内部目标捕获与回写装配。
     std::shared_ptr<systems::job::Job> submitCapturedWriteback(std::string label, Index component_id,
         CaptureJobFn capture, WritebackFn write, const std::string& owner, bool masked);
@@ -233,7 +226,6 @@ private:
     ModelLayer* model_layer_; //< 模型层引用，用于装配功能上下文
     core::EventBus* event_bus_; //< 事件总线引用
     UndoStack* undo_stack_ { nullptr }; //< undo 栈引用（可空：无栈时边界退化为仅 flush）
-    io::ModelIOSystem* io_system_ { nullptr }; //< 非拥有的 IO 系统指针，由宿主维护生命周期
     std::unordered_map<std::string, FeatureEntry> entries_; //< 功能条目，key 为功能唯一名称
     std::vector<FeatureNavigationMenu> navigation_menus_;
     std::vector<FeatureNavigationGroup> navigation_groups_;
@@ -246,6 +238,9 @@ private:
     std::function<void()> on_feature_infos_changed_;
     std::function<void()> render_refresh_callback_; //> app 层注入：通知渲染窗口拉取标注并重绘
     systems::job::JobRunner* job_runner_ { nullptr }; //< 全局单槽执行器（Session 注入，不持有）
+    const bool synchronous_jobs_;
+    std::unique_ptr<systems::job::JobRunner> synchronous_runner_;
+    const std::string* executing_owner_ { nullptr }; //!< 当前 execute 的功能身份
     std::vector<std::function<void()>> deferred_events_; //!< 冻结期暂存的事件回调重放闭包
 };
 }

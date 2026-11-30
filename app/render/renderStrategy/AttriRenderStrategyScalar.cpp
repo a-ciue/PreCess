@@ -1,7 +1,10 @@
 #include "AttriRenderStrategyScalar.h"
 #include "AttributeCommon.h"
+#include <algorithm>
 #include <cmath>
 #include <spdlog/spdlog.h>
+#include <string_view>
+#include <vector>
 #include <vtkCellData.h>
 #include <vtkDataArray.h>
 #include <vtkPointData.h>
@@ -11,7 +14,7 @@
 #include <vtkScalarsToColors.h>
 
 namespace {
-// 移除属性类型前缀和分量后缀，只用于颜色表标题显示。
+// 移除属性类型前缀和分量后缀，较长的标题拆成两行。
 std::string scalarBarTitle(const std::string& attr_name)
 {
     std::string title = attr_name;
@@ -31,7 +34,47 @@ std::string scalarBarTitle(const std::string& attr_name)
         if (numeric_suffix)
             title.erase(suffix_pos);
     }
-    return title;
+
+    constexpr size_t line_limit = 16;
+    constexpr size_t separator_radius = 4;
+    constexpr std::string_view separators = "_ \t-./\\:|,;";
+    // 记录 UTF-8 字符边界，换行和省略都按字符截取。
+    std::vector<size_t> offsets;
+    for (size_t offset = 0; offset < title.size(); ++offset) {
+        char& ch = title[offset];
+        if (ch == '\r' || ch == '\n')
+            ch = ' ';
+        if ((static_cast<unsigned char>(ch) & 0xc0) != 0x80)
+            offsets.push_back(offset);
+    }
+    const size_t count = offsets.size();
+    if (count <= line_limit)
+        return title;
+
+    // 在预定断点附近找最近的分隔符，找不到时在预定位置直接拆分。
+    const size_t middle = std::min(count / 2, line_limit);
+    size_t split = middle;
+    size_t distance = separator_radius + 1;
+    for (size_t pos = middle - separator_radius; pos <= std::min(middle + separator_radius, line_limit); ++pos) {
+        const size_t gap = pos < middle ? middle - pos : pos - middle;
+        if (gap < distance && separators.find(title[offsets[pos]]) != std::string_view::npos) {
+            split = pos;
+            distance = gap;
+        }
+    }
+
+    // 分隔标点保留在两行之一，第二行超长时为省略号留出一字符。
+    size_t second = split;
+    const char separator = title[offsets[split]];
+    if (separator == '_' || separator == ' ' || separator == '\t')
+        ++second;
+    else if (distance <= separator_radius && split < line_limit)
+        second = ++split;
+
+    std::string wrapped = title.substr(0, offsets[split]) + '\n';
+    if (count - second <= line_limit)
+        return wrapped.append(title, offsets[second]);
+    return wrapped.append(title, offsets[second], offsets[second + line_limit - 1] - offsets[second]) + "…";
 }
 }
 

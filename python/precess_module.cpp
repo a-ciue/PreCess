@@ -110,7 +110,7 @@ core::ArgObject pythonToArgObject(const core::ArgType& type, py::handle value)
     case ArgTypeEnum::Bool:
         return core::ArgObject::create<ArgTypeEnum::Bool>(value.cast<bool>());
     case ArgTypeEnum::Path:
-        return core::ArgObject::create<ArgTypeEnum::Path>(std::filesystem::path(value.cast<std::string>()));
+        return core::ArgObject::create<ArgTypeEnum::Path>(std::filesystem::u8path(value.cast<std::string>()));
     case ArgTypeEnum::Paths: {
         core::ArgTypeT<ArgTypeEnum::Paths> paths;
         for (const auto& path : value.cast<std::vector<std::string>>())

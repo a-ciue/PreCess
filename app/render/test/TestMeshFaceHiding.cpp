@@ -377,6 +377,35 @@ TEST_CASE("MeshActor consumes completed mesh data through trivial producers")
     CHECK(faceIdValues(face_mapper->GetInput()) == faceIdValues(newer_snapshot->visible_faces));
 }
 
+TEST_CASE("Scalar bar titles wrap within two lines and elide the overflow", "[scalar-bar]")
+{
+    const std::pair<const char*, const char*> titles[] {
+        { "f_long_imported_temperature_field_1", "long_imported\ntemperature_fie…" },
+        { "f_temperature_data_on_solid_boundaries_1", "temperature_data\non_solid_bounda…" },
+        { "f_long surface temperature imported solver result_1", "long surface\ntemperature imp…" },
+        { "f_long-surface-temperature/imported.solver.result_1", "long-surface-\ntemperature/imp…" },
+        { "f_long_temperature_1", "long_temperature" },
+        { "f_longimportedtemperaturefield_1", "longimportedte\nmperaturefield" },
+        { "f_long_abcdefghijklmnopqrstuvwx_1", "long_abcdefghi\njklmnopqrstuvwx" },
+        { "f_abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_1", "abcdefghijklmnop\nqrstuvwxyzABCDE…" },
+        { "f_中文属性abcdefghijklmnopqrstuvwxyz_1", "中文属性abcdefghijk\nlmnopqrstuvwxyz" },
+    };
+    auto mesh = makeAttributeMesh();
+    for (const auto& entry : titles)
+        mesh.face_attributes_[entry.first] = mesh.face_attributes_.at("f_isolation_scalar_1");
+
+    FaceHidingEnv env(std::move(mesh));
+    AttributeOperator op(env.actor.get());
+    vtkNew<vtkScalarBarActor> scalar_bar;
+    AttriRenderStrategyScalar strategy(scalar_bar);
+    for (const auto& [key, title] : titles) {
+        CAPTURE(key);
+        strategy.render(op, key, { });
+        REQUIRE(scalar_bar->GetTitle());
+        CHECK(std::string(scalar_bar->GetTitle()) == title);
+    }
+}
+
 TEST_CASE("MeshActorManager preserves scalar bar across same-generation snapshots and clears it on reload")
 {
     MeshData mesh = makeAttributeMesh();

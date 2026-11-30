@@ -97,9 +97,12 @@ std::any ExtrudeFaceHandler::execute(FeatureContext& ctx)
             [](ComponentOperator& target, TopoDS_Shape& solid, systems::job::ProgressFn report) {
                 target.appendGeometryShape(std::move(solid));
                 report(1.0, "拉伸完成：已将实体追加到源组件。");
-            },
-            true);
-        return std::string(job ? "正在计算拉伸…" : "无法启动拉伸任务（任务忙碌或宿主未配置后台执行器）");
+            });
+        if (!job)
+            return std::string("无法启动拉伸任务（任务忙碌或当前执行条件不满足）");
+        if (systems::job::isTerminal(job->state()))
+            return job;
+        return std::string("正在计算拉伸…");
     } catch (const Standard_Failure& error) {
         const char* detail = error.GetMessageString();
         spdlog::error("ExtrudeFace: {}", detail ? detail : "OpenCASCADE error");
