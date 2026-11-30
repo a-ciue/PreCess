@@ -47,79 +47,64 @@ Pane {
     //! @brief 自身菜单打开期间不响应外部左键清空。
     property bool _menuOpen: false
 
-    // 联动高亮只参与展示和批量命令，树内选择仍由 ItemSelectionModel 维护。
-    property var _viewportComponentIds: []
+    // 选择集合由 ItemSelectionModel 保存。来源只用于区分各入口的清空规则。
+    property bool _selectionFromViewport: false
 
-    function clearViewportHighlight() {
-        viewportSelectionSync.stop()
-        if (_viewportComponentIds.length > 0)
-            _viewportComponentIds = []
+    function clearViewportSelection() {
+        if (_selectionFromViewport)
+            clearRowSelection()
     }
 
     function syncViewportSelection() {
         const viewport = App.registry.renderWindow
-        const selection = viewport ? viewport.selectedIDs : null
-        const ids = selection ? selection.getAsComponentIds() : []
-        const nextIds = Array.from(QModelManager.query.filterExistingComponentIds(ids))
-        const previous = Object.create(null)
-        for (const id of _viewportComponentIds)
-            previous[id] = true
-        const additions = nextIds.filter(id => !previous[id])
-        // 顺序变化不影响高亮，也不触发查找、展开或布局。
-        if (additions.length === 0 && nextIds.length === _viewportComponentIds.length)
+        const selection = viewport && App.selection.selectMode === "Component" ? viewport.selectedIDs : null
+        const componentIds = selection ? QModelManager.query.filterExistingComponentIds(selection.getAsComponentIds()) : []
+        if (componentIds.length === 0) {
+            clearViewportSelection()
+            return
+        }
+
+        const selectionModel = treeView.selectionModel
+        const nextIds = new Set(componentIds)
+        const currentIndexes = Array.from(selectionModel.selectedIndexes)
+        _selectionFromViewport = true
+        // 选择范围相同或只是顺序变化时，不发出新的行选择信号。
+        if (nextIds.size === currentIndexes.length && currentIndexes.every(index =>
+                treeModel.data(index, TreeModel.NodeTypeRole) === _nodeTypeComponent
+                && nextIds.has(treeModel.data(index, TreeModel.NodeIdRole))))
             return
 
-        _viewportComponentIds = nextIds
-        if (additions.length === 0)
-            return
-
-        let indexes = Array.from(treeModel.findComponentIndexes(additions))
+        const ids = Array.from(nextIds)
+        let indexes = Array.from(treeModel.findComponentIndexes(ids))
         if (indexes.some(index => !index.valid)) {
             // 模型通知按 50ms 合并，已可拾取的组件可能尚未进入对象树。
             treeModel.refresh()
-            indexes = Array.from(treeModel.findComponentIndexes(additions))
+            indexes = Array.from(treeModel.findComponentIndexes(ids))
         }
 
-        const expandedModels = new Set()
-        let target = null
+        // 视口通知已在 GUI 线程；同步应用选择，保留键盘导航位置和焦点。
+        selectionModel.clearSelection()
         for (const index of indexes) {
-            if (!index.valid)
-                continue
-            const modelRow = index.parent.row
-            if (!expandedModels.has(modelRow)) {
-                expandedModels.add(modelRow)
-                treeView.expandToIndex(index)
-            }
-            target = index
+            if (index.valid)
+                selectionModel.select(index, ItemSelectionModel.Select)
         }
-        if (target) {
-            treeView.forceLayout()
-            treeView.positionViewAtIndex(target, TableView.Contain)
-        }
-    }
-
-    Timer {
-        id: viewportSelectionSync
-        interval: 0
-        // 只应用最新快照，避免被替换的选择展开节点或滚动视图。
-        onTriggered: objectTree.syncViewportSelection()
     }
 
     Connections {
         target: App.registry.renderWindow
-        function onSelectedChanged() { viewportSelectionSync.restart() }
+        function onSelectedChanged() { objectTree.syncViewportSelection() }
     }
 
     Connections {
         target: App.registry
-        function onRenderWindowChanged() { viewportSelectionSync.restart() }
+        function onRenderWindowChanged() { objectTree.syncViewportSelection() }
     }
 
     Connections {
         target: App.selection
         function onSelectModeChanged() {
             if (App.selection.selectMode !== "Component")
-                objectTree.clearViewportHighlight()
+                objectTree.clearViewportSelection()
         }
     }
 
@@ -134,12 +119,13 @@ Pane {
 
     // 清空行选择，保留导航位置与活动对象。
     function clearRowSelection() {
+        _selectionFromViewport = false
         treeView.selectionModel.clearSelection()
     }
 
     // 清空行选择与导航位置（undo/redo 等全量重置）。
     function resetSelection() {
-        clearViewportHighlight()
+        _selectionFromViewport = false
         treeView.selectionModel.clear()
     }
 
@@ -171,16 +157,12 @@ Pane {
         }
     }
 
-    // 左键选择入口：单行替换选中；显式左键再次点击已选中行时取消。
-    function selectRow(index, toggle = false) {
+    // 树内选行总是替换为一项，重复点击也保持选中。
+    function selectRow(index) {
         if (!index || !index.valid)
             return
-        clearViewportHighlight()
+        _selectionFromViewport = false
         treeView.forceActiveFocus()
-        if (toggle && treeView.selectionModel.isSelected(index)) {
-            clearRowSelection()
-            return
-        }
         treeView.selectionModel.setCurrentIndex(index, ItemSelectionModel.ClearAndSelect)
     }
 
@@ -199,20 +181,16 @@ Pane {
         }
     }
 
-    // 右键位置只决定弹出位置，菜单目标取打开时已经生效的选择。
-    function openContextMenu() {
-        const target = selectedTarget()
-        if (target) {
-            if (target.depth <= 2) {
-                nodeContextMenu.target = target
-                nodeContextMenu.popup()
-            } else {
-                deepContextMenu.popup()
-            }
-        } else if (_viewportComponentIds.length > 0) {
-            viewportBatchMenu.popup()
-        } else {
+    // 沿用基线入口，只有右键点中当前唯一选中的行时才提供单行命令。
+    function openContextMenu(index) {
+        const target = treeView.selectionModel.isSelected(index) ? selectedTarget() : null
+        if (!target) {
             blankContextMenu.popup()
+        } else if (target.depth <= 2) {
+            nodeContextMenu.target = target
+            nodeContextMenu.popup()
+        } else {
+            deepContextMenu.popup()
         }
     }
 
@@ -222,11 +200,9 @@ Pane {
         return objectTree.contains(objectTree.mapFromGlobal(x, y))
     }
 
-    // 应用级左键按下：点击对象树外部时清空行选择，活动对象保持不变。
+    // 点击对象树外部只清空手动选行，视口联动由视口通知更新。
     function handleGlobalLeftPress(x, y) {
-        if (_menuOpen)
-            return
-        if (!objectTree.containsGlobalPoint(x, y))
+        if (!_menuOpen && !_selectionFromViewport && !objectTree.containsGlobalPoint(x, y))
             objectTree.clearRowSelection()
     }
 
@@ -373,9 +349,6 @@ Pane {
         delegate: TreeViewDelegate {
             id: viewDelegate
             height: _rowHeight
-            readonly property bool viewportHighlighted:
-                depth === 1 && objectTree._viewportComponentIds.includes(model.nodeId)
-            readonly property bool rowHighlighted: selected || viewportHighlighted
 
             readonly property real _padding: 6
             readonly property real _rowHeight: 22
@@ -396,7 +369,7 @@ Pane {
                 color: viewDelegate.selected ? Theme.primaryTint
                      : viewDelegate.hovered ? Theme.hoverOverlay
                      : "transparent"
-                border.width: viewDelegate.rowHighlighted ? 1 : 0
+                border.width: viewDelegate.selected ? 1 : 0
                 border.color: Theme.primary
 
                 // 导航 current 与 selection 分离：当前行用左侧强调条标记。
@@ -523,17 +496,19 @@ Pane {
                 cursorShape: treeMouseArea._overEye ? Qt.PointingHandCursor : Qt.ArrowCursor
 
                 onClicked: (mouse) => {
-                    if (mouse.button === Qt.RightButton) {
-                        objectTree.openContextMenu()
-                        return
-                    }
                     if (treeMouseArea._overEye) {
+                        if (mouse.button === Qt.RightButton)
+                            return
                         let idx = treeModel.findIndexByNodeId(viewDelegate.model.nodeId, viewDelegate.depth)
                         let newVis = viewDelegate.model.visibilityState !== Qt.Checked
                         treeModel.requestVisibility(idx, newVis)
                         return
                     }
-                    objectTree.selectRow(treeView.index(viewDelegate.row, 0), true)
+                    const index = treeView.index(viewDelegate.row, 0)
+                    if (mouse.button === Qt.RightButton)
+                        objectTree.openContextMenu(index)
+                    else
+                        objectTree.selectRow(index)
                 }
             }
         }
@@ -604,7 +579,7 @@ Pane {
         }
     }
 
-    // 空白区左键清除选中，右键与行区域共用同一入口。
+    // 空白区左键清除选中，右键提供全局展开和折叠。
     MouseArea {
         anchors.left: treeView.left
         anchors.right: treeView.right
@@ -614,7 +589,7 @@ Pane {
 
         onClicked: (mouse) => {
             if (mouse.button === Qt.RightButton)
-                objectTree.openContextMenu()
+                blankContextMenu.popup()
             else
                 objectTree.clearRowSelection()
         }
@@ -710,41 +685,6 @@ Pane {
         MenuItem {
             text: qsTr("功能开发中")
             enabled: false
-        }
-    }
-
-    AppMenu {
-        id: viewportBatchMenu
-        objectName: "viewportBatchMenu"
-        property var componentIds: []
-
-        onAboutToShow: componentIds = objectTree._viewportComponentIds.slice()
-        onOpened: objectTree._menuOpen = true
-        onClosed: objectTree.notifyMenuClosed()
-
-        MenuItem {
-            text: "隐藏"
-            onTriggered: objectTree.setComponentsVisible(viewportBatchMenu.componentIds, false)
-        }
-
-        MenuItem {
-            text: "隔离"
-            onTriggered: objectTree.isolateSelection(viewportBatchMenu.componentIds)
-        }
-
-        MenuItem {
-            text: "显示"
-            onTriggered: objectTree.setComponentsVisible(viewportBatchMenu.componentIds, true)
-        }
-
-        MenuSeparator {}
-
-        MenuItem {
-            objectName: "viewportBatchDeleteAction"
-            text: viewportBatchMenu.componentIds.length === 1
-                  ? qsTr("删除 %1").arg(QModelManager.query.getComponentName(viewportBatchMenu.componentIds[0]))
-                  : qsTr("删除 %1 个所选组件").arg(viewportBatchMenu.componentIds.length)
-            onTriggered: objectTree.deleteComponents(viewportBatchMenu.componentIds)
         }
     }
 
@@ -849,20 +789,9 @@ Pane {
         return depth
     }
 
-    function deleteComponents(ids) {
-        const liveIds = QModelManager.query.filterExistingComponentIds(ids)
-        if (liveIds.length === 0)
-            return false
-        QModelManager.removeComponents(liveIds)
-        return true
-    }
-
-    // 快照待同步时，Delete 不能使用上一组高亮或原来的单选。
     function deleteSelectedNode() {
-        if (viewportSelectionSync.running)
-            return false
         const target = selectedTarget()
-        return target ? deleteNode(target) : deleteComponents(_viewportComponentIds)
+        return target ? deleteNode(target) : false
     }
 
     function hideAllNodes() {
@@ -925,6 +854,6 @@ Pane {
     Component.onCompleted: {
         App.registry.treeModel = treeModel
         App.registry.objectTree = objectTree
-        viewportSelectionSync.restart()
+        syncViewportSelection()
     }
 }
