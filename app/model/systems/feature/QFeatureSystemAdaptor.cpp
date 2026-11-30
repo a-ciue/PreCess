@@ -71,8 +71,15 @@ QVariant anyToQVariant(const std::any& value)
     if (!value.has_value())
         return {};
 
-    if (value.type() == typeid(std::shared_ptr<systems::job::Job>))
-        return QVariantMap { { "submitted", static_cast<bool>(std::any_cast<const std::shared_ptr<systems::job::Job>&>(value)) } };
+    if (const auto* result = std::any_cast<std::shared_ptr<systems::job::Job>>(&value)) {
+        const auto& job = *result;
+        if (!job)
+            return QVariantMap { { "submitted", false } };
+        const auto state = job->state();
+        if (state == systems::job::JobState::Done)
+            return {};
+        return QVariantMap { { "submitted", !systems::job::isTerminal(state) } };
+    }
 
     if (value.type() == typeid(std::string))
         return QString::fromStdString(std::any_cast<std::string>(value));

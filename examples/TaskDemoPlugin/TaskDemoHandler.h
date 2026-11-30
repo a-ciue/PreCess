@@ -1,6 +1,6 @@
 /**
  * @file TaskDemoHandler.h
- * @brief 任务演示功能：计算任务、影子组件任务与回写任务范式示例
+ * @brief 演示无回写任务、影子组件修改和类型化回写
  */
 #pragma once
 #include "FeatureHandler.h"
@@ -9,13 +9,11 @@ namespace systems::feature {
 /**
  * @brief 任务演示：execute 按参数选择三类任务
  *
- * - 模式 0（纯计算任务 ctx.runComputeJob）：10 段×200ms 心跳，不写模型、不遮罩，用户可继续只读交互与参数更新；
- * - 模式 1（影子组件任务 ctx.runComponentJob）：5 段×200ms 心跳后向目标组件影子加一点——
- *   忙碌遮罩盖下、提交进 undo（可撤销），红叉于下次心跳中止（影子丢弃、模型零变化）。
- * - 模式 2（回写任务 ctx.runWritebackJob）：3 段×200ms 心跳后向目标组件加一点——
- *   不遮罩，仍占用模型写权；GUI 回写由框架提供写面并纳入 undo。
+ * - 模式 0 用 ctx.runJob 演示只读任务。任务上报进度，用户仍可浏览界面和调整参数。
+ * - 模式 1 用 ctx.runComponentJob 在影子组件中添加一个点。任务显示忙碌遮罩，提交后可撤销。
+ * - 模式 2 用 ctx.runWritebackJob 计算新点并在宿主线程回写。显式选择 StatusOnly，仅在状态栏显示进度，提交后可撤销。
  *
- * 每次 report 即心跳（取消检查点）；无心跳的任务不可中断（诚实语义）。
+ * 计算期间每次调用 report 都会检查取消请求，框架在提交前再次检查。
  */
 class TaskDemoHandler : public FeatureHandler {
 public:

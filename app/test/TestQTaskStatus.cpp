@@ -65,7 +65,7 @@ TEST_CASE("Shared task status keeps cancellation and busy state until GUI comple
     completion();
     REQUIRE(finished == 1);
 }
-TEST_CASE("Masked typed feature keeps progress and GUI events available until writeback", "[QTaskStatus][FeatureSystem]")
+TEST_CASE("Default writeback overlay keeps progress and GUI events available", "[QTaskStatus][FeatureSystem]")
 {
     ensureApplication();
     class Feature final : public systems::feature::FeatureHandler {
@@ -81,7 +81,7 @@ TEST_CASE("Masked typed feature keeps progress and GUI events available until wr
                     input.front()[0] *= 2;
                     return std::move(input); }, [](ComponentOperator& op, auto& result, ProgressFn report) {
                     op.editableMesh(MeshEditKind::NonTopology).vertex_positions_ = std::move(result);
-                    report(1.0, "安装完成"); }, true);
+                    report(1.0, "安装完成"); });
             return { };
         }
     };

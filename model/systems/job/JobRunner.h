@@ -26,6 +26,7 @@ struct JobOptions {
     bool masked { false };
     bool prepare_command { false }; //!< 准备输入前回滚旧预览
     bool continue_operation { false }; //!< Feature 正式回写接续当前 execute 捕获
+    bool run_on_owner_thread { false }; //!< 由宿主选择同步调度，计算段保持只读
 };
 /**
  * @brief 所属线程管理一个在飞任务；worker 不等待 GUI。
@@ -34,7 +35,9 @@ struct JobOptions {
  */
 class JobRunner {
 public:
-    /** @brief 构造即绑定模型宿主与所属线程分发器；同步宿主无需执行器。 */
+    //! @brief 绑定模型宿主，同步执行且无需分发器。
+    JobRunner(ModelLayer& model, UndoStack* stack);
+    //! @brief 绑定模型宿主与异步任务的所属线程分发器。
     JobRunner(ModelLayer& model, UndoStack* stack, std::function<void(std::function<void()>)> dispatcher);
     ~JobRunner();
     JobRunner(const JobRunner&) = delete;

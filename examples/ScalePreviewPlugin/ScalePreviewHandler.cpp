@@ -126,8 +126,7 @@ std::any ScalePreviewHandler::execute(FeatureContext& ctx)
         [](ComponentOperator& op, PreviewPositions& out, systems::job::ProgressFn report) {
             op.editableMesh(MeshEditKind::NonTopology).vertex_positions_ = std::move(out);
             report(1.0, "缩放完成");
-        },
-        true);
+        });
     if (!job)
         spdlog::warn("ScalePreview: direct scale rejected (job channel unavailable or target missing)");
     return { };
@@ -183,15 +182,13 @@ void ScalePreviewHandler::submitPreviewJob(FeatureContext& ctx)
             return PreviewResult { std::move(out), factor }; }, [this, state](ComponentOperator& op, PreviewResult& result, systems::job::ProgressFn report) {
             // 框架保证 handler、目标与发布时的预览身份，取消后不触达回写。
             writePreview(*state, result, op);
-            report(1.0, "缩放预览已更新"); });
+            report(1.0, "缩放预览已更新"); }, JobPresentation::StatusOnly);
     if (job) {
         preview_job_ = std::move(job);
         spdlog::debug("ScalePreview: preview job submitted");
     } else {
-        // 框架契约：单槽忙或执行器未注入 → 直接丢弃（FeatureContext::runComputeJob 契约原文
-        // "发布方按设计直接丢弃"）。不在 GUI 线程补算：那绕过任务系统的进度/取消/提交门
-        // 管辖，且占槽任务必开软冻结窗——补算的写入必被写闸拒绝（异常反噬事件回调链）。
-        // 会话与 base 保留：槽空后的下一笔因子变更自然接上正常路径
+        // runWritebackJob 拒绝时丢弃本次计算请求，保留预览会话和原始坐标。
+        // 执行器空闲或装配完成后，下次因子变更再提交任务。
         spdlog::warn("ScalePreview: preview discarded (job channel unavailable: runner missing or slot busy)");
     }
 }

@@ -14,14 +14,19 @@ struct JobRunner::ModelOperation {
     std::unique_ptr<ModelLayer::WriteOperation> lease;
     std::optional<UndoStack::Capture> capture;
 };
-JobRunner::JobRunner(ModelLayer& model, UndoStack* stack, std::function<void(std::function<void()>)> dispatcher)
-    : dispatcher_(std::move(dispatcher))
-    , model_(model)
+JobRunner::JobRunner(ModelLayer& model, UndoStack* stack)
+    : model_(model)
     , stack_(stack)
 {
     model_.assertOwnerThread();
-    if (!dispatcher_)
+}
+
+JobRunner::JobRunner(ModelLayer& model, UndoStack* stack, std::function<void(std::function<void()>)> dispatcher)
+    : JobRunner(model, stack)
+{
+    if (!dispatcher)
         throw std::runtime_error("JobRunner: requires an owner-thread dispatcher");
+    dispatcher_ = std::move(dispatcher);
 }
 JobRunner::~JobRunner()
 {
@@ -66,10 +71,12 @@ std::shared_ptr<Job> JobRunner::run(std::string name, JobPrepareFn prepare,
         }
         job->task = std::move(work.task);
         job->commit = std::move(work.commit);
-        if (work.inline_compute) {
+        if (!dispatcher_ || options.run_on_owner_thread || work.inline_compute) {
             notifyLifecycle(on_started_, *job);
-            {
+            if (work.inline_compute) {
                 ModelLayer::WritePrivilege privilege(model_, operation_->lease.get());
+                compute(job);
+            } else {
                 compute(job);
             }
             completing_ = false;

@@ -172,12 +172,11 @@ FeatureSystem::FeatureEntry::FeatureEntry(FeatureSystem& system, const HandlerMe
 {
 }
 
-FeatureSystem::FeatureSystem(ModelLayer& model_layer, core::EventBus& event_bus, UndoStack* undo_stack,
-    io::ModelIOSystem* io_system)
+FeatureSystem::FeatureSystem(ModelLayer& model_layer, core::EventBus& event_bus, UndoStack* undo_stack, bool synchronous_jobs)
     : model_layer_(&model_layer)
     , event_bus_(&event_bus)
     , undo_stack_(undo_stack)
-    , io_system_(io_system)
+    , synchronous_jobs_(synchronous_jobs)
 {
     on_feature_infos_changed_ = []() { };
 }
@@ -216,8 +215,8 @@ FeatureSystem::~FeatureSystem()
 
 void FeatureSystem::cancelPendingJobs(const std::string& owner)
 {
-    if (!owner.empty() && job_runner_)
-        if (auto job = job_runner_->currentJob(); job && job->owner() == owner)
+    if (auto* runner = taskRunner(); !owner.empty() && runner)
+        if (auto job = runner->currentJob(); job && job->owner() == owner)
             job->cancel();
 }
 
@@ -340,9 +339,21 @@ std::any FeatureSystem::invoke(const std::string& unique_name)
     // 自己的 execute 使用并在收尾吸收预览；其他正式操作开边界即撤销
     ModelScope scope(*model_layer_, undo_stack_, entry.info.display_name,
         ModelScope::Kind::Execute, unique_name);
+    struct ExecuteOwnerScope {
+        const std::string*& current;
+        const std::string* previous;
+        ~ExecuteOwnerScope() { current = previous; }
+    } execute_owner { executing_owner_, std::exchange(executing_owner_, &it->first) };
     const auto previous_job = job_runner_ ? job_runner_->currentJob() : nullptr;
     try {
-        return entry.handler->execute(entry.context);
+        auto result = entry.handler->execute(entry.context);
+        // 无状态栏的原生调用维持同步失败抛异常的约定。
+        if (synchronous_jobs_ && !job_runner_) {
+            const auto* job = std::any_cast<std::shared_ptr<systems::job::Job>>(&result);
+            if (job && *job && (*job)->state() == systems::job::JobState::Failed)
+                throw std::runtime_error((*job)->error());
+        }
+        return result;
     } catch (...) {
         if (job_runner_)
             if (auto job = job_runner_->currentJob(); job && job != previous_job && job->owner() == unique_name)
@@ -514,6 +525,28 @@ void FeatureSystem::setJobRunner(systems::job::JobRunner* runner)
     job_runner_ = runner;
 }
 
+bool FeatureSystem::shouldRunJobSynchronously(const std::string& owner) const noexcept
+{
+    return synchronous_jobs_ && executing_owner_ && *executing_owner_ == owner && undo_stack_
+        && undo_stack_->inOperation() && !undo_stack_->inPreviewCallback();
+}
+
+systems::job::JobRunner* FeatureSystem::taskRunner() const noexcept
+{
+    return job_runner_ ? job_runner_ : synchronous_runner_.get();
+}
+
+std::shared_ptr<systems::job::Job> FeatureSystem::runSynchronousJob(std::string label,
+    std::function<systems::job::JobWork()> prepare, systems::job::JobOptions options)
+{
+    if (!taskRunner()) {
+        synchronous_runner_ = std::make_unique<systems::job::JobRunner>(*model_layer_, undo_stack_);
+        synchronous_runner_->setOnFinished([this](systems::job::Job&) { flushDeferredEvents(); });
+    }
+    options.run_on_owner_thread = true;
+    return taskRunner()->run(std::move(label), std::move(prepare), std::move(options));
+}
+
 std::shared_ptr<systems::job::Job> FeatureSystem::submitWriteJob(std::string label, const std::string& owner,
     std::function<systems::job::JobWork()> prepare, std::optional<std::uint64_t> preview_scope, bool masked)
 {
@@ -534,11 +567,14 @@ std::shared_ptr<systems::job::Job> FeatureSystem::submitWriteJob(std::string lab
 }
 
 std::shared_ptr<systems::job::Job> FeatureSystem::submitComputeJob(std::string name,
-    systems::job::JobTaskFn task, const std::string& owner)
+    systems::job::JobTaskFn task, const std::string& owner, bool masked)
 {
+    auto prepare = [task = std::move(task)]() mutable { return systems::job::JobWork { std::move(task), { } }; };
+    if (shouldRunJobSynchronously(owner))
+        return runSynchronousJob(std::move(name), std::move(prepare), { owner, masked });
     if (!job_runner_)
         return nullptr;
-    return job_runner_->run(std::move(name), [task = std::move(task)]() mutable { return systems::job::JobWork { std::move(task), { } }; }, { owner });
+    return job_runner_->run(std::move(name), std::move(prepare), { owner, masked });
 }
 
 std::shared_ptr<systems::job::Job> FeatureSystem::submitCapturedWriteback(std::string label,
@@ -568,9 +604,14 @@ std::shared_ptr<systems::job::Job> FeatureSystem::submitCapturedWriteback(std::s
             preview_scope = id;
         }
     }
-    return submitWriteJob(std::move(label), owner, [this, capture = std::move(capture), write = std::move(write)] {
+    auto prepare = [this, capture = std::move(capture), write = std::move(write)] {
         // 已占用且无写授权；插件捕获误写在模型底层拒绝。
-        return systems::job::JobWork { capture(*model_layer_), [this, write](systems::job::ProgressFn report) { write(*model_layer_, std::move(report)); } }; }, preview_scope, masked);
+        return systems::job::JobWork { capture(*model_layer_), [this, write](systems::job::ProgressFn report) { write(*model_layer_, std::move(report)); } };
+    };
+    // 同步回写沿用当前 execute，后台回写才需要重开提交边界。
+    if (shouldRunJobSynchronously(owner))
+        return runSynchronousJob(std::move(label), std::move(prepare), { .owner = owner, .masked = masked, .continue_operation = true });
+    return submitWriteJob(std::move(label), owner, std::move(prepare), preview_scope, masked);
 }
 
 std::shared_ptr<systems::job::Job> FeatureSystem::submitComponentJob(std::string label, Index component_id,
@@ -592,9 +633,10 @@ std::shared_ptr<systems::job::Job> FeatureSystem::submitComponentJob(std::string
 
 bool FeatureSystem::deferCleanup(std::function<void()> cleanup)
 {
-    if (!job_runner_)
+    auto* runner = taskRunner();
+    if (!runner)
         return false;
-    return job_runner_->deferUntilFinished([lifetime = std::weak_ptr<int>(lifetime_), cleanup = std::move(cleanup)] {
+    return runner->deferUntilFinished([lifetime = std::weak_ptr<int>(lifetime_), cleanup = std::move(cleanup)] {
         if (!lifetime.expired())
             cleanup();
     });

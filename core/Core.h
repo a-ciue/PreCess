@@ -1,10 +1,20 @@
 #ifndef CORE_H
 #define CORE_H
 #include <array>
+#include <filesystem>
 #include <map>
 #include <memory>
 #include <string>
 #include <vector>
+
+namespace core {
+//! @brief 返回供日志、显示或 UTF-8 文件名接口使用的路径文本。
+inline std::string pathUtf8(const std::filesystem::path& path)
+{
+    const auto utf8 = path.u8string();
+    return { reinterpret_cast<const char*>(utf8.data()), utf8.size() };
+}
+}
 
 enum class GeometryRenderStyle {
     SurfaceWithEdges,
