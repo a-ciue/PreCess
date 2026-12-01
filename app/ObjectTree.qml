@@ -49,8 +49,11 @@ Pane {
 
     // 选择集合由 ItemSelectionModel 保存。来源只用于区分各入口的清空规则。
     property bool _selectionFromViewport: false
+    // 手动点树会替换高亮行，但不改变上一次视口拾取的组件。
+    property var _previousViewportIds: new Set()
 
     function clearViewportSelection() {
+        _previousViewportIds.clear()
         if (_selectionFromViewport)
             clearRowSelection()
     }
@@ -64,29 +67,40 @@ Pane {
             return
         }
 
-        const selectionModel = treeView.selectionModel
-        const nextIds = new Set(componentIds)
-        const currentIndexes = Array.from(selectionModel.selectedIndexes)
-        _selectionFromViewport = true
-        // 选择范围相同或只是顺序变化时，不发出新的行选择信号。
-        if (nextIds.size === currentIndexes.length && currentIndexes.every(index =>
-                treeModel.data(index, TreeModel.NodeTypeRole) === _nodeTypeComponent
-                && nextIds.has(treeModel.data(index, TreeModel.NodeIdRole))))
-            return
-
-        const ids = Array.from(nextIds)
-        let indexes = Array.from(treeModel.findComponentIndexes(ids))
+        let indexes = Array.from(treeModel.findComponentIndexes(componentIds))
         if (indexes.some(index => !index.valid)) {
             // 模型通知按 50ms 合并，已可拾取的组件可能尚未进入对象树。
             treeModel.refresh()
-            indexes = Array.from(treeModel.findComponentIndexes(ids))
+            indexes = Array.from(treeModel.findComponentIndexes(componentIds)).filter(index => index.valid)
         }
 
-        // 视口通知已在 GUI 线程；同步应用选择，保留键盘导航位置和焦点。
-        selectionModel.clearSelection()
+        const nextIds = new Set()
+        let target = null
+        let targetId = Infinity
         for (const index of indexes) {
-            if (index.valid)
+            const id = treeModel.data(index, TreeModel.NodeIdRole)
+            nextIds.add(id)
+            // 一次框选新增多个组件时，用最小 ID 决定定位行，与快照顺序无关。
+            if (!_previousViewportIds.has(id) && id < targetId) {
+                target = index
+                targetId = id
+            }
+        }
+        _previousViewportIds = nextIds
+
+        const selectionModel = treeView.selectionModel
+        _selectionFromViewport = true
+        if (selectionModel.selectedIndexes.length !== nextIds.size
+                || indexes.some(index => !selectionModel.isSelected(index))) {
+            selectionModel.clearSelection()
+            for (const index of indexes)
                 selectionModel.select(index, ItemSelectionModel.Select)
+        }
+
+        if (target) {
+            treeView.expandToIndex(target)
+            treeView.forceLayout()
+            treeView.positionViewAtIndex(target, TableView.Contain)
         }
     }
 
@@ -97,7 +111,10 @@ Pane {
 
     Connections {
         target: App.registry
-        function onRenderWindowChanged() { objectTree.syncViewportSelection() }
+        function onRenderWindowChanged() {
+            objectTree._previousViewportIds.clear()
+            objectTree.syncViewportSelection()
+        }
     }
 
     Connections {

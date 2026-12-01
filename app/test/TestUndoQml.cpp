@@ -2385,6 +2385,11 @@ QtObject {
         REQUIRE(QMetaObject::invokeMethod(view, "rowAtIndex", Q_RETURN_ARG(int, row), Q_ARG(QModelIndex, index)));
         return row;
     }
+    bool isRowVisible(const QModelIndex& index) const
+    {
+        const int row = rowOf(index);
+        return row >= 0 && row >= view->property("topRow").toInt() && row <= view->property("bottomRow").toInt();
+    }
     QQuickItem* delegateAt(const QModelIndex& index) const
     {
         QQuickItem* delegate = nullptr;
@@ -2449,6 +2454,17 @@ TEST_CASE("Actual QML mirrors a viewport pick to the exact selected tree row", "
     CHECK(f.host.activeFocusItem() == &keyboard_target);
     CHECK(f.qml.selection_state->property("activeModelId").toInt() == first_model);
     CHECK(f.qml.selection_state->property("activeComponentId").toInt() == components[0]);
+
+    // 视口从空选区拾取时，即使树里已经手动选了同一行也要定位。
+    f.publish(ElementEnum::Component, {});
+    f.clickRow(picked);
+    REQUIRE(QMetaObject::invokeMethod(f.view, "collapseRecursively", Q_ARG(int, f.rowOf(picked.parent()))));
+    f.settle();
+    REQUIRE(f.rowOf(picked) == -1);
+    f.publish(ElementEnum::Component, { picked_id });
+    REQUIRE(waitForCondition([&] { return f.isRowVisible(picked); }));
+    CHECK(f.selection->selectedIndexes() == QModelIndexList { picked });
+    CHECK(f.selection->currentIndex() == picked);
 }
 
 TEST_CASE("Actual QML selects a viewport pick before the scheduled tree refresh", "[QML][tree][viewport-selection]")
@@ -2465,7 +2481,8 @@ TEST_CASE("Actual QML selects a viewport pick before the scheduled tree refresh"
     REQUIRE(index.isValid());
     CHECK(f.selection->selectedIndexes() == QModelIndexList { index });
     f.settle();
-    CHECK(f.rowOf(index) == -1);
+    CHECK(f.rowOf(index) >= 0);
+    CHECK(f.isRowVisible(index));
 }
 
 TEST_CASE("Actual QML clears object tree selection by its source", "[QML][tree][viewport-selection]")
@@ -2507,7 +2524,7 @@ TEST_CASE("Actual QML clears object tree selection by its source", "[QML][tree][
     CHECK_FALSE(f.selection->hasSelection());
 }
 
-TEST_CASE("Actual QML keeps viewport multi-selection in place", "[QML][tree][viewport-selection]")
+TEST_CASE("Actual QML locates only additions between viewport component snapshots", "[QML][tree][viewport-selection]")
 {
     application();
     ViewportTreeFixture f;
@@ -2525,29 +2542,54 @@ TEST_CASE("Actual QML keeps viewport multi-selection in place", "[QML][tree][vie
     const auto far = f.componentIndex(far_id);
     REQUIRE(f.rowOf(near) == -1);
     REQUIRE(f.rowOf(far) == -1);
-    const auto scroll = f.view->property("contentY").toReal();
+    const auto initial_scroll = f.view->property("contentY").toReal();
 
-    f.publish(ElementEnum::Component, { near_id, -1, far_id, 1000000 });
+    // 同一批新增项换序，定位仍由最小的新增 ID 决定。
+    REQUIRE(near_id < far_id);
+    for (const auto& batch : { QList<Index> { near_id, far_id }, QList<Index> { far_id, near_id } }) {
+        f.publish(ElementEnum::Component, batch);
+        REQUIRE(waitForCondition([&] { return f.isRowVisible(near); }));
+        CHECK(f.selection->isSelected(far));
+        CHECK(f.rowOf(far) == -1);
+        f.publish(ElementEnum::Component, {});
+    }
+
+    f.publish(ElementEnum::Component, { near_id });
+    const QList<Index> both { far_id, near_id, -1, 1000000 };
+    f.publish(ElementEnum::Component, both);
+    REQUIRE(waitForCondition([&] { return f.isRowVisible(far); }));
     REQUIRE(f.selection->selectedIndexes().size() == 2);
     CHECK(f.selection->isSelected(near));
     CHECK(f.selection->isSelected(far));
-    CHECK_FALSE(f.selection->currentIndex().isValid());
-    f.settle();
-    CHECK(f.rowOf(near) == -1);
-    CHECK(f.rowOf(far) == -1);
-    CHECK(f.view->property("contentY").toReal() == scroll);
 
+    // 手动折叠 Far 并滚回 Near，只有下次新增才能再次展开 Far。
+    REQUIRE(QMetaObject::invokeMethod(f.view, "collapseRecursively", Q_ARG(int, f.rowOf(far.parent()))));
+    f.settle();
+    REQUIRE(f.view->setProperty("contentY", initial_scroll));
+    f.settle();
+    REQUIRE(f.isRowVisible(near));
+    const auto check_view = [&] {
+        f.settle();
+        CHECK(f.rowOf(far) == -1);
+        CHECK(f.view->property("contentY").toReal() == initial_scroll);
+    };
     int selection_changes = 0;
     QObject signal_context;
     QObject::connect(f.selection, &QItemSelectionModel::selectionChanged, &signal_context, [&] { ++selection_changes; });
+    f.publish(ElementEnum::Component, both);
     f.publish(ElementEnum::Component, { near_id, far_id });
-    f.publish(ElementEnum::Component, { far_id, near_id });
+    check_view();
     CHECK(selection_changes == 0);
+
+    // 手动选 Near 只改变树的高亮，视口随后取消 Near 依然是纯减选。
+    f.clickRow(near);
     f.publish(ElementEnum::Component, { far_id });
     CHECK(f.selection->selectedIndexes() == QModelIndexList { far });
-    f.settle();
-    CHECK(f.rowOf(far) == -1);
-    CHECK(f.view->property("contentY").toReal() == scroll);
+    CHECK(f.selection->currentIndex() == near);
+    check_view();
+    f.publish(ElementEnum::Component, {});
+    CHECK_FALSE(f.selection->hasSelection());
+    check_view();
 }
 
 TEST_CASE("Actual QML permits only single-row commands for viewport selection", "[QML][tree][viewport-selection]")
