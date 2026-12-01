@@ -261,6 +261,8 @@ Public 成员函数</h2></td></tr>
 <tr class="memitem:a40b5d4de0d714fc26e512163f8ba9239" id="r_a40b5d4de0d714fc26e512163f8ba9239"><td class="memItemLeft" align="right" valign="top">Q_INVOKABLE bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a40b5d4de0d714fc26e512163f8ba9239">requestVisibility</a> (const QModelIndex &amp;idx, bool visible)</td></tr>
 <tr class="memdesc:a40b5d4de0d714fc26e512163f8ba9239"><td class="mdescLeft">&#160;</td><td class="mdescRight">只发送节点显隐意图；展示状态由管线回传后更新。  <br /></td></tr>
 <tr class="memitem:a856e0a0770784805a92c4c2ec1ead38a" id="r_a856e0a0770784805a92c4c2ec1ead38a"><td class="memItemLeft" align="right" valign="top">Q_INVOKABLE QModelIndex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a856e0a0770784805a92c4c2ec1ead38a">findIndexByNodeId</a> (int nodeId, int depth) const</td></tr>
+<tr class="memitem:a283f68b1d45c440649a098e427b2569d" id="r_a283f68b1d45c440649a098e427b2569d"><td class="memItemLeft" align="right" valign="top">Q_INVOKABLE QVariantList&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a283f68b1d45c440649a098e427b2569d">findComponentIndexes</a> (const QList&lt; int &gt; &amp;componentIds) const</td></tr>
+<tr class="memdesc:a283f68b1d45c440649a098e427b2569d"><td class="mdescLeft">&#160;</td><td class="mdescRight">按输入顺序批量查找组件行，未入树的组件返回无效索引。  <br /></td></tr>
 <tr class="memitem:a2c9782f149c519f64c6159f549b9ecfe" id="r_a2c9782f149c519f64c6159f549b9ecfe"><td class="memItemLeft" align="right" valign="top">Q_INVOKABLE void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c9782f149c519f64c6159f549b9ecfe">requestAllVisibility</a> (bool visible)</td></tr>
 <tr class="memdesc:a2c9782f149c519f64c6159f549b9ecfe"><td class="mdescLeft">&#160;</td><td class="mdescRight">按模型发送全部节点的显隐请求，不提前修改展示副本。  <br /></td></tr>
 <tr class="memitem:a7d63cd3a61a12034b079e50d38b583db" id="r_a7d63cd3a61a12034b079e50d38b583db"><td class="memItemLeft" align="right" valign="top">Q_INVOKABLE void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7d63cd3a61a12034b079e50d38b583db">syncComponentVisibility</a> (<a class="el" href="Core_8h.html#a1673229bf7fec9388ac2a829a52d69b3">Index</a> component_id, bool mesh_visible, bool geometry_visible)</td></tr>
@@ -567,6 +569,25 @@ Private 属性</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a283f68b1d45c440649a098e427b2569d" name="a283f68b1d45c440649a098e427b2569d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a283f68b1d45c440649a098e427b2569d">&#9670;&#160;</a></span>findComponentIndexes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">QVariantList TreeModel::findComponentIndexes </td>
+          <td>(</td>
+          <td class="paramtype">const QList&lt; int &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>componentIds</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>按输入顺序批量查找组件行，未入树的组件返回无效索引。 </p>
 
 </div>
 </div>
