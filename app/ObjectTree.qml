@@ -47,6 +47,84 @@ Pane {
     //! @brief 自身菜单打开期间不响应外部左键清空。
     property bool _menuOpen: false
 
+    // 选择集合由 ItemSelectionModel 保存。来源只用于区分各入口的清空规则。
+    property bool _selectionFromViewport: false
+    // 手动点树会替换高亮行，但不改变上一次视口拾取的组件。
+    property var _previousViewportIds: new Set()
+
+    function clearViewportSelection() {
+        _previousViewportIds.clear()
+        if (_selectionFromViewport)
+            clearRowSelection()
+    }
+
+    function syncViewportSelection() {
+        const viewport = App.registry.renderWindow
+        const selection = viewport && App.selection.selectMode === "Component" ? viewport.selectedIDs : null
+        const componentIds = selection ? QModelManager.query.filterExistingComponentIds(selection.getAsComponentIds()) : []
+        if (componentIds.length === 0) {
+            clearViewportSelection()
+            return
+        }
+
+        let indexes = Array.from(treeModel.findComponentIndexes(componentIds))
+        if (indexes.some(index => !index.valid)) {
+            // 模型通知按 50ms 合并，已可拾取的组件可能尚未进入对象树。
+            treeModel.refresh()
+            indexes = Array.from(treeModel.findComponentIndexes(componentIds)).filter(index => index.valid)
+        }
+
+        const nextIds = new Set()
+        let target = null
+        let targetId = Infinity
+        for (const index of indexes) {
+            const id = treeModel.data(index, TreeModel.NodeIdRole)
+            nextIds.add(id)
+            // 一次框选新增多个组件时，用最小 ID 决定定位行，与快照顺序无关。
+            if (!_previousViewportIds.has(id) && id < targetId) {
+                target = index
+                targetId = id
+            }
+        }
+        _previousViewportIds = nextIds
+
+        const selectionModel = treeView.selectionModel
+        _selectionFromViewport = true
+        if (selectionModel.selectedIndexes.length !== nextIds.size
+                || indexes.some(index => !selectionModel.isSelected(index))) {
+            selectionModel.clearSelection()
+            for (const index of indexes)
+                selectionModel.select(index, ItemSelectionModel.Select)
+        }
+
+        if (target) {
+            treeView.expandToIndex(target)
+            treeView.forceLayout()
+            treeView.positionViewAtIndex(target, TableView.Contain)
+        }
+    }
+
+    Connections {
+        target: App.registry.renderWindow
+        function onSelectedChanged() { objectTree.syncViewportSelection() }
+    }
+
+    Connections {
+        target: App.registry
+        function onRenderWindowChanged() {
+            objectTree._previousViewportIds.clear()
+            objectTree.syncViewportSelection()
+        }
+    }
+
+    Connections {
+        target: App.selection
+        function onSelectModeChanged() {
+            if (App.selection.selectMode !== "Component")
+                objectTree.clearViewportSelection()
+        }
+    }
+
     // 加粗行：仅活动 Model/Component；更深层级只高亮，不加粗。
     function isNodeEmphasized(nodeId, depth) {
         if (depth === 0)
@@ -58,11 +136,13 @@ Pane {
 
     // 清空行选择，保留导航位置与活动对象。
     function clearRowSelection() {
+        _selectionFromViewport = false
         treeView.selectionModel.clearSelection()
     }
 
     // 清空行选择与导航位置（undo/redo 等全量重置）。
     function resetSelection() {
+        _selectionFromViewport = false
         treeView.selectionModel.clear()
     }
 
@@ -94,15 +174,12 @@ Pane {
         }
     }
 
-    // 左键选择入口：单行替换选中；显式左键再次点击已选中行时取消。
-    function selectRow(index, toggle = false) {
+    // 树内选行总是替换为一项，重复点击也保持选中。
+    function selectRow(index) {
         if (!index || !index.valid)
             return
+        _selectionFromViewport = false
         treeView.forceActiveFocus()
-        if (toggle && treeView.selectionModel.isSelected(index)) {
-            clearRowSelection()
-            return
-        }
         treeView.selectionModel.setCurrentIndex(index, ItemSelectionModel.ClearAndSelect)
     }
 
@@ -113,6 +190,7 @@ Pane {
             return null
         const index = indexes[0]
         return {
+            name: treeModel.data(index, TreeModel.NameRole),
             nodeId: treeModel.data(index, TreeModel.NodeIdRole),
             depth: objectTree.nodeDepth(index),
             nodeType: treeModel.data(index, TreeModel.NodeTypeRole),
@@ -120,28 +198,17 @@ Pane {
         }
     }
 
-    function hideSelection() {
-        const target = objectTree.selectedTarget()
-        if (target)
-            hideNode(target.nodeId, target.depth, target.nodeType, target.componentId)
-    }
-
-    function showSelection() {
-        const target = objectTree.selectedTarget()
-        if (target)
-            showNode(target.nodeId, target.depth, target.nodeType, target.componentId)
-    }
-
-    function isolateSelectedNode() {
-        const target = objectTree.selectedTarget()
-        if (!target)
-            return
-        if (target.depth === 0)
-            isolateModel(target.nodeId)
-        else if (target.depth === 1)
-            isolateNode(target.nodeId)
-        else if (target.depth === 2)
-            isolateSubNode(target.nodeId, target.nodeType, target.componentId)
+    // 沿用基线入口，只有右键点中当前唯一选中的行时才提供单行命令。
+    function openContextMenu(index) {
+        const target = treeView.selectionModel.isSelected(index) ? selectedTarget() : null
+        if (!target) {
+            blankContextMenu.popup()
+        } else if (target.depth <= 2) {
+            nodeContextMenu.target = target
+            nodeContextMenu.popup()
+        } else {
+            deepContextMenu.popup()
+        }
     }
 
     function containsGlobalPoint(x, y) {
@@ -150,11 +217,9 @@ Pane {
         return objectTree.contains(objectTree.mapFromGlobal(x, y))
     }
 
-    // 应用级左键按下：点击对象树外部时清空行选择，活动对象保持不变。
+    // 点击对象树外部只清空手动选行，视口联动由视口通知更新。
     function handleGlobalLeftPress(x, y) {
-        if (_menuOpen)
-            return
-        if (!objectTree.containsGlobalPoint(x, y))
+        if (!_menuOpen && !_selectionFromViewport && !objectTree.containsGlobalPoint(x, y))
             objectTree.clearRowSelection()
     }
 
@@ -449,180 +514,18 @@ Pane {
 
                 onClicked: (mouse) => {
                     if (treeMouseArea._overEye) {
-                        if (mouse.button === Qt.RightButton) return
+                        if (mouse.button === Qt.RightButton)
+                            return
                         let idx = treeModel.findIndexByNodeId(viewDelegate.model.nodeId, viewDelegate.depth)
                         let newVis = viewDelegate.model.visibilityState !== Qt.Checked
                         treeModel.requestVisibility(idx, newVis)
                         return
                     }
                     const index = treeView.index(viewDelegate.row, 0)
-                    if (mouse.button === Qt.RightButton) {
-                        // 右键只读取当前选择，不改变选中；未选中行使用全局菜单。
-                        if (!viewDelegate.selected) {
-                            blankContextMenu.popup()
-                        } else if (viewDelegate.depth <= 1) {
-                            nodeContextMenu.popup()
-                        } else if (viewDelegate.depth === 2) {
-                            nodeActionsMenu.popup()
-                        } else {
-                            deepContextMenu.popup()
-                        }
-                        return
-                    }
-                    objectTree.selectRow(index, true)
-                }
-            }
-
-            AppMenu {
-                id: nodeContextMenu
-                objectName: "nodeContextMenu"
-
-                onOpened: objectTree._menuOpen = true
-                onClosed: objectTree.notifyMenuClosed()
-
-                MenuItem {
-                    objectName: "activeComponentItem"
-                    text: objectTree.isActiveNode(viewDelegate.model.nodeId, viewDelegate.depth)
-                          ? "取消活动组件" : "设置活动组件"
-                    onTriggered: {
-                        if (objectTree.isActiveNode(viewDelegate.model.nodeId, viewDelegate.depth)) {
-                            objectTree.clearActiveTarget()
-                        } else {
-                            objectTree.makeNodeCurrent(
-                                viewDelegate.model.nodeId, viewDelegate.depth,
-                                viewDelegate.model.componentId)
-                        }
-                    }
-                }
-
-                MenuSeparator {}
-
-                MenuItem {
-                    text: "隐藏"
-                    onTriggered: objectTree.hideSelection()
-                }
-
-                MenuItem {
-                    text: "隔离"
-                    onTriggered: objectTree.isolateSelectedNode()
-                }
-
-                MenuItem {
-                    objectName: "showNode-" + viewDelegate.model.nodeType + "-"
-                                + (viewDelegate.depth === 0 ? viewDelegate.model.nodeId : viewDelegate.model.componentId)
-                    text: "显示"
-                    onTriggered: objectTree.showSelection()
-                }
-
-                MenuSeparator {}
-
-                MenuItem {
-                    text: "展开"
-                    onTriggered: objectTree.expandSubtree(viewDelegate.row)
-                }
-
-                MenuItem {
-                    text: "折叠"
-                    onTriggered: objectTree.collapseSubtree(viewDelegate.row)
-                }
-
-                MenuSeparator {}
-
-                // 破坏性操作：文字与悬停底色用危险色，与其余菜单项区分
-                MenuItem {
-                    id: deleteActiveItem
-                    text: "删除"
-
-                    contentItem: Text {
-                        text: deleteActiveItem.text
-                        color: Theme.danger
-                        font.pixelSize: Theme.fontSizeCaption
-                        verticalAlignment: Text.AlignVCenter
-                        leftPadding: deleteActiveItem.padding
-                    }
-
-                    background: Rectangle {
-                        color: deleteActiveItem.hovered ? Theme.dangerTint : "transparent"
-                    }
-
-                    onTriggered: {
-                        nodeContextMenu.close()
-                        objectTree.deleteSelectedNode()
-                    }
-                }
-            }
-
-            AppMenu {
-                id: nodeActionsMenu
-                objectName: "nodeActionsMenu"
-
-                onOpened: objectTree._menuOpen = true
-                onClosed: objectTree.notifyMenuClosed()
-
-                MenuItem {
-                    text: "隐藏"
-                    onTriggered: objectTree.hideSelection()
-                }
-
-                MenuItem {
-                    text: "隔离"
-                    onTriggered: objectTree.isolateSelectedNode()
-                }
-
-                MenuItem {
-                    objectName: "showNode-" + viewDelegate.model.nodeType + "-"
-                                + (viewDelegate.depth === 0 ? viewDelegate.model.nodeId : viewDelegate.model.componentId)
-                    text: "显示"
-                    onTriggered: objectTree.showSelection()
-                }
-
-                MenuSeparator {}
-
-                MenuItem {
-                    text: "展开"
-                    onTriggered: objectTree.expandSubtree(viewDelegate.row)
-                }
-
-                MenuItem {
-                    text: "折叠"
-                    onTriggered: objectTree.collapseSubtree(viewDelegate.row)
-                }
-
-                MenuSeparator {}
-
-                MenuItem {
-                    id: deleteActionsItem
-                    text: "删除"
-
-                    contentItem: Text {
-                        text: deleteActionsItem.text
-                        color: Theme.danger
-                        font.pixelSize: Theme.fontSizeCaption
-                        verticalAlignment: Text.AlignVCenter
-                        leftPadding: deleteActionsItem.padding
-                    }
-
-                    background: Rectangle {
-                        color: deleteActionsItem.hovered ? Theme.dangerTint : "transparent"
-                    }
-
-                    onTriggered: {
-                        nodeActionsMenu.close()
-                        objectTree.deleteSelectedNode()
-                    }
-                }
-            }
-
-            AppMenu {
-                id: deepContextMenu
-                objectName: "deepContextMenu"
-
-                onOpened: objectTree._menuOpen = true
-                onClosed: objectTree.notifyMenuClosed()
-
-                MenuItem {
-                    text: "功能开发中"
-                    enabled: false
+                    if (mouse.button === Qt.RightButton)
+                        objectTree.openContextMenu(index)
+                    else
+                        objectTree.selectRow(index)
                 }
             }
         }
@@ -693,7 +596,7 @@ Pane {
         }
     }
 
-    // 空白区：左键清除选中，右键提供全局展开/折叠。
+    // 空白区左键清除选中，右键提供全局展开和折叠。
     MouseArea {
         anchors.left: treeView.left
         anchors.right: treeView.right
@@ -706,6 +609,99 @@ Pane {
                 blankContextMenu.popup()
             else
                 objectTree.clearRowSelection()
+        }
+    }
+
+    AppMenu {
+        id: nodeContextMenu
+        objectName: "objectTreeNodeMenu"
+        property var target: null
+        readonly property bool supportsActiveNode: target !== null && target.depth <= 1
+
+        onOpened: objectTree._menuOpen = true
+        onClosed: objectTree.notifyMenuClosed()
+
+        MenuItem {
+            objectName: "activeComponentItem"
+            visible: nodeContextMenu.supportsActiveNode
+            enabled: nodeContextMenu.supportsActiveNode
+            height: nodeContextMenu.supportsActiveNode ? implicitHeight : 0
+            text: nodeContextMenu.supportsActiveNode
+                  && objectTree.isActiveNode(nodeContextMenu.target.nodeId, nodeContextMenu.target.depth)
+                  ? qsTr("取消活动组件") : qsTr("设置活动组件")
+            onTriggered: objectTree.toggleActiveNode(nodeContextMenu.target)
+        }
+
+        MenuSeparator {
+            visible: nodeContextMenu.supportsActiveNode
+            height: nodeContextMenu.supportsActiveNode ? implicitHeight : 0
+        }
+
+        MenuItem {
+            text: qsTr("隐藏")
+            onTriggered: objectTree.setNodeVisible(nodeContextMenu.target, false)
+        }
+
+        MenuItem {
+            text: qsTr("隔离")
+            onTriggered: objectTree.isolateTarget(nodeContextMenu.target)
+        }
+
+        MenuItem {
+            text: qsTr("显示")
+            onTriggered: objectTree.setNodeVisible(nodeContextMenu.target, true)
+        }
+
+        MenuSeparator {}
+
+        MenuItem {
+            objectName: "objectTreeExpandAction"
+            text: qsTr("展开")
+            onTriggered: objectTree.setTargetExpanded(nodeContextMenu.target, true)
+        }
+
+        MenuItem {
+            text: qsTr("折叠")
+            onTriggered: objectTree.setTargetExpanded(nodeContextMenu.target, false)
+        }
+
+        MenuSeparator {}
+
+        MenuItem {
+            id: deleteNodeItem
+            objectName: "objectTreeDeleteAction"
+            text: nodeContextMenu.target ? qsTr("删除 %1").arg(nodeContextMenu.target.name) : qsTr("删除")
+
+            contentItem: Text {
+                text: deleteNodeItem.text
+                color: Theme.danger
+                font.pixelSize: Theme.fontSizeCaption
+                verticalAlignment: Text.AlignVCenter
+                leftPadding: deleteNodeItem.padding
+                elide: Text.ElideRight
+            }
+
+            background: Rectangle {
+                color: deleteNodeItem.hovered ? Theme.dangerTint : "transparent"
+            }
+
+            onTriggered: {
+                nodeContextMenu.close()
+                objectTree.deleteNode(nodeContextMenu.target)
+            }
+        }
+    }
+
+    AppMenu {
+        id: deepContextMenu
+        objectName: "deepContextMenu"
+
+        onOpened: objectTree._menuOpen = true
+        onClosed: objectTree.notifyMenuClosed()
+
+        MenuItem {
+            text: qsTr("功能开发中")
+            enabled: false
         }
     }
 
@@ -731,28 +727,72 @@ Pane {
         }
     }
 
-    // 子节点只更新对应对象，避免几何显隐触发网格显示时的面恢复。
-    function hideNode(nodeId, depth, nodeType, componentId) {
-        const idx = treeModel.findIndexByNodeId(nodeId, depth)
-        treeModel.requestVisibility(idx, false)
-    }
-
-    // 显示范围和隐藏面恢复由管线统一决定，对象树只发送请求。
-    function showNode(nodeId, depth, nodeType, componentId) {
-        const idx = treeModel.findIndexByNodeId(nodeId, depth)
-        treeModel.requestVisibility(idx, true)
-    }
-
-    function deleteNode(nodeId, depth, nodeType, componentId) {
-        if (depth === 0) {
-            QModelManager.removeModel(nodeId)
-        } else if (depth === 1) {
-            QModelManager.removeComponent(nodeId)
-        } else if (depth === 2 && nodeType === objectTree._nodeTypeMesh) {
-            QModelManager.removeMesh(componentId)
-        } else if (depth === 2 && nodeType === objectTree._nodeTypeGeometry) {
-            QModelManager.removeGeometry(componentId)
+    function isLiveNode(target) {
+        const query = QModelManager.query
+        switch (target.nodeType) {
+        case _nodeTypeModel: return query.hasModel(target.nodeId)
+        case _nodeTypeComponent: return query.hasComponent(target.nodeId)
+        case _nodeTypeMesh: return query.getMeshSummary(target.componentId).has_mesh
+        case _nodeTypeGeometry: return query.getGeometrySummary(target.componentId).has_geometry
+        default: return false
         }
+    }
+
+    function toggleActiveNode(target) {
+        if (!isLiveNode(target))
+            return
+        if (isActiveNode(target.nodeId, target.depth))
+            clearActiveTarget()
+        else
+            makeNodeCurrent(target.nodeId, target.depth, target.componentId)
+    }
+
+    // 子节点只更新对应对象，避免几何显隐触发网格显示时的面恢复。
+    function setNodeVisible(target, visible) {
+        if (isLiveNode(target))
+            treeModel.requestVisibility(treeModel.findIndexByNodeId(target.nodeId, target.depth), visible)
+    }
+
+    // 菜单打开后行号可能变化。找不到目标时不能把 -1 传给整树命令。
+    function setTargetExpanded(target, expanded) {
+        const index = treeModel.findIndexByNodeId(target.nodeId, target.depth)
+        const row = index.valid ? treeView.rowAtIndex(index) : -1
+        if (row < 0)
+            return
+        if (expanded)
+            expandSubtree(row)
+        else
+            collapseSubtree(row)
+    }
+
+    function isolateTarget(target) {
+        // 树刷新是延迟的，已移除目标仍可能留在树上。此时隔离会隐藏其他对象。
+        if (!isLiveNode(target))
+            return
+        if (target.depth === 0)
+            isolateModel(target.nodeId)
+        else if (target.depth === 1)
+            isolateSelection([target.nodeId])
+        else
+            isolateSubNode(target.nodeType, target.componentId)
+    }
+
+    function setComponentsVisible(ids, visible) {
+        const liveIds = QModelManager.query.filterExistingComponentIds(ids)
+        for (const index of treeModel.findComponentIndexes(liveIds))
+            treeModel.requestVisibility(index, visible)
+    }
+
+    function deleteNode(target) {
+        if (!isLiveNode(target))
+            return false
+        switch (target.nodeType) {
+        case _nodeTypeModel: QModelManager.removeModel(target.nodeId); break
+        case _nodeTypeComponent: QModelManager.removeComponent(target.nodeId); break
+        case _nodeTypeMesh: QModelManager.removeMesh(target.componentId); break
+        case _nodeTypeGeometry: QModelManager.removeGeometry(target.componentId); break
+        }
+        return true
     }
 
     // 模型索引深度：根节点为 0，逐级向下递增。
@@ -766,26 +806,9 @@ Pane {
         return depth
     }
 
-    // Delete 快捷键入口：仅取得实际选中行并调用既有删除入口。
     function deleteSelectedNode() {
-        const indexes = treeView.selectionModel.selectedIndexes
-        if (indexes.length === 0)
-            return false
-        const idx = indexes[0]
-        const depth = nodeDepth(idx)
-        if (depth < 0 || depth > 2)
-            return false
-        const nodeType = treeModel.data(idx, TreeModel.NodeTypeRole)
-        const canDelete = (depth === 0 && nodeType === _nodeTypeModel)
-                || (depth === 1 && nodeType === _nodeTypeComponent)
-                || (depth === 2
-                    && (nodeType === _nodeTypeMesh || nodeType === _nodeTypeGeometry))
-        if (!canDelete)
-            return false
-        const componentId = treeModel.data(idx, TreeModel.ComponentIdRole)
-        const nodeId = treeModel.data(idx, TreeModel.NodeIdRole)
-        deleteNode(nodeId, depth, nodeType, componentId)
-        return true
+        const target = selectedTarget()
+        return target ? deleteNode(target) : false
     }
 
     function hideAllNodes() {
@@ -797,19 +820,7 @@ Pane {
         treeModel.requestAllVisibility(true)
     }
 
-    function isolateNode(nodeId) {
-        const models = QModelManager.query.listModels()
-        for (const model of models) {
-            const components = QModelManager.query.getComponentsSummary(model.model_id)
-            for (const component of components) {
-                const idx = treeModel.findIndexByNodeId(component.component_id, 1)
-                if (!idx || !idx.valid) continue
-                treeModel.requestVisibility(idx, component.component_id === nodeId)
-            }
-        }
-    }
-
-    function isolateSubNode(nodeId, nodeType, componentId) {
+    function isolateSubNode(nodeType, componentId) {
         const models = QModelManager.query.listModels()
         for (const model of models) {
             const components = QModelManager.query.getComponentsSummary(model.model_id)
@@ -839,13 +850,16 @@ Pane {
     }
 
     function isolateSelection(ids) {
+        const keep = new Set(QModelManager.query.filterExistingComponentIds(ids))
+        if (keep.size === 0)
+            return
         const models = QModelManager.query.listModels()
         for (const model of models) {
             const components = QModelManager.query.getComponentsSummary(model.model_id)
             for (const component of components) {
                 const idx = treeModel.findIndexByNodeId(component.component_id, 1)
                 if (!idx || !idx.valid) continue
-                treeModel.requestVisibility(idx, ids.includes(component.component_id))
+                treeModel.requestVisibility(idx, keep.has(component.component_id))
             }
         }
     }
@@ -857,5 +871,6 @@ Pane {
     Component.onCompleted: {
         App.registry.treeModel = treeModel
         App.registry.objectTree = objectTree
+        syncViewportSelection()
     }
 }

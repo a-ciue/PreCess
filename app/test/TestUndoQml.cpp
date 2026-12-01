@@ -91,6 +91,8 @@ std::unique_ptr<QObject> load(QQmlEngine& engine, const char* file, const QVaria
     return object;
 }
 struct QmlFixture {
+    enum class Components { All, ObjectTreeOnly };
+
     QTemporaryDir directory;
     std::string executable;
     QQmlEngine engine;
@@ -102,7 +104,7 @@ struct QmlFixture {
     QObject* app;
     QObject* selection_state;
 
-    QmlFixture()
+    explicit QmlFixture(Components components = Components::All)
     {
         static const int tree_type = qmlRegisterType<TreeModel>("UndoUi", 1, 0, "TreeModel");
         static const int theme_type = qmlRegisterSingletonType(QUrl("qrc:/undo-ui/Theme.qml"), "UndoUi", 1, 0, "Theme");
@@ -110,10 +112,13 @@ struct QmlFixture {
         executable = (directory.path() + "/isolated/Test.exe").toStdString();
         QModelManager::argv0 = executable;
         engine.rootContext()->setContextProperty("Theme", engine.singletonInstance<QObject*>(theme_type));
-        session = load(engine, "OperationSession.qml");
-        sidebar = load(engine, "SideBar.qml", { { "session", QVariant::fromValue(session.get()) } });
+        if (components == Components::All) {
+            session = load(engine, "OperationSession.qml");
+            sidebar = load(engine, "SideBar.qml", { { "session", QVariant::fromValue(session.get()) } });
+        }
         tree = load(engine, "ObjectTree.qml");
-        viewport = load(engine, "CentralRenderArea.qml");
+        if (components == Components::All)
+            viewport = load(engine, "CentralRenderArea.qml");
         manager = engine.singletonInstance<QModelManager*>("app.model", "QModelManager");
         app = engine.singletonInstance<QObject*>("app.core", "App");
         REQUIRE(manager);
@@ -132,6 +137,32 @@ struct QmlFixture {
 void pumpEvents()
 {
     QCoreApplication::processEvents();
+}
+
+void clickAt(QQuickWindow& host, const QPointF& pos, Qt::MouseButton button,
+    Qt::KeyboardModifiers modifiers = Qt::NoModifier)
+{
+    const QPointF global_pos = host.mapToGlobal(pos.toPoint());
+    QMouseEvent press(QEvent::MouseButtonPress, pos, global_pos, button, button, modifiers);
+    QCoreApplication::sendEvent(&host, &press);
+    QMouseEvent release(QEvent::MouseButtonRelease, pos, global_pos, button, Qt::NoButton, modifiers);
+    QCoreApplication::sendEvent(&host, &release);
+    pumpEvents();
+}
+
+void clickItem(QQuickWindow& host, QQuickItem& item, Qt::MouseButton button = Qt::LeftButton,
+    Qt::KeyboardModifiers modifiers = Qt::NoModifier)
+{
+    clickAt(host, host.contentItem()->mapFromItem(&item, item.width() / 2, item.height() / 2), button, modifiers);
+}
+
+QObject* findMenuItem(QObject& owner, QObject& menu, const QString& text)
+{
+    for (auto* child : owner.findChildren<QObject*>()) {
+        if (child->property("menu").value<QObject*>() == &menu && child->property("text").toString() == text)
+            return child;
+    }
+    return nullptr;
 }
 
 }
@@ -1114,9 +1145,8 @@ TEST_CASE("Actual QML visibility entries dispatch to the intended components", "
                      [&notifications](Index component_id, bool mesh_visible, bool geometry_visible) {
                          notifications[component_id] = { mesh_visible, geometry_visible };
                      });
-    QString show_entry;
+    int show_depth = -1;
     bool show_scene = false;
-    bool show_model = false;
     SECTION("object tree toolbar")
     {
         show_scene = true;
@@ -1135,14 +1165,11 @@ TEST_CASE("Actual QML visibility entries dispatch to the intended components", "
         REQUIRE(show_all);
         REQUIRE(QMetaObject::invokeMethod(show_all, "triggered"));
     }
-    SECTION("object tree component show") { show_entry = QString("showNode-1-%1").arg(id); }
-    SECTION("object tree mesh show") { show_entry = QString("showNode-2-%1").arg(id); }
-    SECTION("object tree model show")
-    {
-        show_model = true;
-        show_entry = QString("showNode-0-%1").arg(model_id);
-    }
-    if (!show_entry.isEmpty()) {
+    SECTION("object tree component show") { show_depth = 1; }
+    SECTION("object tree mesh show") { show_depth = 2; }
+    SECTION("object tree model show") { show_depth = 0; }
+    const bool show_model = show_depth == 0;
+    if (show_depth >= 0) {
         // 软件场景图仅布局对象树，保留真实菜单的创建、可见性和触发接线检查。
         QQuickWindow host;
         host.resize(300, 600);
@@ -1163,7 +1190,7 @@ TEST_CASE("Actual QML visibility entries dispatch to the intended components", "
         auto node_index = tree->findIndexByNodeId(id, 1);
         if (show_model)
             node_index = node_index.parent();
-        else if (show_entry.startsWith("showNode-2-"))
+        else if (show_depth == 2)
             node_index = tree->index(0, 0, node_index);
         auto* selection_model = tree_view->property("selectionModel").value<QItemSelectionModel*>();
         REQUIRE(selection_model);
@@ -1172,13 +1199,12 @@ TEST_CASE("Actual QML visibility entries dispatch to the intended components", "
         REQUIRE(QMetaObject::invokeMethod(tree_view, "itemAtIndex",
             Q_RETURN_ARG(QQuickItem*, delegate), Q_ARG(QModelIndex, node_index)));
         REQUIRE(delegate);
-        auto* show = delegate->findChild<QObject*>(show_entry);
-        REQUIRE(show);
-        CHECK(show->property("text").toString() == "显示");
-        auto* menu = show->property("menu").value<QObject*>();
+        clickItem(host, *delegate, Qt::RightButton);
+        auto* menu = f.tree->findChild<QObject*>("objectTreeNodeMenu");
         REQUIRE(menu);
-        REQUIRE(QMetaObject::invokeMethod(menu, "open"));
-        QCoreApplication::processEvents();
+        REQUIRE(menu->property("visible").toBool());
+        auto* show = findMenuItem(*f.tree, *menu, QStringLiteral("显示"));
+        REQUIRE(show);
         CHECK(show->property("visible").toBool());
         CHECK(show->property("height").toDouble() > 0);
         REQUIRE(QMetaObject::invokeMethod(show, "triggered"));
@@ -1273,8 +1299,11 @@ TEST_CASE("Actual QML follows successful deletion notifications and preserves se
     selection_state->setProperty("activeComponentId", cid);
     auto operation = model.beginWriteOperation(false);
     for (int depth = 0; depth < 2; ++depth) {
-        REQUIRE(QMetaObject::invokeMethod(tree.get(), "deleteNode", Q_ARG(QVariant, depth == 0 ? mid : cid),
-            Q_ARG(QVariant, depth), Q_ARG(QVariant, 0), Q_ARG(QVariant, cid)));
+        const QVariantMap target {
+            { "nodeId", depth == 0 ? mid : cid },
+            { "nodeType", static_cast<int>(depth == 0 ? TreeNode::NodeType::Model : TreeNode::NodeType::Component) },
+        };
+        REQUIRE(QMetaObject::invokeMethod(tree.get(), "deleteNode", Q_ARG(QVariant, QVariant(target))));
         CHECK(selection_state->property("activeModelId").toInt() == mid);
         CHECK(selection_state->property("activeComponentId").toInt() == cid);
         CHECK(model.findComponent(cid));
@@ -1380,45 +1409,30 @@ TEST_CASE("Actual QML separates selection from make-current", "[QML][tree][selec
     REQUIRE(first_delegate);
     REQUIRE(second_delegate);
 
-    const auto click = [&](QQuickItem* target, Qt::MouseButton button, Qt::KeyboardModifiers modifiers) {
-        const QPointF pos = host.contentItem()->mapFromItem(target,
-            target->width() / 2, target->height() / 2);
-        QMouseEvent press(QEvent::MouseButtonPress, pos, host.mapToGlobal(pos.toPoint()),
-            button, button, modifiers);
-        QCoreApplication::sendEvent(&host, &press);
-        QMouseEvent release(QEvent::MouseButtonRelease, pos, host.mapToGlobal(pos.toPoint()),
-            button, Qt::NoButton, modifiers);
-        QCoreApplication::sendEvent(&host, &release);
-        QCoreApplication::processEvents();
-    };
-    const auto find_menu_item = [](QQuickItem* delegate, const QString& text) -> QObject* {
-        for (auto* child : delegate->findChildren<QObject*>()) {
-            if (child->property("text").toString() == text
-                && child->property("menu").value<QObject*>())
-                return child;
-        }
-        return nullptr;
-    };
     const auto selection_count = [&] {
         return selection_model->selectedIndexes().size();
     };
 
     // 普通点击只改选中，不切换活动对象。
-    click(first_delegate, Qt::LeftButton, Qt::NoModifier);
+    clickItem(host, *first_delegate);
     CHECK(selection_count() == 1);
     CHECK(selection_model->currentIndex() == first_index);
     CHECK(selection_state->property("activeModelId").toInt() == -1);
     CHECK(selection_state->property("activeComponentId").toInt() == -1);
 
-    // 再次点击同一行取消选中；再点击恢复。
-    click(first_delegate, Qt::LeftButton, Qt::NoModifier);
-    CHECK(selection_count() == 0);
+    // 再次点击同一行保持选中。Ctrl 和 Shift 点击仍各自替换为单选。
+    clickItem(host, *first_delegate);
+    CHECK(selection_model->selectedIndexes() == QModelIndexList { first_index });
     CHECK(selection_state->property("activeComponentId").toInt() == -1);
-    click(first_delegate, Qt::LeftButton, Qt::NoModifier);
-    CHECK(selection_count() == 1);
+    clickItem(host, *second_delegate, Qt::LeftButton, Qt::ControlModifier);
+    CHECK(selection_model->selectedIndexes() == QModelIndexList { second_index });
+    clickItem(host, *first_delegate, Qt::LeftButton, Qt::ShiftModifier);
+    CHECK(selection_model->selectedIndexes() == QModelIndexList { first_index });
+    clickAt(host, QPointF(host.width() / 2, host.height() - 8), Qt::LeftButton);
+    CHECK_FALSE(selection_model->hasSelection());
 
     // 再次普通点击另一行替换选中，活动对象仍不变。
-    click(second_delegate, Qt::LeftButton, Qt::NoModifier);
+    clickItem(host, *second_delegate);
     CHECK(selection_count() == 1);
     CHECK_FALSE(selection_model->isSelected(first_index));
     CHECK(selection_model->isSelected(second_index));
@@ -1426,14 +1440,14 @@ TEST_CASE("Actual QML separates selection from make-current", "[QML][tree][selec
     CHECK(selection_state->property("activeComponentId").toInt() == -1);
 
     // 右键选中行打开菜单；单目标命令保持可用，设置活动组件只切换活动对象。
-    click(second_delegate, Qt::RightButton, Qt::NoModifier);
-    auto* make_current = second_delegate->findChild<QObject*>("activeComponentItem");
+    clickItem(host, *second_delegate, Qt::RightButton);
+    auto* make_current = f.tree->findChild<QObject*>("activeComponentItem");
     REQUIRE(make_current);
     CHECK(make_current->property("text").toString() == "设置活动组件");
     auto* menu = make_current->property("menu").value<QObject*>();
     REQUIRE(menu);
     CHECK(menu->property("visible").toBool());
-    auto* delete_item = find_menu_item(second_delegate, "删除");
+    auto* delete_item = f.tree->findChild<QObject*>("objectTreeDeleteAction");
     REQUIRE(delete_item);
     CHECK(delete_item->property("enabled").toBool());
     REQUIRE(QMetaObject::invokeMethod(make_current, "triggered"));
@@ -1443,7 +1457,7 @@ TEST_CASE("Actual QML separates selection from make-current", "[QML][tree][selec
     CHECK(selection_count() == 1);
 
     // 再选中其他行不会改变活动对象与加粗目标。
-    click(first_delegate, Qt::LeftButton, Qt::NoModifier);
+    clickItem(host, *first_delegate);
     CHECK(selection_count() == 1);
     CHECK(selection_state->property("activeComponentId").toInt() == component_ids[1]);
     QVariant emphasized;
@@ -1460,9 +1474,9 @@ TEST_CASE("Actual QML separates selection from make-current", "[QML][tree][selec
     CHECK(selection_state->property("activeComponentId").toInt() == component_ids[1]);
 
     // 重新左键选中当前活动 Component，右键菜单项切换为取消。
-    click(second_delegate, Qt::LeftButton, Qt::NoModifier);
-    click(second_delegate, Qt::RightButton, Qt::NoModifier);
-    auto* cancel_current = second_delegate->findChild<QObject*>("activeComponentItem");
+    clickItem(host, *second_delegate);
+    clickItem(host, *second_delegate, Qt::RightButton);
+    auto* cancel_current = f.tree->findChild<QObject*>("activeComponentItem");
     REQUIRE(cancel_current);
     CHECK(cancel_current->property("text").toString() == "取消活动组件");
     REQUIRE(QMetaObject::invokeMethod(cancel_current, "triggered"));
@@ -1471,25 +1485,19 @@ TEST_CASE("Actual QML separates selection from make-current", "[QML][tree][selec
     CHECK(selection_state->property("activeComponentId").toInt() == -1);
     CHECK(selection_count() == 1);
 
-    // depth=2 的 Mesh 使用独立菜单：不出现设置/取消活动组件。
+    // Mesh 行允许操作网格，但没有设置或取消活动组件的菜单项。
     const QModelIndex mesh_index = tree_model->index(0, 0, first_index);
     REQUIRE(mesh_index.isValid());
     QQuickItem* mesh_delegate = nullptr;
     REQUIRE(QMetaObject::invokeMethod(tree_view_object, "itemAtIndex",
         Q_RETURN_ARG(QQuickItem*, mesh_delegate), Q_ARG(QModelIndex, mesh_index)));
     REQUIRE(mesh_delegate);
-    click(mesh_delegate, Qt::LeftButton, Qt::NoModifier);
-    click(mesh_delegate, Qt::RightButton, Qt::NoModifier);
-    auto* mesh_menu = mesh_delegate->findChild<QObject*>("nodeActionsMenu");
+    clickItem(host, *mesh_delegate);
+    clickItem(host, *mesh_delegate, Qt::RightButton);
+    auto* mesh_menu = f.tree->findChild<QObject*>("objectTreeNodeMenu");
     REQUIRE(mesh_menu);
     CHECK(mesh_menu->property("visible").toBool());
-    bool mesh_has_active_items = false;
-    for (auto* child : mesh_menu->findChildren<QObject*>()) {
-        const QString text = child->property("text").toString();
-        if (text == "设置活动组件" || text == "取消活动组件")
-            mesh_has_active_items = true;
-    }
-    CHECK_FALSE(mesh_has_active_items);
+    CHECK_FALSE(make_current->property("visible").toBool());
     REQUIRE(QMetaObject::invokeMethod(mesh_menu, "close"));
 }
 
@@ -1546,27 +1554,13 @@ TEST_CASE("Actual QML enforces set and cancel active component rules", "[QML][tr
     REQUIRE(first_delegate);
     REQUIRE(second_delegate);
 
-    const auto click = [&](QQuickItem* target, Qt::MouseButton button) {
-        const QPointF pos = host.contentItem()->mapFromItem(target,
-            target->width() / 2, target->height() / 2);
-        QMouseEvent press(QEvent::MouseButtonPress, pos, host.mapToGlobal(pos.toPoint()),
-            button, button, Qt::NoModifier);
-        QCoreApplication::sendEvent(&host, &press);
-        QMouseEvent release(QEvent::MouseButtonRelease, pos, host.mapToGlobal(pos.toPoint()),
-            button, Qt::NoButton, Qt::NoModifier);
-        QCoreApplication::sendEvent(&host, &release);
-        QCoreApplication::processEvents();
-    };
-    const auto active_item = [](QQuickItem* delegate) -> QObject* {
-        return delegate->findChild<QObject*>("activeComponentItem");
-    };
+    auto* active_item = f.tree->findChild<QObject*>("activeComponentItem");
+    REQUIRE(active_item);
     const auto open_menu = [&](QQuickItem* delegate, const QModelIndex& index) -> QObject* {
         if (!selection_model->isSelected(index))
             selection_model->setCurrentIndex(index, QItemSelectionModel::ClearAndSelect);
-        click(delegate, Qt::RightButton);
-        auto* item = active_item(delegate);
-        REQUIRE(item);
-        auto* menu = item->property("menu").value<QObject*>();
+        clickItem(host, *delegate, Qt::RightButton);
+        auto* menu = active_item->property("menu").value<QObject*>();
         REQUIRE(menu);
         REQUIRE(menu->property("visible").toBool());
         return menu;
@@ -1577,7 +1571,7 @@ TEST_CASE("Actual QML enforces set and cancel active component rules", "[QML][tr
     };
 
     // 右键未选中行不改变选中，只打开全局菜单。
-    click(first_delegate, Qt::RightButton);
+    clickItem(host, *first_delegate, Qt::RightButton);
     CHECK_FALSE(selection_model->hasSelection());
     auto* global_menu = f.tree->findChild<QObject*>("blankContextMenu");
     REQUIRE(global_menu);
@@ -1586,8 +1580,7 @@ TEST_CASE("Actual QML enforces set and cancel active component rules", "[QML][tr
 
     // 未设置活动组件：菜单项为设置。
     auto* menu = open_menu(first_delegate, first_index);
-    auto* item = active_item(first_delegate);
-    REQUIRE(item);
+    auto* item = active_item;
     CHECK(item->property("text").toString() == "设置活动组件");
     REQUIRE(QMetaObject::invokeMethod(item, "triggered"));
     QCoreApplication::processEvents();
@@ -1595,15 +1588,11 @@ TEST_CASE("Actual QML enforces set and cancel active component rules", "[QML][tr
 
     // 当前活动行：菜单项为取消。
     menu = open_menu(first_delegate, first_index);
-    item = active_item(first_delegate);
-    REQUIRE(item);
     CHECK(item->property("text").toString() == "取消活动组件");
     close_menu(menu);
 
     // 其他行：菜单项为设置，触发后直接切换活动组件。
     menu = open_menu(second_delegate, second_index);
-    item = active_item(second_delegate);
-    REQUIRE(item);
     CHECK(item->property("text").toString() == "设置活动组件");
     REQUIRE(QMetaObject::invokeMethod(item, "triggered"));
     QCoreApplication::processEvents();
@@ -1611,8 +1600,6 @@ TEST_CASE("Actual QML enforces set and cancel active component rules", "[QML][tr
 
     // 当前活动行取消后，恢复为设置文案。
     menu = open_menu(second_delegate, second_index);
-    item = active_item(second_delegate);
-    REQUIRE(item);
     CHECK(item->property("text").toString() == "取消活动组件");
     REQUIRE(QMetaObject::invokeMethod(item, "triggered"));
     QCoreApplication::processEvents();
@@ -1620,8 +1607,6 @@ TEST_CASE("Actual QML enforces set and cancel active component rules", "[QML][tr
     CHECK(selection_state->property("activeComponentId").toInt() == -1);
 
     menu = open_menu(first_delegate, first_index);
-    item = active_item(first_delegate);
-    REQUIRE(item);
     CHECK(item->property("text").toString() == "设置活动组件");
     close_menu(menu);
 }
@@ -1716,10 +1701,9 @@ TEST_CASE("Actual QML clears selection on outside left press", "[QML][tree][sele
     REQUIRE(selection_model->selectedIndexes().size() == 1);
     press_outside();
     CHECK(selection_model->selectedIndexes().size() == 1);
-    auto* active_item = delegate->findChild<QObject*>("activeComponentItem");
-    REQUIRE(active_item);
-    auto* menu = active_item->property("menu").value<QObject*>();
+    auto* menu = f.tree->findChild<QObject*>("objectTreeNodeMenu");
     REQUIRE(menu);
+    REQUIRE(menu->property("visible").toBool());
     REQUIRE(QMetaObject::invokeMethod(menu, "close"));
     pumpEvents();
 }
@@ -1777,41 +1761,19 @@ TEST_CASE("Actual QML shows unavailable menu for deep rows", "[QML][tree][select
     REQUIRE(selection_model);
 
     // 左键选中深层行后，右键打开深层菜单。
-    const QPointF pos = host.contentItem()->mapFromItem(delegate,
-        delegate->width() / 2, delegate->height() / 2);
-    QMouseEvent left_press(QEvent::MouseButtonPress, pos, host.mapToGlobal(pos.toPoint()),
-        Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
-    QCoreApplication::sendEvent(&host, &left_press);
-    QMouseEvent left_release(QEvent::MouseButtonRelease, pos, host.mapToGlobal(pos.toPoint()),
-        Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
-    QCoreApplication::sendEvent(&host, &left_release);
-    QCoreApplication::processEvents();
+    clickItem(host, *delegate);
     CHECK(selection_model->isSelected(sub_index));
-    QMouseEvent press(QEvent::MouseButtonPress, pos, host.mapToGlobal(pos.toPoint()),
-        Qt::RightButton, Qt::RightButton, Qt::NoModifier);
-    QCoreApplication::sendEvent(&host, &press);
-    QMouseEvent release(QEvent::MouseButtonRelease, pos, host.mapToGlobal(pos.toPoint()),
-        Qt::RightButton, Qt::NoButton, Qt::NoModifier);
-    QCoreApplication::sendEvent(&host, &release);
-    QCoreApplication::processEvents();
+    clickItem(host, *delegate, Qt::RightButton);
     CHECK(selection_state->property("activeModelId").toInt() == -1);
 
-    auto* menu = delegate->findChild<QObject*>("deepContextMenu");
+    auto* menu = f.tree->findChild<QObject*>("deepContextMenu");
     REQUIRE(menu);
     CHECK(menu->property("visible").toBool());
-    bool has_unavailable = false;
-    bool has_active_item = false;
-    for (auto* child : menu->findChildren<QObject*>()) {
-        const QString text = child->property("text").toString();
-        if (text == "功能开发中") {
-            has_unavailable = true;
-            CHECK_FALSE(child->property("enabled").toBool());
-        } else if (text == "设置活动组件" || text == "取消活动组件") {
-            has_active_item = true;
-        }
-    }
-    CHECK(has_unavailable);
-    CHECK_FALSE(has_active_item);
+    auto* unavailable = findMenuItem(*f.tree, *menu, QStringLiteral("功能开发中"));
+    REQUIRE(unavailable);
+    CHECK_FALSE(unavailable->property("enabled").toBool());
+    CHECK_FALSE(findMenuItem(*f.tree, *menu, QStringLiteral("设置活动组件")));
+    CHECK_FALSE(findMenuItem(*f.tree, *menu, QStringLiteral("取消活动组件")));
     CHECK(selection_state->property("activeModelId").toInt() == -1);
     CHECK(selection_state->property("activeComponentId").toInt() == -1);
     CHECK(selection_model->isSelected(sub_index));
@@ -1864,8 +1826,7 @@ TEST_CASE("Actual QML navigates object tree rows with keyboard", "[QML][tree][se
     tree_view->forceActiveFocus();
     const auto select_first = [&] {
         REQUIRE(QMetaObject::invokeMethod(f.tree.get(), "selectRow",
-            Q_ARG(QVariant, QVariant::fromValue(first_index)),
-            Q_ARG(QVariant, false)));
+            Q_ARG(QVariant, QVariant::fromValue(first_index))));
     };
     const auto send_key = [&](int key, Qt::KeyboardModifiers modifiers) {
         QKeyEvent press(QEvent::KeyPress, key, modifiers);
@@ -1953,13 +1914,9 @@ TEST_CASE("Actual QML deletes the selected object tree node", "[QML][tree][selec
     auto& model = *f.manager->getModelManager();
     model.setUndoRecorder(nullptr);
     auto* tree_model = f.tree->findChild<TreeModel*>();
-    auto* tree_view_object = f.tree->findChild<QObject*>("objectTreeView");
     auto* selection_state = f.selection_state;
     REQUIRE(tree_model);
-    REQUIRE(tree_view_object);
     REQUIRE(selection_state);
-    auto* selection_model = tree_view_object->property("selectionModel").value<QItemSelectionModel*>();
-    REQUIRE(selection_model);
 
     ComponentDatas components;
     auto first = std::make_unique<ComponentData>();
@@ -1971,10 +1928,9 @@ TEST_CASE("Actual QML deletes the selected object tree node", "[QML][tree][selec
     const Index component_id = component_ids[0];
     REQUIRE(tree_model->refresh());
 
-    const auto select_index = [&](const QModelIndex& index,
-                                  QItemSelectionModel::SelectionFlags flags
-                                  = QItemSelectionModel::ClearAndSelect) {
-        selection_model->setCurrentIndex(index, flags);
+    const auto select_index = [&](const QModelIndex& index) {
+        REQUIRE(QMetaObject::invokeMethod(f.tree.get(), "selectRow",
+            Q_ARG(QVariant, QVariant::fromValue(index))));
     };
     const auto delete_selected = [&] {
         QVariant deleted;
@@ -2315,4 +2271,406 @@ TEST_CASE("Actual undo clears offscreen selectors only after successful restorat
     CHECK(model.modelById(mid));
     CHECK(selection_state->property("listeningSelectorIndex").toInt() == -1);
     CHECK_FALSE(*system.params("ManySelectors")->value(49).get<ArgTypeEnum::Selector>());
+}
+
+namespace {
+class AddViewportFixtureModel : public systems::feature::FeatureHandler {
+public:
+    std::string name;
+    ComponentDatas components;
+
+    std::any execute(systems::feature::FeatureContext& ctx) override
+    {
+        return ctx.model.addModel(name, std::move(components));
+    }
+};
+
+//! @brief 用真实对象树和选择载荷验证视口的 GUI 发布入口。
+struct ViewportTreeFixture {
+    QmlFixture qml { QmlFixture::Components::ObjectTreeOnly };
+    QQuickWindow host;
+    QSelection payload;
+    std::unique_ptr<QObject> source;
+    QObject* registry = nullptr;
+    TreeModel* tree = nullptr;
+    QQuickItem* view = nullptr;
+    QQuickItem* page = nullptr;
+    QItemSelectionModel* selection = nullptr;
+    AddViewportFixtureModel* add_model = nullptr;
+
+    explicit ViewportTreeFixture(int height = 240)
+    {
+        auto handler = std::make_unique<AddViewportFixtureModel>();
+        add_model = handler.get();
+        auto& features = *qml.manager->getFeatureSystemAdaptor()->featureSystem();
+        REQUIRE(features.registerHandler({ "AddViewportFixtureModel" },
+            systems::feature::FeatureSystem::SystemHandlerPtr { handler.release() }));
+        tree = qml.tree->findChild<TreeModel*>();
+        view = qml.tree->findChild<QQuickItem*>("objectTreeView");
+        page = qobject_cast<QQuickItem*>(qml.tree.get());
+        REQUIRE(tree);
+        REQUIRE(view);
+        REQUIRE(page);
+        selection = view->property("selectionModel").value<QItemSelectionModel*>();
+        REQUIRE(selection);
+        registry = qml.app->property("registry").value<QObject*>();
+        REQUIRE(registry);
+        REQUIRE(qml.selection_state->setProperty("selectMode", QStringLiteral("Component")));
+
+        QQmlComponent component(&qml.engine);
+        component.setData(R"QML(import QtQml
+QtObject {
+    property var selectedIDs: null
+    signal selectedChanged()
+})QML",
+            QUrl("qrc:/undo-ui/ViewportSelectionSource.qml"));
+        REQUIRE(waitForCondition([&] { return !component.isLoading(); }));
+        INFO(component.errorString().toStdString());
+        REQUIRE(component.isReady());
+        source.reset(component.create());
+        REQUIRE(source);
+        REQUIRE(registry->setProperty("renderWindow", QVariant::fromValue(source.get())));
+        REQUIRE(qml.selection_state->property("listeningSelectorIndex").toInt() == -1);
+
+        host.resize(300, height);
+        page->setParentItem(host.contentItem());
+        page->setSize(QSizeF(300, height));
+        host.show();
+        settle();
+    }
+    ~ViewportTreeFixture()
+    {
+        registry->setProperty("renderWindow", QVariant::fromValue<QObject*>(nullptr));
+        host.hide();
+        page->setParentItem(nullptr);
+    }
+    Index addModel(const std::string& name, int component_count)
+    {
+        add_model->name = name;
+        for (int i = 0; i < component_count; ++i) {
+            auto component = std::make_unique<ComponentData>();
+            component->name = name + " component " + std::to_string(i + 1);
+            component->mesh = std::make_unique<MeshData>();
+            add_model->components.push_back(std::move(component));
+        }
+        auto& features = *qml.manager->getFeatureSystemAdaptor()->featureSystem();
+        return std::any_cast<Index>(features.invoke("AddViewportFixtureModel"));
+    }
+    QModelIndex componentIndex(Index id) const
+    {
+        return tree->findIndexByNodeId(id, 1);
+    }
+    void publish(ElementEnum::Type type, const QList<Index>& ids)
+    {
+        auto data = std::make_shared<Selection>();
+        data->type = type;
+        data->ids.assign(ids.begin(), ids.end());
+        payload.set(std::move(data));
+        REQUIRE(source->setProperty("selectedIDs", QVariant::fromValue(&payload)));
+        REQUIRE(QMetaObject::invokeMethod(source.get(), "selectedChanged"));
+    }
+    void settle()
+    {
+        REQUIRE(QMetaObject::invokeMethod(view, "forceLayout"));
+        pumpEvents();
+    }
+    void expandAll()
+    {
+        REQUIRE(QMetaObject::invokeMethod(view, "expandRecursively", Q_ARG(int, -1), Q_ARG(int, -1)));
+        settle();
+    }
+    int rowOf(const QModelIndex& index) const
+    {
+        int row = -1;
+        REQUIRE(QMetaObject::invokeMethod(view, "rowAtIndex", Q_RETURN_ARG(int, row), Q_ARG(QModelIndex, index)));
+        return row;
+    }
+    bool isRowVisible(const QModelIndex& index) const
+    {
+        const int row = rowOf(index);
+        return row >= 0 && row >= view->property("topRow").toInt() && row <= view->property("bottomRow").toInt();
+    }
+    QQuickItem* delegateAt(const QModelIndex& index) const
+    {
+        QQuickItem* delegate = nullptr;
+        REQUIRE(QMetaObject::invokeMethod(view, "itemAtIndex", Q_RETURN_ARG(QQuickItem*, delegate),
+            Q_ARG(QModelIndex, index)));
+        REQUIRE(delegate);
+        return delegate;
+    }
+    void clickRow(const QModelIndex& index, Qt::MouseButton button = Qt::LeftButton)
+    {
+        clickItem(host, *delegateAt(index), button);
+    }
+    void clickBlank(Qt::MouseButton button)
+    {
+        clickAt(host, QPointF(host.width() / 2, host.height() - 8), button);
+    }
+    void pressOutside()
+    {
+        const auto outside = host.mapToGlobal(QPoint(host.width() + 10, host.height() / 2));
+        REQUIRE(QMetaObject::invokeMethod(qml.tree.get(), "handleGlobalLeftPress",
+            Q_ARG(QVariant, outside.x()), Q_ARG(QVariant, outside.y())));
+    }
+    void pressDelete()
+    {
+        QKeyEvent press(QEvent::KeyPress, Qt::Key_Delete, Qt::NoModifier);
+        QCoreApplication::sendEvent(&host, &press);
+        QKeyEvent release(QEvent::KeyRelease, Qt::Key_Delete, Qt::NoModifier);
+        QCoreApplication::sendEvent(&host, &release);
+    }
+};
+}
+
+TEST_CASE("Actual QML mirrors a viewport pick to the exact selected tree row", "[QML][tree][viewport-selection]")
+{
+    application();
+    ViewportTreeFixture f;
+    auto& model = *f.qml.manager->getModelManager();
+    const Index first_model = f.addModel("first model", 2);
+    const Index second_model = f.addModel("second model", 1);
+    REQUIRE(f.tree->refresh());
+    const auto components = model.modelById(first_model)->componentIds();
+    const Index picked_id = components[1];
+    // 模型和组件有独立 ID 域，数值相同时也必须选中正确层级。
+    REQUIRE(picked_id == second_model);
+    const auto picked = f.componentIndex(picked_id);
+    const auto same_number_model = f.tree->findIndexByNodeId(second_model, 0);
+    REQUIRE(picked.isValid());
+    REQUIRE(same_number_model.isValid());
+    REQUIRE(f.qml.selection_state->setProperty("activeModelId", first_model));
+    REQUIRE(f.qml.selection_state->setProperty("activeComponentId", components[0]));
+    f.expandAll();
+    f.selection->setCurrentIndex(same_number_model, QItemSelectionModel::NoUpdate);
+
+    QQuickItem keyboard_target(f.host.contentItem());
+    keyboard_target.forceActiveFocus();
+    REQUIRE(f.host.activeFocusItem() == &keyboard_target);
+    f.publish(ElementEnum::Component, { picked_id });
+    REQUIRE(f.selection->selectedIndexes() == QModelIndexList { picked });
+    CHECK(f.delegateAt(picked)->property("selected").toBool());
+    CHECK_FALSE(f.delegateAt(same_number_model)->property("selected").toBool());
+    CHECK(f.selection->currentIndex() == same_number_model);
+    CHECK(f.host.activeFocusItem() == &keyboard_target);
+    CHECK(f.qml.selection_state->property("activeModelId").toInt() == first_model);
+    CHECK(f.qml.selection_state->property("activeComponentId").toInt() == components[0]);
+
+    // 视口从空选区拾取时，即使树里已经手动选了同一行也要定位。
+    f.publish(ElementEnum::Component, {});
+    f.clickRow(picked);
+    REQUIRE(QMetaObject::invokeMethod(f.view, "collapseRecursively", Q_ARG(int, f.rowOf(picked.parent()))));
+    f.settle();
+    REQUIRE(f.rowOf(picked) == -1);
+    f.publish(ElementEnum::Component, { picked_id });
+    REQUIRE(waitForCondition([&] { return f.isRowVisible(picked); }));
+    CHECK(f.selection->selectedIndexes() == QModelIndexList { picked });
+    CHECK(f.selection->currentIndex() == picked);
+}
+
+TEST_CASE("Actual QML selects a viewport pick before the scheduled tree refresh", "[QML][tree][viewport-selection]")
+{
+    application();
+    ViewportTreeFixture f;
+    const auto model_id = f.addModel("pending tree refresh", 1);
+    auto& model = *f.qml.manager->getModelManager();
+    const auto id = model.modelById(model_id)->componentIds().front();
+    REQUIRE_FALSE(f.componentIndex(id).isValid());
+
+    f.publish(ElementEnum::Component, { id });
+    const auto index = f.componentIndex(id);
+    REQUIRE(index.isValid());
+    CHECK(f.selection->selectedIndexes() == QModelIndexList { index });
+    f.settle();
+    CHECK(f.rowOf(index) >= 0);
+    CHECK(f.isRowVisible(index));
+}
+
+TEST_CASE("Actual QML clears object tree selection by its source", "[QML][tree][viewport-selection]")
+{
+    application();
+    ViewportTreeFixture f;
+    auto& model = *f.qml.manager->getModelManager();
+    const auto model_id = f.addModel("selection source", 2);
+    const auto ids = model.modelById(model_id)->componentIds();
+    REQUIRE(f.tree->refresh());
+    f.expandAll();
+    const auto first = f.componentIndex(ids[0]);
+    f.publish(ElementEnum::Component, { ids[0], ids[1] });
+    REQUIRE(f.selection->selectedIndexes().size() == 2);
+    f.pressOutside();
+    REQUIRE(f.selection->selectedIndexes().size() == 2);
+
+    SECTION("clear the viewport selection") { f.publish(ElementEnum::Component, {}); }
+    SECTION("receive a non-component selection") { f.publish(ElementEnum::Face, { ids[0] }); }
+    SECTION("switch selection mode and ignore a late component snapshot")
+    {
+        REQUIRE(f.qml.selection_state->setProperty("selectMode", QStringLiteral("Face")));
+        CHECK_FALSE(f.selection->hasSelection());
+        f.publish(ElementEnum::Component, { ids[0] });
+    }
+    SECTION("click blank space in the tree") { f.clickBlank(Qt::LeftButton); }
+    SECTION("let a manual row take over from the viewport")
+    {
+        f.clickRow(first);
+        REQUIRE(f.selection->selectedIndexes() == QModelIndexList { first });
+        REQUIRE(f.selection->currentIndex() == first);
+        CHECK(f.payload.getAsComponentIds().size() == 2);
+        f.publish(ElementEnum::Component, {});
+        REQUIRE(f.selection->selectedIndexes() == QModelIndexList { first });
+        REQUIRE(f.qml.selection_state->setProperty("selectMode", QStringLiteral("Edge")));
+        REQUIRE(f.selection->selectedIndexes() == QModelIndexList { first });
+        f.pressOutside();
+    }
+    CHECK_FALSE(f.selection->hasSelection());
+}
+
+TEST_CASE("Actual QML locates only additions between viewport component snapshots", "[QML][tree][viewport-selection]")
+{
+    application();
+    ViewportTreeFixture f;
+    auto& model = *f.qml.manager->getModelManager();
+    const auto near_model = f.addModel("near selection", 1);
+    for (int i = 0; i < 16; ++i)
+        f.addModel("between " + std::to_string(i), 1);
+    const auto far_model = f.addModel("far selection", 1);
+    const auto near_id = model.modelById(near_model)->componentIds().front();
+    const auto far_id = model.modelById(far_model)->componentIds().front();
+    REQUIRE(f.tree->refresh());
+    REQUIRE(QMetaObject::invokeMethod(f.view, "collapseRecursively", Q_ARG(int, -1)));
+    f.settle();
+    const auto near = f.componentIndex(near_id);
+    const auto far = f.componentIndex(far_id);
+    REQUIRE(f.rowOf(near) == -1);
+    REQUIRE(f.rowOf(far) == -1);
+    const auto initial_scroll = f.view->property("contentY").toReal();
+
+    // 同一批新增项换序，定位仍由最小的新增 ID 决定。
+    REQUIRE(near_id < far_id);
+    for (const auto& batch : { QList<Index> { near_id, far_id }, QList<Index> { far_id, near_id } }) {
+        f.publish(ElementEnum::Component, batch);
+        REQUIRE(waitForCondition([&] { return f.isRowVisible(near); }));
+        CHECK(f.selection->isSelected(far));
+        CHECK(f.rowOf(far) == -1);
+        f.publish(ElementEnum::Component, {});
+    }
+
+    f.publish(ElementEnum::Component, { near_id });
+    const QList<Index> both { far_id, near_id, -1, 1000000 };
+    f.publish(ElementEnum::Component, both);
+    REQUIRE(waitForCondition([&] { return f.isRowVisible(far); }));
+    REQUIRE(f.selection->selectedIndexes().size() == 2);
+    CHECK(f.selection->isSelected(near));
+    CHECK(f.selection->isSelected(far));
+
+    // 手动折叠 Far 并滚回 Near，只有下次新增才能再次展开 Far。
+    REQUIRE(QMetaObject::invokeMethod(f.view, "collapseRecursively", Q_ARG(int, f.rowOf(far.parent()))));
+    f.settle();
+    REQUIRE(f.view->setProperty("contentY", initial_scroll));
+    f.settle();
+    REQUIRE(f.isRowVisible(near));
+    const auto check_view = [&] {
+        f.settle();
+        CHECK(f.rowOf(far) == -1);
+        CHECK(f.view->property("contentY").toReal() == initial_scroll);
+    };
+    int selection_changes = 0;
+    QObject signal_context;
+    QObject::connect(f.selection, &QItemSelectionModel::selectionChanged, &signal_context, [&] { ++selection_changes; });
+    f.publish(ElementEnum::Component, both);
+    f.publish(ElementEnum::Component, { near_id, far_id });
+    check_view();
+    CHECK(selection_changes == 0);
+
+    // 手动选 Near 只改变树的高亮，视口随后取消 Near 依然是纯减选。
+    f.clickRow(near);
+    f.publish(ElementEnum::Component, { far_id });
+    CHECK(f.selection->selectedIndexes() == QModelIndexList { far });
+    CHECK(f.selection->currentIndex() == near);
+    check_view();
+    f.publish(ElementEnum::Component, {});
+    CHECK_FALSE(f.selection->hasSelection());
+    check_view();
+}
+
+TEST_CASE("Actual QML permits only single-row commands for viewport selection", "[QML][tree][viewport-selection]")
+{
+    application();
+    ViewportTreeFixture f;
+    auto& model = *f.qml.manager->getModelManager();
+    const auto model_id = f.addModel("command targets", 3);
+    const auto ids = model.modelById(model_id)->componentIds();
+    REQUIRE(f.tree->refresh());
+    f.expandAll();
+    const auto first = f.componentIndex(ids[0]);
+    const auto second = f.componentIndex(ids[1]);
+    const auto third = f.componentIndex(ids[2]);
+    auto* undo = f.qml.manager->getUndoStackAdaptor();
+    REQUIRE(undo);
+    const auto seed_label = undo->undoLabel();
+    auto* node_menu = f.qml.tree->findChild<QObject*>("objectTreeNodeMenu");
+    auto* blank_menu = f.qml.tree->findChild<QObject*>("blankContextMenu");
+    REQUIRE(node_menu);
+    REQUIRE(blank_menu);
+
+    SECTION("only the selected viewport row opens its menu")
+    {
+        f.publish(ElementEnum::Component, { ids[1] });
+        REQUIRE(f.selection->selectedIndexes() == QModelIndexList { second });
+        f.clickRow(first, Qt::RightButton);
+        REQUIRE(blank_menu->property("visible").toBool());
+        CHECK_FALSE(node_menu->property("visible").toBool());
+        REQUIRE(QMetaObject::invokeMethod(blank_menu, "close"));
+        REQUIRE(waitForCondition([&] { return !blank_menu->property("visible").toBool(); }));
+        f.clickRow(second, Qt::RightButton);
+        REQUIRE(node_menu->property("visible").toBool());
+        auto* delete_item = f.qml.tree->findChild<QObject*>("objectTreeDeleteAction");
+        REQUIRE(delete_item);
+        REQUIRE(QMetaObject::invokeMethod(delete_item, "triggered"));
+    }
+    SECTION("Delete uses the viewport snapshot that just reached the GUI")
+    {
+        f.clickRow(first);
+        REQUIRE(f.selection->selectedIndexes() == QModelIndexList { first });
+        REQUIRE(f.host.activeFocusItem() == f.view);
+        f.publish(ElementEnum::Component, { ids[1] });
+        REQUIRE(f.selection->selectedIndexes() == QModelIndexList { second });
+        CHECK(f.selection->currentIndex() == first);
+        f.pressDelete();
+    }
+    SECTION("multi-selection exposes no row menu and Delete is a no-op")
+    {
+        f.publish(ElementEnum::Component, { ids[0], ids[1] });
+        REQUIRE(f.selection->selectedIndexes().size() == 2);
+        for (const auto& index : { first, second }) {
+            const auto* delegate = f.delegateAt(index);
+            REQUIRE(delegate);
+            CHECK(delegate->property("selected").toBool());
+        }
+        const auto check_global_menu = [&] {
+            REQUIRE(blank_menu->property("visible").toBool());
+            CHECK_FALSE(node_menu->property("visible").toBool());
+            REQUIRE(QMetaObject::invokeMethod(blank_menu, "close"));
+            REQUIRE(waitForCondition([&] { return !blank_menu->property("visible").toBool(); }));
+        };
+        f.clickRow(first, Qt::RightButton);
+        check_global_menu();
+        f.clickRow(third, Qt::RightButton);
+        check_global_menu();
+        f.clickBlank(Qt::RightButton);
+        check_global_menu();
+        f.view->forceActiveFocus();
+        f.pressDelete();
+        for (const auto id : ids)
+            CHECK(model.findComponent(id));
+        CHECK(undo->undoLabel() == seed_label);
+        CHECK(f.selection->selectedIndexes().size() == 2);
+        return;
+    }
+    CHECK(model.findComponent(ids[0]));
+    CHECK_FALSE(model.findComponent(ids[1]));
+    CHECK(model.findComponent(ids[2]));
+    REQUIRE(undo->undoLabel() != seed_label);
+    undo->undo();
+    CHECK(model.findComponent(ids[1]));
+    CHECK(undo->undoLabel() == seed_label);
 }
