@@ -1,0 +1,8 @@
+{
+  "system": "FeatureSystem",
+  "handler": {
+    "name": "Import.Nastran",
+    "display_name": "Nastran 网格文件",
+    "description": "导入 Nastran Bulk Data 文件中的线性壳单元和体单元"
+  }
+}
