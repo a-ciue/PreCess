@@ -2691,6 +2691,31 @@ TEST_CASE("Actual QML clears object tree selection by its source", "[QML][tree][
     CHECK_FALSE(f.selection->hasSelection());
 }
 
+TEST_CASE("Quality result row survives viewport selection cleanup", "[QML][tree][viewport-selection][quality-display]")
+{
+    application();
+    ViewportTreeFixture f;
+    const auto model_id = f.addModel("quality result", 20);
+    const auto ids = f.qml.manager->getModelManager()->modelById(model_id)->componentIds();
+    REQUIRE(f.tree->refresh());
+    const auto picked = f.componentIndex(ids.front());
+    const auto result = f.componentIndex(ids.back());
+
+    // 先从视口拾取第一项，再用质量结果的定位入口选中屏外的末项。
+    f.publish(ElementEnum::Component, { ids.front() });
+    REQUIRE(f.selection->selectedIndexes() == QModelIndexList { picked });
+    REQUIRE(waitForCondition([&] { return f.isRowVisible(picked); }));
+    REQUIRE_FALSE(f.isRowVisible(result));
+    REQUIRE(QMetaObject::invokeMethod(f.page, "selectComponent", Q_ARG(QVariant, ids.back())));
+    REQUIRE(f.selection->selectedIndexes() == QModelIndexList { result });
+    REQUIRE(waitForCondition([&] { return f.isRowVisible(result); }));
+
+    SECTION("clear the viewport pick") { f.publish(ElementEnum::Component, {}); }
+    SECTION("leave component picking") { REQUIRE(f.qml.selection_state->setProperty("selectMode", QStringLiteral("Face"))); }
+    CHECK(f.selection->selectedIndexes() == QModelIndexList { result });
+    CHECK(f.qml.selection_state->property("activeComponentId").toInt() == ids.back());
+}
+
 TEST_CASE("Actual QML locates only additions between viewport component snapshots", "[QML][tree][viewport-selection]")
 {
     application();

@@ -53,10 +53,10 @@ Pane {
         objectTree.makeNodeCurrent(componentId, 1, componentId)
         treeView.expandToIndex(index)
         treeView.forceLayout()
+        // 结果定位接管树行，清空视口拾取时应保留该高亮。
+        _selectionFromViewport = false
         treeView.selectionModel.setCurrentIndex(index, ItemSelectionModel.ClearAndSelect)
-        const row = treeView.rowAtIndex(index)
-        if (row >= 0)
-            treeView.positionViewAtRow(row, TableView.Contain)
+        treeView.positionViewAtIndex(index, TableView.Contain)
         return true
     }
 
