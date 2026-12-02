@@ -162,6 +162,33 @@ TEST_CASE("Nastran keeps explicit PIDs aligned with cells when values are unavai
     CHECK_FALSE(mesh->solid_attributes_.contains("s_nastran_pid_1"));
 }
 
+TEST_CASE("Nastran imports linear hexahedra and pyramids with their corner order", "[NastranImport]")
+{
+    for (const auto* pyramid_card : { "CPYRAM", "CPYRA" }) {
+        CAPTURE(pyramid_card);
+        const auto deck = fixedLine("CHEXA", 8, { "71", "22", "90", "21", "41", "64", "11", "42" }, "+HEX8")
+            + fixedLine("+HEX8", 8, { "98", "17", "0" })
+            + fixedLine(std::string(pyramid_card) + "*", 16, { "73", "33", "11", "42" }, "*PYRAM")
+            + fixedLine("*PYRAM", 16, { "98", "17", "25", "0" })
+            + "GRID,90,,0,0,0\n"
+              "GRID,98,,1,1,1\n"
+              "GRID,21,,1,0,0\n"
+              "GRID,41,,1,1,0\n"
+              "GRID,64,,0,1,0\n"
+              "GRID,11,,0,0,1\n"
+              "GRID,42,,1,0,1\n"
+              "GRID,17,,0,1,1\n"
+              "GRID,25,,0.5,0.5,2\n";
+        const auto mesh = readNastranMesh(writeDeck(deck), no_progress);
+        REQUIRE(mesh);
+        CHECK(mesh->vertex_count_ == 9);
+        CHECK(mesh->solid_types_ == std::vector<unsigned char> { 12, 14 }); // VTK_HEXAHEDRON、VTK_PYRAMID
+        CHECK(mesh->solid_vertices_offset_ == std::vector<Index> { 0, 8, 13 });
+        CHECK(mesh->solid_vertices_ == std::vector<Index> { 0, 2, 3, 4, 5, 6, 1, 7, 5, 6, 1, 7, 8 });
+        CHECK(mesh->solid_attributes_.at("s_nastran_pid_1") == std::vector<double> { 22, 33 });
+    }
+}
+
 TEST_CASE("Nastran ignores commas in fixed-field sequence suffixes", "[NastranImport]")
 {
     std::string deck = "BEGIN BULK\r\n";
@@ -389,6 +416,8 @@ TEST_CASE("Nastran reports the card and source line on a bad mesh deck", "[Nastr
         { "CTRIA3,700,2,371,20,30\nGRID,371,17,0,0,0\nGRID,20,,1,0,0\nGRID,30,,0,1,0\n", 2, "GRID", "371" },
         { "CTRIA6,700,2,10,20,30,40,50,60\n", 1, "CTRIA6", "700" },
         { "CTETRA,700,2,10,20,30,40,50\n", 1, "CTETRA", "700" },
+        { "CHEXA,701,2,1,2,3,4,5,6,7,8,9\n", 1, "CHEXA", "higher-order or invalid node for EID 701" },
+        { "CPYRAM,702,2,1,2,3,4,5,6\n", 1, "CPYRAM", "higher-order or invalid node for EID 702" },
         { "BEGIN BULK\nINCLUDE 'mesh-2.nas'\nENDDATA\n", 2, "INCLUDE", {} },
         { "APP DISP\nINCLUDE 'controls.nas'\nSOL 101\nCEND\nBEGIN BULK\nENDDATA\n", 2, "INCLUDE", {} },
     };

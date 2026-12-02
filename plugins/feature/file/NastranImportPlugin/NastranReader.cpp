@@ -35,7 +35,9 @@ namespace {
 
     // MeshData 使用 VTK 的体单元类型编号。
     constexpr unsigned char kVtkTetra = 10;
+    constexpr unsigned char kVtkHexahedron = 12;
     constexpr unsigned char kVtkWedge = 13;
+    constexpr unsigned char kVtkPyramid = 14;
 
     struct PhysicalLine {
         std::string text;
@@ -88,6 +90,9 @@ namespace {
         ElementType { "CQUAD4", 4, 4, 0 },
         ElementType { "CTETRA", 4, 10, kVtkTetra },
         ElementType { "CPENTA", 6, 15, kVtkWedge },
+        ElementType { "CHEXA", 8, 20, kVtkHexahedron },
+        ElementType { "CPYRAM", 5, 13, kVtkPyramid },
+        ElementType { "CPYRA", 5, 13, kVtkPyramid },
     };
 
     const ElementType* findElementType(std::string_view name)
@@ -101,7 +106,7 @@ namespace {
         const ElementType* type;
         ExternalId id;
         double property_id;
-        std::array<ExternalId, 6> corners;
+        std::array<ExternalId, 8> corners;
         std::size_t line;
     };
 
@@ -733,7 +738,7 @@ namespace {
             if (type.corners > kMaxIndex - connectivity_size)
                 fail(path, element.line, type.name, "connectivity exceeds local index range");
 
-            // CPENTA 与项目三棱柱形函数使用相同的角点顺序。
+            // 支持的线性单元按源卡片 G1 起的角点顺序建立连接。
             for (std::size_t corner = 0; corner < type.corners; ++corner) {
                 const auto id = element.corners[corner];
                 if (std::find(element.corners.begin(), element.corners.begin() + corner, id) != element.corners.begin() + corner)
