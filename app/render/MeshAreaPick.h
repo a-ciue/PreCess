@@ -27,6 +27,7 @@ class vtkRenderer;
 class vtkActor;
 class vtkProp;
 class vtkDataSet;
+class vtkPoints;
 class vtkMatrix4x4;
 
 namespace area_pick {
@@ -78,14 +79,32 @@ vtkSmartPointer<vtkPlanes> buildSelectionFrustum(vtkRenderer* renderer,
 std::unordered_set<vtkIdType> penetratingPickCells(vtkPlanes* world_frustum,
     vtkDataSet* data, vtkMatrix4x4* local_to_world);
 
+//! @brief 穿透选点：遍历公共点表，按可选位图与视锥六面筛出命中的点下标。
+//! @param world_frustum 世界视锥
+//! @param points        组件公共点表（下标即组件原始点 id）
+//! @param selectable    可选点位图（按原始点下标索引，1 表示可选；可为空表示全部可选）
+//! @param local_to_world 点表空间 → 世界的变换矩阵（可为空表示相同）
+//! @return 命中点的下标集合（与 points 下标同空间）
+std::unordered_set<vtkIdType> penetratingPickPoints(vtkPlanes* world_frustum,
+    vtkPoints* points, const std::vector<unsigned char>* selectable,
+    vtkMatrix4x4* local_to_world);
+
 //! @brief 判断一个数据空间点是否落在视锥内（六面全判，含近/远平面）。
 //!        用于穿透选点：逐点遍历组件公共点表，配合可选点位图决定该点是否命中。
-//!        vtkPlanes 的法向朝内，点在视锥内当且仅当对全部平面 EvaluateFunction >= 0。
+//!        VTK 隐式函数约定负值在内：点在视锥内当且仅当 vtkPlanes::EvaluateFunction <= 0（含贴框线容差）。
 //! @param world_frustum  buildSelectionFrustum 得到的世界视锥
 //! @param local_to_world 数据空间 → 世界的变换矩阵（点表用组件 actor 的矩阵；可为空表示相同）
 //! @return 点是否位于视锥内（含边界）
 bool isPointInFrustum(vtkPlanes* world_frustum, vtkMatrix4x4* local_to_world,
     double lx, double ly, double lz);
+
+//! @brief 三维线段是否与世界视锥相交（六平面 Liang-Barsky 剪裁）。
+//!        用于穿透选边的最终判定：两端点都变换到世界坐标后，对整条线段判交，
+//!        故"两端在框外但中间穿过"的线段也会命中，而整条位于近面之前的线段被排除。
+//! @param world_frustum 世界视锥
+//! @param local_to_world 线段数据空间 → 世界的变换矩阵（可为空表示相同）
+bool isSegmentInFrustum(vtkPlanes* world_frustum, vtkMatrix4x4* local_to_world,
+    double lx0, double ly0, double lz0, double lx1, double ly1, double lz1);
 
 //! @brief 数据空间 (lx,ly,lz) → world → display，测试屏幕投影是否落在框选矩形内。
 //!        用于 face CELLS 拾取后的二次过滤，避免"面只一角进框、所有点/边都高亮"。
