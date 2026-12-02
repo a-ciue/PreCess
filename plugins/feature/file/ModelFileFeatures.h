@@ -17,6 +17,7 @@
 #include <spdlog/spdlog.h>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -42,7 +43,17 @@ namespace file {
                     const auto& path = input_paths[index];
                     const auto path_text = core::pathUtf8(path);
                     report(static_cast<double>(index) / input_paths.size(), path_text);
-                    auto components = read(path);
+                    auto components = [&] {
+                        if constexpr (std::is_invocable_v<ReadComponents&, const std::filesystem::path&, const job::ProgressFn&>) {
+                            // 将单文件的进度及取消检查接入整批任务。
+                            const job::ProgressFn report_file = [&](double value, const std::string& stage) {
+                                report((static_cast<double>(index) + value) / input_paths.size(), stage);
+                            };
+                            return read(path, report_file);
+                        } else {
+                            return read(path);
+                        }
+                    }();
                     if (components)
                         models.push_back({ core::pathUtf8(path.filename()), std::move(*components) });
                     else
