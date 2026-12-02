@@ -21,6 +21,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <filesystem>
 #include <fstream>
@@ -101,8 +102,8 @@ TEST_CASE("Nastran imports shell and solid elements with shared local nodes", "[
         "TITLE = mixed elements\r\n"
         "BEGIN BULK\r\n"
         "CTRIA3,71,4,90,21,41\r\n"
-        "CQUAD4,72,4,90,21,11,64\r\n"
         "CTETRA,73,899,64,11,42,98\r\n"
+        "CQUAD4,72,5,90,21,11,64\r\n"
         "CPENTA,74,900,90,21,41,64,11,42\r\n"
         "GRID,90,,0,0,0,99\r\n"
         "GRID,21,,1.0D+0,0,0\r\n"
@@ -118,9 +119,47 @@ TEST_CASE("Nastran imports shell and solid elements with shared local nodes", "[
     CHECK(mesh->vertex_positions_ == std::vector<std::array<double, 3>> { { 0, 0, 0 }, { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 }, { 1, 0, 1 }, { 0, 1, 1 }, { 0, 0, 2 } });
     CHECK(mesh->face_vertices_offset_ == std::vector<Index> { 0, 3, 7 });
     CHECK(mesh->face_vertices_ == std::vector<Index> { 0, 1, 2, 0, 1, 4, 3 });
+    REQUIRE(mesh->face_attributes_.contains("f_nastran_pid_1"));
+    CHECK(mesh->face_attributes_.at("f_nastran_pid_1") == std::vector<double> { 4.0, 5.0 });
     CHECK(mesh->solid_types_ == std::vector<unsigned char> { 10, 13 }); // VTK_TETRA、VTK_WEDGE
     CHECK(mesh->solid_vertices_offset_ == std::vector<Index> { 0, 4, 10 });
     CHECK(mesh->solid_vertices_ == std::vector<Index> { 3, 4, 5, 6, 0, 1, 2, 3, 4, 5 });
+    REQUIRE(mesh->solid_attributes_.contains("s_nastran_pid_1"));
+    CHECK(mesh->solid_attributes_.at("s_nastran_pid_1") == std::vector<double> { 899.0, 900.0 });
+}
+
+TEST_CASE("Nastran keeps explicit PIDs aligned with cells when values are unavailable", "[NastranImport]")
+{
+    const auto path = writeDeck(
+        "CTRIA3,71,,10,20,30\n"
+        "CTRIA3,72,17,10,20,30\n"
+        "CTRIA3,73,0,10,20,30\n"
+        "CTRIA3,74,-3,10,20,30\n"
+        "CTRIA3,75,bad,10,20,30\n"
+        "CTRIA3,76,9007199254740992,10,20,30\n"
+        "CTRIA3,77,9007199254740993,10,20,30\n"
+        "CTRIA3,78,9223372036854775808,10,20,30\n"
+        "CTETRA,80,,10,20,30,40\n"
+        "GRID,10,,0,0,0\n"
+        "GRID,20,,1,0,0\n"
+        "GRID,30,,0,1,0\n"
+        "GRID,40,,0,0,1\n");
+    const auto mesh = readNastranMesh(path, no_progress);
+    REQUIRE(mesh);
+    CHECK(mesh->face_vertices_offset_.size() == 9);
+    CHECK(mesh->solid_types_.size() == 1);
+    REQUIRE(mesh->face_attributes_.contains("f_nastran_pid_1"));
+    const auto& pids = mesh->face_attributes_.at("f_nastran_pid_1");
+    REQUIRE(pids.size() == 8);
+    CHECK(std::isnan(pids[0]));
+    CHECK(pids[1] == 17.0);
+    CHECK(std::isnan(pids[2]));
+    CHECK(std::isnan(pids[3]));
+    CHECK(std::isnan(pids[4]));
+    CHECK(pids[5] == 9007199254740992.0);
+    CHECK(std::isnan(pids[6]));
+    CHECK(std::isnan(pids[7]));
+    CHECK_FALSE(mesh->solid_attributes_.contains("s_nastran_pid_1"));
 }
 
 TEST_CASE("Nastran ignores commas in fixed-field sequence suffixes", "[NastranImport]")
@@ -452,6 +491,12 @@ TEST_CASE("Nastran plugin imports through Feature jobs", "[NastranImport][plugin
             REQUIRE(component->mesh);
             CHECK(component->mesh->vertex_count_ == 3);
             CHECK(component->mesh->face_vertices_ == std::vector<Index> { 0, 1, 2 });
+            const auto attributes = session.query().componentAttributeInfos(component_ids.front());
+            REQUIRE(attributes.size() == 1);
+            CHECK(attributes.front().name == "f_nastran_pid_1");
+            CHECK(attributes.front().display_name == "nastran_pid");
+            CHECK(attributes.front().type == ElementEnum::Face);
+            CHECK(attributes.front().component_count == 1);
         }
         CHECK(names == std::set<std::string> { core::pathUtf8(nas.filename()), core::pathUtf8(bdf.filename()) });
         REQUIRE(session.undoStack().undo());

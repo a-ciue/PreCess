@@ -100,6 +100,7 @@ namespace {
     struct ElementRecord {
         const ElementType* type;
         ExternalId id;
+        double property_id;
         std::array<ExternalId, 6> corners;
         std::size_t line;
     };
@@ -657,10 +658,20 @@ namespace {
         return name.starts_with("MAT") || std::find(std::begin(ignored), std::end(ignored), name) != std::end(ignored);
     }
 
+    double readPropertyId(const BulkCard& card)
+    {
+        // PID 是从源卡片复制的标量标签。缺省、无效或超出连续整数精度时，保留网格并标记该标签缺失。
+        constexpr ExternalId max_exact_id = ExternalId { 1 } << std::numeric_limits<double>::digits;
+        const auto id = tryReadInteger(field(card, 1));
+        if (id && *id > 0 && *id <= max_exact_id)
+            return static_cast<double>(*id);
+        return std::numeric_limits<double>::quiet_NaN();
+    }
+
     ElementRecord readElement(const BulkCard& card, const ElementType& type, const std::filesystem::path& path)
     {
         const auto eid = readId(field(card, 0), 1, card, path, "EID");
-        ElementRecord element { &type, eid, {}, card.line };
+        ElementRecord element { &type, eid, readPropertyId(card), {}, card.line };
         for (std::size_t i = 0; i < type.corners; ++i) {
             const auto value = field(card, 2 + i);
             element.corners[i] = readId(value, 1, card, path, "corner GRID ID", eid);
@@ -707,6 +718,8 @@ namespace {
 
         std::unordered_set<ExternalId> element_ids;
         element_ids.reserve(elements.size());
+        std::vector<double> face_property_ids;
+        std::vector<double> solid_property_ids;
         for (std::size_t i = 0; i < elements.size(); ++i) {
             const auto& element = elements[i];
             const auto& type = *element.type;
@@ -734,10 +747,19 @@ namespace {
             if (type.vtk_type) {
                 mesh->solid_types_.push_back(type.vtk_type);
                 mesh->solid_faces_offset_.push_back(0);
+                solid_property_ids.push_back(element.property_id);
+            } else {
+                face_property_ids.push_back(element.property_id);
             }
             if (i % kProgressInterval == 0)
                 report(0.8 + 0.2 * static_cast<double>(i) / elements.size(), "组装 Nastran 网格");
         }
+
+        const auto has_property_id = [](double value) { return std::isfinite(value); };
+        if (std::ranges::any_of(face_property_ids, has_property_id))
+            mesh->face_attributes_.emplace("f_nastran_pid_1", std::move(face_property_ids));
+        if (std::ranges::any_of(solid_property_ids, has_property_id))
+            mesh->solid_attributes_.emplace("s_nastran_pid_1", std::move(solid_property_ids));
         return mesh;
     }
 
