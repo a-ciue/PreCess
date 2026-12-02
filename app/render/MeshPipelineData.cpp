@@ -14,6 +14,7 @@
 #include <vtkExtractGeometry.h>
 #include <vtkExtractPolyDataGeometry.h>
 #include <vtkGeometryFilter.h>
+#include <vtkIdList.h>
 #include <vtkIdTypeArray.h>
 #include <vtkPlane.h>
 #include <vtkPointData.h>
@@ -70,12 +71,11 @@ void markSelectablePoints(vtkDataSet* data, std::vector<unsigned char>& mask)
         return;
     auto* orig = vtkIdTypeArray::SafeDownCast(
         data->GetPointData()->GetArray("vtkOriginalPointIds"));
+    vtkNew<vtkIdList> cell_pts;
     for (vtkIdType c = 0; c < data->GetNumberOfCells(); ++c) {
-        vtkCell* cell = data->GetCell(c);
-        if (!cell)
-            continue;
-        for (vtkIdType i = 0; i < cell->GetNumberOfPoints(); ++i) {
-            const vtkIdType local = cell->GetPointId(i);
+        data->GetCellPoints(c, cell_pts);
+        for (vtkIdType i = 0; i < cell_pts->GetNumberOfIds(); ++i) {
+            const vtkIdType local = cell_pts->GetId(i);
             // 裁剪输出的局部点经 vtkOriginalPointIds 还原；无标签时局部点即原始点。
             const vtkIdType orig_id = (orig && local >= 0 && local < orig->GetNumberOfTuples())
                 ? orig->GetValue(local) : local;

@@ -870,11 +870,6 @@ void QRenderWindow::setPenetrating(bool enabled)
     });
 }
 
-bool QRenderWindow::penetrating() const
-{
-    return penetrating_;
-}
-
 void QRenderWindow::setFaceSelectionByAngle(bool enabled, double angle_deg)
 {
     dispatch_async([enabled, angle_deg, this](vtkRenderWindow* renderWindow, vtkUserData userData) -> void {

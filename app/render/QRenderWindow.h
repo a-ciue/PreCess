@@ -108,11 +108,6 @@ public:
     Q_INVOKABLE void setPenetrating(bool enabled);
 
     /**
-     * @brief 网格框选当前是否穿透
-     */
-    Q_INVOKABLE bool penetrating() const;
-
-    /**
      * @brief 设置面选择的角度扩散参数
      * @param enabled 是否启用按角度扩散
      * @param angle_deg 相邻面法向夹角阈值，单位为度
