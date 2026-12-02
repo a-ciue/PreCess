@@ -40,6 +40,7 @@
 #include <cmath>
 #include <limits>
 #include <map>
+#include <string>
 #include <utility>
 
 Q_IMPORT_QML_PLUGIN(app_corePlugin)
@@ -834,7 +835,7 @@ TEST_CASE("Quality result activates its component and opens the attribute render
     REQUIRE(registry);
     REQUIRE(registry->setProperty("scalarRanges", QVariant::fromValue(ranges.get())));
 
-    // 按默认布局将属性渲染面板独立停靠，初始隐藏。
+    // 将属性渲染面板作为隐藏标签页加入已有面板的分组。
     QQmlComponent layout(&f.engine);
     layout.setData(R"QML(
         import QtQuick
@@ -845,26 +846,48 @@ TEST_CASE("Quality result activates its component and opens the attribute render
             width: 600
             height: 460
             Docking.DockPanel {
+                id: otherDock
+                uniqueName: "other"
+                Item { anchors.fill: parent }
+            }
+            Docking.DockPanel {
                 id: renderDock
+                uniqueName: "qualityAttribute"
                 objectName: "qualityAttributeDock"
                 AttributeRenderPanel {
                     objectName: "qualityAttributes"
                     anchors.fill: parent
-                    onShowRequested: renderDock.showPanel()
+                    onShowRequested: renderDock.showPanel(true)
                 }
             }
-            Component.onCompleted: host.placePanel(renderDock, Docking.Tokens.DockEdge.Bottom,
-                                                   null, Qt.size(0, 300), Docking.Tokens.PanelLaunch.Hidden)
+            Component.onCompleted: host.placePanel(otherDock, Docking.Tokens.DockEdge.Bottom, null, Qt.size(0, 300))
+
+            // 用公开的布局恢复入口配置两个同组标签页。
+            function restoreGroupedLayout(): bool {
+                const saved = JSON.parse(host.saveLayout())
+                const group = saved.main.children.find(entry => entry.node.active === otherDock.uniqueName).node
+                group.panels.push({ name: renderDock.uniqueName, shown: false })
+                return host.restoreLayout(JSON.stringify(saved))
+            }
         }
     )QML", QUrl("qrc:/undo-ui/QualityDisplayTest.qml"));
     INFO(layout.errorString().toStdString());
+    QQuickWindow window;
     std::unique_ptr<QObject> host(layout.create());
-    REQUIRE(host);
+    auto* host_item = qobject_cast<QQuickItem*>(host.get());
+    REQUIRE(host_item);
+    window.resize(host_item->size().toSize());
+    host_item->setParentItem(window.contentItem());
+    window.show();
     auto* attribute_dock = host->findChild<QObject*>("qualityAttributeDock");
     auto* panel = host->findChild<QQuickItem*>("qualityAttributes");
     REQUIRE(attribute_dock);
     REQUIRE(panel);
+    bool group_restored = false;
+    REQUIRE(QMetaObject::invokeMethod(host.get(), "restoreGroupedLayout", Q_RETURN_ARG(bool, group_restored)));
+    REQUIRE(group_restored);
     REQUIRE_FALSE(attribute_dock->property("shown").toBool());
+    REQUIRE_FALSE(panel->isVisible());
 
     auto& model = *f.manager->getModelManager();
     model.setUndoRecorder(nullptr);
@@ -882,8 +905,10 @@ TEST_CASE("Quality result activates its component and opens the attribute render
     mesh.vertex_count_ = 3;
     mesh.face_vertices_ = { 0, 1, 2 };
     mesh.face_vertices_offset_ = { 0, 3 };
+    // 让第一个结果位于属性列表的尾部，验证选中时会滚动到可见范围。
+    for (int i = 0; i < 20; ++i)
+        mesh.face_attributes_["f_result_" + std::to_string(i) + "_1"] = { 0.0 };
     mesh.face_attributes_["f_scaled_jacobian_1"] = { 0.8 };
-    mesh.face_attributes_["f_edge_ratio_1"] = { 1.4 };
     ComponentDatas target_components;
     target_components.push_back(std::make_unique<ComponentData>());
     target_components.push_back(std::move(target));
@@ -913,7 +938,7 @@ TEST_CASE("Quality result activates its component and opens the attribute render
     CHECK(f.selection_state->property("activeComponentId").toInt() == target_id);
     CHECK(attribute_dock->property("shown").toBool());
     CHECK(panel->isVisible());
-    auto* attribute_list = panel->findChild<QObject*>("attributeRenderList");
+    auto* attribute_list = panel->findChild<QQuickItem*>("attributeRenderList");
     auto* render_mode = panel->findChild<QObject*>("attributeRenderMode");
     REQUIRE(attribute_list);
     REQUIRE(render_mode);
@@ -924,16 +949,36 @@ TEST_CASE("Quality result activates its component and opens the attribute render
     const auto active_key = [&] {
         return ranges->property("activeKeys").value<QJSValue>().property(QString::number(target_id));
     };
+    const auto is_selected_row_visible = [&] {
+        const auto* row = attribute_list->property("currentItem").value<QQuickItem*>();
+        if (!row || attribute_list->height() <= 0)
+            return false;
+        const qreal top = row->mapToItem(attribute_list, QPointF()).y();
+        return top >= 0 && top + row->height() <= attribute_list->height();
+    };
     CHECK(selected_name() == "f_scaled_jacobian_1");
     CHECK(render_mode->property("currentIndex").toInt() == 1);
     CHECK(active_key().toString() == QString("[%1,\"f_scaled_jacobian_1\"]").arg(target_id));
+    CHECK(waitForCondition(is_selected_row_visible));
 
-    // 面板已打开时，下一次计算切换到新指标。
+    // 在同一组件生成目录里尚未出现的指标。
+    auto target_component = model.getComponentOperator(target_id);
+    REQUIRE(target_component);
+    target_component->editableMesh(MeshEditKind::NonTopology).face_attributes_["f_edge_ratio_1"] = { 1.4 };
+    model.flushNotifications();
     feature->notifyScalarAttributeDisplayRequested(target_id, "f_edge_ratio_1");
     pumpEvents();
     CHECK(panel->isVisible());
     CHECK(selected_name() == "f_edge_ratio_1");
     CHECK(active_key().toString() == QString("[%1,\"f_edge_ratio_1\"]").arg(target_id));
+    CHECK(waitForCondition(is_selected_row_visible));
+
+    // 手动滚离选中行后再次计算同一指标，结果行仍需回到视野。
+    const qreal list_bottom = attribute_list->property("contentHeight").toReal() - attribute_list->height();
+    REQUIRE(attribute_list->setProperty("contentY", list_bottom));
+    REQUIRE_FALSE(is_selected_row_visible());
+    feature->notifyScalarAttributeDisplayRequested(target_id, "f_edge_ratio_1");
+    CHECK(waitForCondition(is_selected_row_visible));
 
     REQUIRE(f.app->setProperty("activeOperation", QVariant::fromValue(f.engine.newObject())));
     CHECK(active_key().isUndefined());

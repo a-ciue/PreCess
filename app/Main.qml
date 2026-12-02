@@ -313,7 +313,7 @@ ApplicationWindow {
             title: "属性渲染"
             AttributeRenderPanel {
                 anchors.fill: parent
-                onShowRequested: attributeRenderDock.showPanel()
+                onShowRequested: attributeRenderDock.showPanel(true)
             }
         }
 

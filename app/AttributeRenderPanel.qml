@@ -35,24 +35,23 @@ Item {
     signal showRequested()
 
     // 定位活动组件的结果属性，并用已保存的标量范围显示结果。
-    function displayScalarAttribute(attribute) {
+    function displayScalarAttribute(attribute, reloadDirectory) {
         rememberedAttributes[String(App.selection.activeComponentId)] = {
             name: attribute.name,
             type: attribute.attrType,
             mode: 1
         };
-        refreshAttributes();
+        refreshAttributes(reloadDirectory);
         Qt.callLater(revealSelectedAttribute);
         return rangeState.apply(selectedKey) ? selectedKey : "";
     }
 
-    // 停靠布局确定后，分别定位属性列表和外层滚动区中的结果行。
+    // 停靠布局确定后，将选中的结果行带回外层滚动区的可见范围。
     function revealSelectedAttribute() {
         if (selectedIndex < 0)
             return;
 
         attributeList.forceLayout();
-        attributeList.positionViewAtIndex(selectedIndex, ListView.Contain);
         const row = attributeList.currentItem;
         if (!row)
             return;
@@ -82,12 +81,14 @@ Item {
         histogramData = rangeEditor.visible && rangeEditor.expanded && rangeMetadata.valid && attr && query ? query.scalarHistogramInfo(App.selection.activeComponentId, attr.name) : ({});
     }
 
-    // 普通目录刷新恢复操作位置，同一属性的输入草稿由编辑器继续保留。
-    function refreshAttributes() {
+    // 恢复操作位置，目录已更新时复用现有属性列表。
+    function refreshAttributes(reloadDirectory = true) {
         selectedIndex = -1;
-        let component = App.selection.activeComponentId;
-        componentName = component >= 0 ? QModelManager.query.getComponentName(component) : "";
-        attributes = component >= 0 ? QModelManager.query.getComponentAttriInfo(component) : [];
+        const component = App.selection.activeComponentId;
+        if (reloadDirectory) {
+            componentName = component >= 0 ? QModelManager.query.getComponentName(component) : "";
+            attributes = component >= 0 ? QModelManager.query.getComponentAttriInfo(component) : [];
+        }
         let remembered = rememberedAttributes[String(component)];
         if (remembered) {
             for (let index = 0; index < attributes.length; ++index) {
@@ -530,11 +531,13 @@ Item {
                 return;
 
             const attribute = ranges.attributeInfo(componentId, attributeName);
+            // 若活动组件改变，组件变更信号会同步刷新目录。
+            const reloadDirectory = App.selection.activeComponentId === componentId;
             if (!attribute || attribute.componentCount !== 1 || !tree.selectComponent(componentId))
                 return;
 
             root.showRequested();
-            root._featureAttributeKey = root.displayScalarAttribute(attribute);
+            root._featureAttributeKey = root.displayScalarAttribute(attribute, reloadDirectory);
         }
     }
 
