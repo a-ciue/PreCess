@@ -207,6 +207,32 @@ void SolidSelectorHighlight::selectArea(
         }
     }
 
+    applySolidSelection(to_add, op);
+}
+
+void SolidSelectorHighlight::selectPenetratingSolids(
+    vtkDataSet* clipped_vol, const std::unordered_set<vtkIdType>& cell_indices, SelectOp op)
+{
+    // 穿透选体：MeshAreaPick 返回的 cell_indices 是 clipped_vol 的输入 cell 下标，此处用该网格自带的 vtkOriginalCellIds 做第二层还原，得到原始 solid id。
+    spdlog::debug("[SolidPenetrating] cell_indices.size()={}", cell_indices.size());
+    auto* orig = clipped_vol ? vtkIdTypeArray::SafeDownCast(
+        clipped_vol->GetCellData()->GetArray("vtkOriginalCellIds")) : nullptr;
+    std::unordered_set<vtkIdType> to_add;
+    if (orig) {
+        for (vtkIdType c : cell_indices) {
+            if (c >= 0 && c < orig->GetNumberOfTuples()) {
+                const vtkIdType o = orig->GetValue(c);
+                if (o >= 0)
+                    to_add.insert(o);
+            }
+        }
+    }
+    applySolidSelection(to_add, op);
+}
+
+void SolidSelectorHighlight::applySolidSelection(
+    const std::unordered_set<vtkIdType>& to_add, SelectOp op)
+{
     if (to_add.empty())
         return;
     // 按 op 对命中的体做集合运算：Append->并集；Remove->差集；Toggle->对称差。
@@ -229,45 +255,6 @@ void SolidSelectorHighlight::selectArea(
             if (to_add.find(id) == to_add.end())
                 result.insert(id);
         for (auto id : to_add)
-            if (cur.find(id) == cur.end())
-                result.insert(id);
-        break;
-    }
-    selected_ids_->SetNumberOfValues(0);
-    selected_ids_->ClearLookup();
-    for (vtkIdType orig : result)
-        selected_ids_->InsertNextValue(orig);
-    selected_ids_->Modified();
-    enableHighlight();
-}
-
-void SolidSelectorHighlight::selectPenetratingSolids(
-    const std::unordered_set<vtkIdType>& solid_ids, SelectOp op)
-{
-    // 穿透选体：体 id 已由 MeshSelectManager 从 clipped_solids 求交并经 vtkOriginalCellIds 还原（原始 solid id），直接做集合运算，不再读取体候选载荷。
-    spdlog::debug("[SolidPenetrating] solid_ids.size()={}", solid_ids.size());
-    if (solid_ids.empty())
-        return;
-
-    std::unordered_set<vtkIdType> cur;
-    for (vtkIdType i = 0; i < selected_ids_->GetNumberOfValues(); ++i)
-        cur.insert(selected_ids_->GetValue(i));
-    std::unordered_set<vtkIdType> result;
-    switch (op) {
-    case SelectOp::Append:
-        result = cur;
-        result.insert(solid_ids.begin(), solid_ids.end());
-        break;
-    case SelectOp::Remove:
-        for (auto id : cur)
-            if (solid_ids.find(id) == solid_ids.end())
-                result.insert(id);
-        break;
-    case SelectOp::Toggle:
-        for (auto id : cur)
-            if (solid_ids.find(id) == solid_ids.end())
-                result.insert(id);
-        for (auto id : solid_ids)
             if (cur.find(id) == cur.end())
                 result.insert(id);
         break;

@@ -76,6 +76,9 @@ public:
     void setHighlightVisible(Index component_id, bool visible);
 
 private:
+    std::unordered_map<vtkProp*, std::unordered_set<vtkIdType>> pickActorsInBatch(
+        vtkPlanes* frustum, int xmin, int ymin, int xmax, int ymax);
+    void pickComponentsInPlace(vtkPlanes* frustum, SelectOp op);
     SelectorHighlight* getOrCreateSelector(Index component_id);
     void applyHighlightStyle(SelectMode mode);
 

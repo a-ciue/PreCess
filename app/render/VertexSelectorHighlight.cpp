@@ -264,6 +264,20 @@ void VertexSelectorHighlight::selectArea(
     }
 
     spdlog::debug("[VertexArea] local_ids.size()={}", local_ids.size());
+    applyPointSelection(local_ids, op);
+}
+
+void VertexSelectorHighlight::selectPenetratingPoints(
+    const std::unordered_set<vtkIdType>& point_ids, SelectOp op)
+{
+    // 穿透选点：点 id 已由 MeshSelectManager 从公共点表+位图+视锥算出（组件局部点 id）。
+    spdlog::debug("[VertexPenetrating] point_ids.size()={}", point_ids.size());
+    applyPointSelection(point_ids, op);
+}
+
+void VertexSelectorHighlight::applyPointSelection(
+    const std::unordered_set<vtkIdType>& local_ids, SelectOp op)
+{
     if (local_ids.empty())
         return;
 
@@ -287,45 +301,6 @@ void VertexSelectorHighlight::selectArea(
             if (local_ids.find(id) == local_ids.end())
                 result.insert(id);
         for (auto id : local_ids)
-            if (cur.find(id) == cur.end())
-                result.insert(id);
-        break;
-    }
-    selected_ids_->SetNumberOfValues(0);
-    selected_ids_->ClearLookup();
-    for (vtkIdType v : result)
-        selected_ids_->InsertNextValue(v);
-    selected_ids_->Modified();
-    enableHighlight();
-}
-
-void VertexSelectorHighlight::selectPenetratingPoints(
-    const std::unordered_set<vtkIdType>& point_ids, SelectOp op)
-{
-    // 穿透选点：点 id 已由 MeshSelectManager 从公共点表+位图+视锥算出（组件局部点 id），直接做集合运算，不再从命中体单元派生。
-    spdlog::debug("[VertexPenetrating] point_ids.size()={}", point_ids.size());
-    if (point_ids.empty())
-        return;
-
-    std::unordered_set<vtkIdType> cur;
-    for (vtkIdType i = 0; i < selected_ids_->GetNumberOfValues(); ++i)
-        cur.insert(selected_ids_->GetValue(i));
-    std::unordered_set<vtkIdType> result;
-    switch (op) {
-    case SelectOp::Append:
-        result = cur;
-        result.insert(point_ids.begin(), point_ids.end());
-        break;
-    case SelectOp::Remove:
-        for (auto id : cur)
-            if (point_ids.find(id) == point_ids.end())
-                result.insert(id);
-        break;
-    case SelectOp::Toggle:
-        for (auto id : cur)
-            if (point_ids.find(id) == point_ids.end())
-                result.insert(id);
-        for (auto id : point_ids)
             if (cur.find(id) == cur.end())
                 result.insert(id);
         break;

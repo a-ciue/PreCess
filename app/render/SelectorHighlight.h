@@ -30,6 +30,7 @@ class vtkPartitionedDataSet;
 class vtkExtractSelection;
 class vtkGeometryFilter;
 class vtkPolyData;
+class vtkPlanes;
 class vtkCompositePolyDataMapper;
 class IMeshIdQuery;
 
@@ -143,6 +144,7 @@ public:
     void selectArea(
         const std::unordered_map<vtkProp*, std::unordered_set<vtkIdType>>& hits,
         int xmin, int ymin, int xmax, int ymax, SelectOp op) override;
+    void setPenetratingFrustum(vtkSmartPointer<vtkPlanes> frustum);
     void clear() override;
     void disableHighlight() override;
     void enableHighlight() override;
@@ -161,6 +163,7 @@ private:
     unsigned int partition_id_;
     Index component_id_ { -1 };
     const IMeshIdQuery* id_query_ {};
+    vtkSmartPointer<vtkPlanes> penetrating_frustum_;
     std::vector<SelectedEdge> selections_;
     vtkNew<vtkPolyData> selections_poly_;
 };
@@ -180,14 +183,15 @@ public:
     void selectArea(
         const std::unordered_map<vtkProp*, std::unordered_set<vtkIdType>>& hits,
         int xmin, int ymin, int xmax, int ymax, SelectOp op) override;
-    //! @brief 穿透选体的具体入口：直接接收已还原的原始体 id 集合
-    void selectPenetratingSolids(const std::unordered_set<vtkIdType>& solid_ids, SelectOp op);
+    //! @brief 穿透选体的具体入口：接收裁剪体网格与其上的命中 cell 下标，内部经 vtkOriginalCellIds 还原为原始体 id
+    void selectPenetratingSolids(vtkDataSet* clipped_vol, const std::unordered_set<vtkIdType>& cell_indices, SelectOp op);
     void clear() override;
     void disableHighlight() override;
     void enableHighlight() override;
     SelectionVtk get() override;
 
 private:
+    void applySolidSelection(const std::unordered_set<vtkIdType>& to_add, SelectOp op);
     vtkRenderer* renderer_;
     MeshActorSelectOp select_op_;
     vtkPartitionedDataSet* highlight_data_;
@@ -222,6 +226,7 @@ public:
     void selectPickedPoint(vtkDataSet* picked_data_set, vtkIdType picked_point_id, SelectOp op = SelectOp::Toggle);
 
 private:
+    void applyPointSelection(const std::unordered_set<vtkIdType>& local_ids, SelectOp op);
     vtkRenderer* renderer_;
     MeshActorSelectOp select_op_;
     vtkPartitionedDataSet* highlight_data_;
