@@ -957,7 +957,26 @@ TEST_CASE("Quality result activates its component and opens the attribute render
     CHECK_FALSE(attribute_dock->property("shown").toBool());
     CHECK(f.selection_state->property("activeComponentId").toInt() == previous_id);
 
-    // 模型通知仍在合并时，显示请求必须定位新组件并应用本次结果。
+    // 记录发送给真实视口的配置，并预置一个与原始值域不同的映射范围。
+    f.engine.globalObject().setProperty("ranges", f.engine.newQObject(ranges.get()));
+    f.engine.globalObject().setProperty("targetId", target_id);
+    const auto setup = f.engine.evaluate(R"JS(
+        var viewport = ranges.renderWindow, requests = [];
+        ranges.renderWindow = {
+            scalarRangeInfo: (id, name) => viewport.scalarRangeInfo(id, name),
+            cancelComponentAttri: id => viewport.cancelComponentAttri(id),
+            setAttriMode: (id, name, mode, args) => {
+                const accepted = viewport.setAttriMode(id, name, mode, args);
+                requests.push([id, name, mode, args.scalar_range, accepted]);
+                return accepted;
+            }
+        };
+        var name = "f_scaled_jacobian_1", key = ranges.ensure(targetId, name);
+        ranges.save(key, Object.assign({}, ranges.parameters(key), {mappingLower: -2, mappingUpper: 3}));
+    )JS");
+    REQUIRE_FALSE(setup.isError());
+    REQUIRE(setup.toBool());
+
     feature->notifyScalarAttributeDisplayRequested(target_id, "f_scaled_jacobian_1");
     pumpEvents();
     auto* selection = tree_view->property("selectionModel").value<QItemSelectionModel*>();
@@ -980,13 +999,17 @@ TEST_CASE("Quality result activates its component and opens the attribute render
     const auto active_key = [&] {
         return ranges->property("activeKeys").value<QJSValue>().property(QString::number(target_id));
     };
-    const auto is_selected_row_visible = [&] {
+    auto* outer_view = panel->findChild<QQuickItem*>("attributeRenderScroll");
+    REQUIRE(outer_view);
+    const auto row_visible_in = [&](QQuickItem* view) {
         const auto* row = attribute_list->property("currentItem").value<QQuickItem*>();
-        if (!row || attribute_list->height() <= 0)
+        if (!row || view->height() <= 0)
             return false;
-        const qreal top = row->mapToItem(attribute_list, QPointF()).y();
-        return top >= 0 && top + row->height() <= attribute_list->height();
+        const qreal top = row->mapToItem(view, QPointF()).y();
+        return top >= 0 && top + row->height() <= view->height();
     };
+    const auto is_selected_row_visible = [&] { return row_visible_in(attribute_list) && row_visible_in(outer_view); };
+    CHECK(f.engine.evaluate("JSON.stringify(requests) === JSON.stringify([[targetId, name, 1, [-2, 3], true]])").toBool());
     CHECK(selected_name() == "f_scaled_jacobian_1");
     CHECK(render_mode->property("currentIndex").toInt() == 1);
     CHECK(active_key().toString() == QString("[%1,\"f_scaled_jacobian_1\"]").arg(target_id));
@@ -1007,12 +1030,27 @@ TEST_CASE("Quality result activates its component and opens the attribute render
     // 手动滚离选中行后再次计算同一指标，结果行仍需回到视野。
     const qreal list_bottom = attribute_list->property("contentHeight").toReal() - attribute_list->height();
     REQUIRE(attribute_list->setProperty("contentY", list_bottom));
-    REQUIRE_FALSE(is_selected_row_visible());
+    REQUIRE_FALSE(row_visible_in(attribute_list));
+    feature->notifyScalarAttributeDisplayRequested(target_id, "f_edge_ratio_1");
+    REQUIRE(waitForCondition(is_selected_row_visible));
+
+    const qreal outer_bottom = outer_view->property("contentHeight").toReal() - outer_view->height();
+    REQUIRE(outer_view->setProperty("contentY", outer_bottom));
+    // 内层已经定位好时，结果行仍可能被外层裁切。
+    REQUIRE(row_visible_in(attribute_list));
+    REQUIRE_FALSE(row_visible_in(outer_view));
     feature->notifyScalarAttributeDisplayRequested(target_id, "f_edge_ratio_1");
     CHECK(waitForCondition(is_selected_row_visible));
 
-    REQUIRE(f.app->setProperty("activeOperation", QVariant::fromValue(f.engine.newObject())));
-    CHECK(active_key().isUndefined());
+    SECTION("cancel the automatically displayed attribute") {
+        REQUIRE(f.app->setProperty("activeOperation", QVariant::fromValue(f.engine.newObject())));
+        CHECK(active_key().isUndefined());
+    }
+    SECTION("preserve a subsequently applied attribute") {
+        REQUIRE(f.engine.evaluate("ranges.showAttribute(targetId, name)").toBool());
+        REQUIRE(f.app->setProperty("activeOperation", QVariant::fromValue(f.engine.newObject())));
+        CHECK(active_key().toString() == QString("[%1,\"f_scaled_jacobian_1\"]").arg(target_id));
+    }
     CHECK(attribute_dock->property("shown").toBool());
 }
 

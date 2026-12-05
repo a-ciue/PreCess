@@ -34,16 +34,19 @@ Item {
     // 请求宿主打开属性渲染面板。
     signal showRequested()
 
-    // 定位活动组件的结果属性，并用已保存的标量范围显示结果。
-    function displayScalarAttribute(attribute, reloadDirectory) {
-        rememberedAttributes[String(App.selection.activeComponentId)] = {
+    // 在当前组件的最新目录中定位结果，选中后再记住该位置。
+    function selectScalarAttribute(attribute) {
+        const selection = {
             name: attribute.name,
             type: attribute.attrType,
             mode: 1
         };
-        refreshAttributes(reloadDirectory);
-        Qt.callLater(revealSelectedAttribute);
-        return rangeState.apply(selectedKey) ? selectedKey : "";
+        refreshAttributes(selection);
+        if (selectedIndex >= 0) {
+            rememberedAttributes[String(App.selection.activeComponentId)] = selection;
+            Qt.callLater(revealSelectedAttribute);
+        }
+        return selectedKey;
     }
 
     // 停靠布局确定后，将选中的结果行带回外层滚动区的可见范围。
@@ -52,6 +55,8 @@ Item {
             return;
 
         attributeList.forceLayout();
+        // 先确定行在内层的最终位置，再换算外层滚动偏移。
+        attributeList.positionViewAtIndex(selectedIndex, ListView.Contain);
         const row = attributeList.currentItem;
         if (!row)
             return;
@@ -81,23 +86,16 @@ Item {
         histogramData = rangeEditor.visible && rangeEditor.expanded && rangeMetadata.valid && attr && query ? query.scalarHistogramInfo(App.selection.activeComponentId, attr.name) : ({});
     }
 
-    // 恢复操作位置，目录已更新时复用现有属性列表。
-    function refreshAttributes(reloadDirectory = true) {
+    // 加载最新目录，优先选中请求的属性，普通刷新恢复上次选择。
+    function refreshAttributes(selection = rememberedAttributes[String(App.selection.activeComponentId)]) {
         selectedIndex = -1;
         const component = App.selection.activeComponentId;
-        if (reloadDirectory) {
-            componentName = component >= 0 ? QModelManager.query.getComponentName(component) : "";
-            attributes = component >= 0 ? QModelManager.query.getComponentAttriInfo(component) : [];
-        }
-        let remembered = rememberedAttributes[String(component)];
-        if (remembered) {
-            for (let index = 0; index < attributes.length; ++index) {
-                if (attributes[index].name === remembered.name && attributes[index].attrType === remembered.type) {
-                    selectedIndex = index;
-                    modeCombo.currentIndex = remembered.mode;
-                    break;
-                }
-            }
+        componentName = component >= 0 ? QModelManager.query.getComponentName(component) : "";
+        attributes = component >= 0 ? QModelManager.query.getComponentAttriInfo(component) : [];
+        if (selection) {
+            selectedIndex = attributes.findIndex(attr => attr.name === selection.name && attr.attrType === selection.type);
+            if (selectedIndex >= 0)
+                modeCombo.currentIndex = selection.mode;
         }
         confirmedMode = modeCombo.currentIndex;
         refreshRangeMetadata();
@@ -531,13 +529,13 @@ Item {
                 return;
 
             const attribute = ranges.attributeInfo(componentId, attributeName);
-            // 若活动组件改变，组件变更信号会同步刷新目录。
-            const reloadDirectory = App.selection.activeComponentId === componentId;
             if (!attribute || attribute.componentCount !== 1 || !tree.selectComponent(componentId))
                 return;
 
             root.showRequested();
-            root._featureAttributeKey = root.displayScalarAttribute(attribute, reloadDirectory);
+            const key = root.selectScalarAttribute(attribute);
+            if (ranges.apply(key))
+                root._featureAttributeKey = key;
         }
     }
 
