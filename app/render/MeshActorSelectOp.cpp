@@ -55,11 +55,9 @@ vtkPoints* MeshActorSelectOp::getPoints() const
     return mesh_actor_->points_.Get();
 }
 
-const std::vector<unsigned char>* MeshActorSelectOp::getSelectablePoints() const
+const std::vector<unsigned char>& MeshActorSelectOp::getSelectablePoints() const
 {
-    if (auto* snap = mesh_actor_->data_snapshot_.get())
-        return snap->selectable_points.get();
-    return nullptr;
+    return *mesh_actor_->data_snapshot_->selectable_points;
 }
 
 vtkUnstructuredGrid* MeshActorSelectOp::getClippedSolidData() const

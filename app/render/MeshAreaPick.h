@@ -82,16 +82,17 @@ std::unordered_set<vtkIdType> penetratingPickCells(vtkPlanes* world_frustum,
 //! @brief 穿透选点：遍历公共点表，按可选位图与视锥六面筛出命中的点下标。
 //! @param world_frustum 世界视锥
 //! @param points        组件公共点表（下标即组件原始点 id）
-//! @param selectable    可选点位图（按原始点下标索引，1 表示可选；可为空表示全部可选）
+//! @param selectable    可选点位图（按原始点下标索引，1 表示可选；长度须与点表一致）
 //! @param local_to_world 点表空间 → 世界的变换矩阵（可为空表示相同）
-//! @return 命中点的下标集合（与 points 下标同空间）
+//! @return 命中点的下标集合（与 points 下标同空间）；位图长度不符时返回空集
 std::unordered_set<vtkIdType> penetratingPickPoints(vtkPlanes* world_frustum,
-    vtkPoints* points, const std::vector<unsigned char>* selectable,
+    vtkPoints* points, const std::vector<unsigned char>& selectable,
     vtkMatrix4x4* local_to_world);
 
 //! @brief 判断一个数据空间点是否落在视锥内（六面全判，含近/远平面）。
 //!        用于穿透选点：逐点遍历组件公共点表，配合可选点位图决定该点是否命中。
-//!        VTK 隐式函数约定负值在内：点在视锥内当且仅当 vtkPlanes::EvaluateFunction <= 0（含贴框线容差）。
+//!        VTK 隐式函数约定负值在内：点在视锥内当且仅当 vtkPlanes::EvaluateFunction <= 0，
+//!        贴框线的点按实际浮点结果判定，不引入固定容差。
 //! @param world_frustum  buildSelectionFrustum 得到的世界视锥
 //! @param local_to_world 数据空间 → 世界的变换矩阵（点表用组件 actor 的矩阵；可为空表示相同）
 //! @return 点是否位于视锥内（含边界）

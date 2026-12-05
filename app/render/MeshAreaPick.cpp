@@ -319,16 +319,17 @@ std::unordered_set<vtkIdType> penetratingPickCells(vtkPlanes* world_frustum,
 }
 
 std::unordered_set<vtkIdType> penetratingPickPoints(vtkPlanes* world_frustum,
-    vtkPoints* points, const std::vector<unsigned char>* selectable,
+    vtkPoints* points, const std::vector<unsigned char>& selectable,
     vtkMatrix4x4* local_to_world)
 {
     std::unordered_set<vtkIdType> ids;
     if (!world_frustum || !points)
         return ids;
     const vtkIdType n = points->GetNumberOfPoints();
+    if (selectable.size() != static_cast<size_t>(n))
+        return ids;
     for (vtkIdType id = 0; id < n; ++id) {
-        if (selectable && (id >= static_cast<vtkIdType>(selectable->size())
-                || (*selectable)[static_cast<size_t>(id)] == 0))
+        if (selectable[static_cast<size_t>(id)] == 0)
             continue;
         double p[3];
         points->GetPoint(id, p);
@@ -382,8 +383,7 @@ bool isPointInFrustum(vtkPlanes* world_frustum, vtkMatrix4x4* local_to_world,
     double world[4] = { lx, ly, lz, 1.0 };
     if (local_to_world)
         local_to_world->MultiplyPoint(world, world);
-    constexpr double kOnBoundaryTol = 1e-6;
-    return world_frustum->EvaluateFunction(world) <= kOnBoundaryTol;
+    return world_frustum->EvaluateFunction(world) <= 0.0;
 }
 
 bool isSegmentInFrustum(vtkPlanes* world_frustum, vtkMatrix4x4* local_to_world,
@@ -400,23 +400,20 @@ bool isSegmentInFrustum(vtkPlanes* world_frustum, vtkMatrix4x4* local_to_world,
     double p0[3] = { w0[0], w0[1], w0[2] };
     double p1[3] = { w1[0], w1[1], w1[2] };
 
-    constexpr double kTol = 1e-6;
     double t_lo = 0.0, t_hi = 1.0;
     for (vtkIdType i = 0; i < world_frustum->GetNumberOfPlanes(); ++i) {
         vtkPlane* plane = world_frustum->GetPlane(i);
-        const double f0 = plane->EvaluateFunction(p0) - kTol;
-        const double f1 = plane->EvaluateFunction(p1) - kTol;
-        const double df = f1 - f0;
-        if (std::abs(df) < 1e-12) {
-            if (f0 > 0.0)
-                return false;
+        const double f0 = plane->EvaluateFunction(p0);
+        const double f1 = plane->EvaluateFunction(p1);
+        if (f0 <= 0.0 && f1 <= 0.0)
             continue;
-        }
-        const double t = -f0 / df;
-        if (df > 0.0)
-            t_hi = std::min(t_hi, t);
-        else
+        if (f0 > 0.0 && f1 > 0.0)
+            return false;
+        const double t = f0 / (f0 - f1);
+        if (f0 > 0.0)
             t_lo = std::max(t_lo, t);
+        else
+            t_hi = std::min(t_hi, t);
         if (t_lo > t_hi)
             return false;
     }

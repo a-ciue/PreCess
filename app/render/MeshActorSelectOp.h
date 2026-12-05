@@ -56,9 +56,9 @@ public:
     /**
      * @brief 穿透选点的可选点身份图（按组件原始点下标索引，1 表示仍被保留单元引用）
      *
-     * 来自数据层快照，与 getPoints() 配套使用；快照缺失时返回 nullptr。
+     * 直接读已安装快照（组件注册约定：先装快照再注册 actor），与 getPoints() 配套,全滤空由全零位图表达。
      */
-    const std::vector<unsigned char>* getSelectablePoints() const;
+    const std::vector<unsigned char>& getSelectablePoints() const;
 
     /**
      * @brief 遵守裁剪条件的体网格（体单元）数据集，供穿透框选内部体单元使用
