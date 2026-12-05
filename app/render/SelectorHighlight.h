@@ -58,7 +58,8 @@ public:
     //!        Vertex/Solid 的穿透另走各自的 selectPenetratingPoints/Solids（直接交付点/体 ID）。
     virtual void selectArea(
         const std::unordered_map<vtkProp*, std::unordered_set<vtkIdType>>& hits,
-        int xmin, int ymin, int xmax, int ymax, SelectOp op = SelectOp::Toggle)
+        int xmin, int ymin, int xmax, int ymax, SelectOp op = SelectOp::Toggle,
+        vtkPlanes* frustum = nullptr)
         = 0;
     /**
      * @brief 清空选中元素，并取消高亮
@@ -89,7 +90,7 @@ public:
         vtkIdType picked_cell_id, vtkIdType picked_point_id, SelectOp op) override;
     void selectArea(
         const std::unordered_map<vtkProp*, std::unordered_set<vtkIdType>>& hits,
-        int xmin, int ymin, int xmax, int ymax, SelectOp op) override;
+        int xmin, int ymin, int xmax, int ymax, SelectOp op, vtkPlanes* frustum = nullptr) override;
     void clear() override;
     void disableHighlight() override;
     void enableHighlight() override;
@@ -143,8 +144,7 @@ public:
         vtkIdType picked_cell_id, vtkIdType picked_point_id, SelectOp op) override;
     void selectArea(
         const std::unordered_map<vtkProp*, std::unordered_set<vtkIdType>>& hits,
-        int xmin, int ymin, int xmax, int ymax, SelectOp op) override;
-    void setPenetratingFrustum(vtkSmartPointer<vtkPlanes> frustum);
+        int xmin, int ymin, int xmax, int ymax, SelectOp op, vtkPlanes* frustum = nullptr) override;
     void clear() override;
     void disableHighlight() override;
     void enableHighlight() override;
@@ -163,7 +163,6 @@ private:
     unsigned int partition_id_;
     Index component_id_ { -1 };
     const IMeshIdQuery* id_query_ {};
-    vtkSmartPointer<vtkPlanes> penetrating_frustum_;
     std::vector<SelectedEdge> selections_;
     vtkNew<vtkPolyData> selections_poly_;
 };
@@ -182,7 +181,7 @@ public:
         vtkIdType picked_cell_id, vtkIdType picked_point_id, SelectOp op) override;
     void selectArea(
         const std::unordered_map<vtkProp*, std::unordered_set<vtkIdType>>& hits,
-        int xmin, int ymin, int xmax, int ymax, SelectOp op) override;
+        int xmin, int ymin, int xmax, int ymax, SelectOp op, vtkPlanes* frustum = nullptr) override;
     //! @brief 穿透选体的具体入口：接收裁剪体网格与其上的命中 cell 下标，内部经 vtkOriginalCellIds 还原为原始体 id
     void selectPenetratingSolids(vtkDataSet* clipped_vol, const std::unordered_set<vtkIdType>& cell_indices, SelectOp op);
     void clear() override;
@@ -216,7 +215,7 @@ public:
         vtkIdType picked_cell_id, vtkIdType picked_point_id, SelectOp op) override;
     void selectArea(
         const std::unordered_map<vtkProp*, std::unordered_set<vtkIdType>>& hits,
-        int xmin, int ymin, int xmax, int ymax, SelectOp op) override;
+        int xmin, int ymin, int xmax, int ymax, SelectOp op, vtkPlanes* frustum = nullptr) override;
     //! @brief 穿透选点的具体入口：直接接收组件局部点 id 集合（由点表+位图+视锥筛出）
     void selectPenetratingPoints(const std::unordered_set<vtkIdType>& point_ids, SelectOp op);
     void clear() override;

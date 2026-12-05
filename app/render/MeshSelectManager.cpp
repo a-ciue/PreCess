@@ -114,16 +114,17 @@ void MeshSelectManager::selectArea(int xmin, int ymin, int xmax, int ymax, Selec
             return;
     }
     auto hits = pickActorsInBatch(frustum, xmin, ymin, xmax, ymax);
+    if (hits.empty())
+        return;
     for (Index comp_id : op_->getAllComponentIds()) {
+        auto select_op = op_->getSelectOp(comp_id);
+        if (!select_op || !select_op->isVisible())
+            continue;
         auto* sel = getOrCreateSelector(comp_id);
         if (!sel)
             continue;
-        // 穿透边：把同一次拖框的视锥注入边选择器做三维线段终判；非穿透清空以走二维判定。
-        if (select_mode_ == SelectMode::Edge) {
-            if (auto* edge_sel = dynamic_cast<EdgeSelectorHighlight*>(sel))
-                edge_sel->setPenetratingFrustum(penetrating_ ? frustum : nullptr);
-        }
-        sel->selectArea(hits, xmin, ymin, xmax, ymax, op);
+        // 穿透边：视锥作为当次调用参数传入。
+        sel->selectArea(hits, xmin, ymin, xmax, ymax, op, frustum.Get());
     }
 }
 

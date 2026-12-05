@@ -179,7 +179,7 @@ void SolidSelectorHighlight::setupHighlightStyle(vtkActor& actor, vtkMapper& map
 
 void SolidSelectorHighlight::selectArea(
     const std::unordered_map<vtkProp*, std::unordered_set<vtkIdType>>& hits,
-    int /*xmin*/, int /*ymin*/, int /*xmax*/, int /*ymax*/, SelectOp op)
+    int /*xmin*/, int /*ymin*/, int /*xmax*/, int /*ymax*/, SelectOp op, vtkPlanes* /*frustum*/)
 {
     // 反查 render cell id -> 原 solid id（去重），再按 op 做集合运算（见下方 switch）
     std::unordered_set<vtkIdType> to_add;

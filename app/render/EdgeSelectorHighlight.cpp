@@ -220,14 +220,9 @@ void EdgeSelectorHighlight::setupHighlightStyle(vtkActor& actor, vtkMapper& mapp
     actor.SetProperty(prop);
 }
 
-void EdgeSelectorHighlight::setPenetratingFrustum(vtkSmartPointer<vtkPlanes> frustum)
-{
-    penetrating_frustum_ = std::move(frustum);
-}
-
 void EdgeSelectorHighlight::selectArea(
     const std::unordered_map<vtkProp*, std::unordered_set<vtkIdType>>& hits,
-    int xmin, int ymin, int xmax, int ymax, SelectOp op)
+    int xmin, int ymin, int xmax, int ymax, SelectOp op, vtkPlanes* frustum)
 {
     // 与点选对齐：从 face/edge/solid 三个 actor 的命中 cell 派生边并合并端点对。
     // face CELLS 主路径健壮（面表面有 z 遮挡）；edge actor 补独立/物化边；solid 表面补体网格表面边。
@@ -277,8 +272,8 @@ void EdgeSelectorHighlight::selectArea(
                 poly->GetPoint(rp1, pp1);
                 // 终判：穿透用三维线段-视锥求交（整条线段，含两端在框外中间穿框），
                 bool intersects;
-                if (penetrating_frustum_) {
-                    intersects = area_pick::isSegmentInFrustum(penetrating_frustum_.GetPointer(),
+                if (frustum) {
+                    intersects = area_pick::isSegmentInFrustum(frustum,
                         target->GetMatrix(), pp0[0], pp0[1], pp0[2], pp1[0], pp1[1], pp1[2]);
                 } else {
                     intersects = area_pick::isScreenSegmentIntersectsBox(renderer_, target,
