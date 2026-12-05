@@ -67,18 +67,23 @@ vtkSmartPointer<vtkUnstructuredGrid> publishSolids(vtkUnstructuredGrid* input)
 // 穿透选点的可选点身份图：按"保留单元实际引用的点"收集，而不是数据集的全部点。
 void markSelectablePoints(vtkDataSet* data, std::vector<unsigned char>& mask)
 {
-    if (!data)
+    if (!data || data->GetNumberOfCells() == 0)
         return;
     auto* orig = vtkIdTypeArray::SafeDownCast(
         data->GetPointData()->GetArray("vtkOriginalPointIds"));
+    if (!orig) {
+        // 非空且可能重排的过滤输出缺映射：跳过该数据集，避免用过滤后下标误标别的原始点。
+        spdlog::warn("[MeshPipeline] selectable-point mask: dataset has cells but no vtkOriginalPointIds, skipped");
+        return;
+    }
     vtkNew<vtkIdList> cell_pts;
     for (vtkIdType c = 0; c < data->GetNumberOfCells(); ++c) {
         data->GetCellPoints(c, cell_pts);
         for (vtkIdType i = 0; i < cell_pts->GetNumberOfIds(); ++i) {
             const vtkIdType local = cell_pts->GetId(i);
-            // 裁剪输出的局部点经 vtkOriginalPointIds 还原；无标签时局部点即原始点。
-            const vtkIdType orig_id = (orig && local >= 0 && local < orig->GetNumberOfTuples())
-                ? orig->GetValue(local) : local;
+            if (local < 0 || local >= orig->GetNumberOfTuples())
+                continue;
+            const vtkIdType orig_id = orig->GetValue(local);
             if (orig_id >= 0 && orig_id < static_cast<vtkIdType>(mask.size()))
                 mask[static_cast<size_t>(orig_id)] = 1;
         }
