@@ -530,8 +530,7 @@ void MeshPipelineData::rebuildOutputs()
     prepared_->model_data = model_data_;
     prepared_->original_faces = publishPolyData(face_data_);
     prepared_->original_edges = publishPolyData(edge_data_);
-    prepared_->original_solids = vtkSmartPointer<vtkUnstructuredGrid>::New();
-    prepared_->original_solids->ShallowCopy(solid_data_);
+    prepared_->original_solids = publishSolids(solid_data_);
     prepared_->visible_faces = publishPolyData(faces);
     prepared_->visible_edges = publishPolyData(edges);
     prepared_->solid_surface = publishPolyData(surface->GetOutput());
