@@ -8,13 +8,19 @@
 #include "ComponentData.h"
 #include "EventBus.h"
 #include "FeatureEvents.h"
+#include "FeatureSystem.h"
 #include "GeometryBuilder.h"
 #include "GeometryData.h"
 #include "ModelObserver.h"
 #include "ModelOperator.h"
 #include "UndoStack.h"
 
+#include <any>
 #include <catch2/catch_test_macros.hpp>
+#include <filesystem>
+#include <memory>
+#include <optional>
+#include <vector>
 
 using namespace session;
 

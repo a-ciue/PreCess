@@ -91,25 +91,25 @@ namespace {
     }
 
     /**
-     * @brief 返回指标对应的稳定属性名
+     * @brief 返回指标的基础属性名，写入网格时再补实体前缀和分量后缀。
      */
     const char* metricKey(QualityMetric metric)
     {
         switch (metric) {
         case QualityMetric::EquiangleSkew:
-            return "mesh_quality_equiangle_skew";
+            return "equiangle_skew";
         case QualityMetric::EdgeRatio:
-            return "mesh_quality_edge_ratio";
+            return "edge_ratio";
         case QualityMetric::MinAngle:
-            return "mesh_quality_min_angle";
+            return "min_angle";
         case QualityMetric::MaxAngle:
-            return "mesh_quality_max_angle";
+            return "max_angle";
         case QualityMetric::Warpage:
-            return "mesh_quality_warpage";
+            return "warpage";
         case QualityMetric::TetCollapse:
-            return "mesh_quality_tet_collapse";
+            return "tet_collapse";
         default:
-            return "mesh_quality_scaled_jacobian";
+            return "scaled_jacobian";
         }
     }
 

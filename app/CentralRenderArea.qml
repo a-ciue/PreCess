@@ -23,8 +23,8 @@ Page {
     function cancelFeatureAttributeRendering() {
         if (!featureAttributeRenderingActive)
             return
-        if (featureAttributeRenderingComponentId >= 0)
-            myItem.cancelComponentAttri(featureAttributeRenderingComponentId)
+        if (featureAttributeRenderingComponentId >= 0 && App.registry.scalarRanges)
+            App.registry.scalarRanges.cancel(featureAttributeRenderingComponentId)
         featureAttributeRenderingActive = false
         featureAttributeRenderingComponentId = -1
     }
@@ -41,8 +41,10 @@ Page {
         function onScalarAttributeDisplayRequested(componentId, attributeName) {
             root.featureAttributeRenderingActive = true
             root.featureAttributeRenderingComponentId = componentId
-            // 使用标量模式显示质量属性，空参数表示采用默认标量范围。
-            myItem.setAttriMode(componentId, attributeName, 1, {})
+            // 自动显示与面板共用参数偏好；窗口仅接收最终配置。
+            let ranges = App.registry.scalarRanges
+            if (ranges)
+                ranges.showAttribute(componentId, attributeName)
         }
     }
 
@@ -716,6 +718,7 @@ Page {
             anchors.margins: 1
             query: QModelManager.query
             selectionRevision: App.selection.selectionRevision
+            darkBackground: Theme.dark
 
             onSelectedChanged: {
                 // 非参数选择期间的视口刷新、清空只影响高亮，不回写操作参数。
@@ -840,10 +843,8 @@ Page {
                 onTriggered: {
                     if (viewportMenu.faceMode)
                         myItem.hideSelectedFaces()
-                    else {
-                        for (let i = 0; i < viewportMenu.pickedIds.length; i++)
-                            App.registry.objectTree.hideNode(viewportMenu.pickedIds[i], 1)
-                    }
+                    else
+                        App.registry.objectTree.setComponentsVisible(viewportMenu.pickedIds, false)
                 }
             }
 
@@ -864,10 +865,8 @@ Page {
                 onTriggered: {
                     if (viewportMenu.faceMode)
                         myItem.showSelectedFaces()
-                    else {
-                        for (let i = 0; i < viewportMenu.pickedIds.length; i++)
-                            App.registry.objectTree.showNode(viewportMenu.pickedIds[i], 1)
-                    }
+                    else
+                        App.registry.objectTree.setComponentsVisible(viewportMenu.pickedIds, true)
                 }
             }
 

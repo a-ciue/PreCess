@@ -20,8 +20,6 @@ import PreCess.Docking as Docking
 import app.model
 import app.core
 import app.model.systems
-import app.model.systems.io
-import app.model.systems.algo
 
 import app.render
 
@@ -32,7 +30,28 @@ ApplicationWindow {
     visibility: Window.Maximized
     title: qsTr("ZenithGrid")
     color: Theme.windowBackground
+    // 窗口原生标题栏沿用主题色；原生平台适配在宿主层处理。
+    readonly property color nativeTitleBarBackground: Theme.windowBackground
+    readonly property color nativeTitleBarTextColor: Theme.textPrimary
     flags: Qt.platform.os === "wasm" ? (Qt.Window | Qt.FramelessWindowHint) : Qt.Window
+
+    // 范围偏好由窗口会话持有，编辑器和停靠面板重建不影响参数。
+    readonly property ScalarRangeState scalarRanges: ScalarRangeState {
+        query: QModelManager.query
+        renderWindow: App.registry.renderWindow
+        Component.onCompleted: App.registry.scalarRanges = this
+        Component.onDestruction: {
+            if (App.registry.scalarRanges === this)
+                App.registry.scalarRanges = null
+        }
+    }
+
+    Connections {
+        target: QModelManager.observer
+        function onComponentRemoved(componentId) {
+            root.scalarRanges.removeComponent(componentId)
+        }
+    }
 
     // Fusion 控件的默认调色板取自平台主题（Windows 系统色），不读取
     // QGuiApplication 应用调色板。窗口级绑定才能让启动后动态创建的控件
@@ -70,7 +89,7 @@ ApplicationWindow {
         }
     }
 
-    // 冻结任务忙碌态（聚合位经共享任务状态源单点暴露）：算法执行 ∨ 功能冻结任务——
+    // 冻结任务忙碌态经共享任务状态源统一暴露——
     // 忙碌遮罩、快捷键与工具栏禁用据此驱动；自由任务不置位（不打断用户操作）
     readonly property bool frozenBusy: QModelManager.taskStatus.frozenBusy
     // 操作状态由窗口持有，侧栏隐藏或重建不会结束当前操作。
@@ -140,6 +159,7 @@ ApplicationWindow {
     onClosing: dockSettings.json = dockHost.saveLayout()
 
     header: AppToolbar {
+        id: toolbar
         windowHeight: root.height
         onResetLayoutRequested: {
             if (root.defaultDockLayout.length > 0)
@@ -220,6 +240,17 @@ ApplicationWindow {
         sequence: "Ctrl+Y"
         enabled: !root.frozenBusy
         onActivated: QModelManager.undoStack.redo()
+    }
+
+    // 全局左键按下：点击对象树外部时清空行选择（活动组件保持不变）。
+    Connections {
+        target: Docking.GlobalInput
+
+        function onLeftPressed(globalPos) {
+            const tree = App.registry.objectTree
+            if (tree)
+                tree.handleGlobalLeftPress(globalPos.x, globalPos.y)
+        }
     }
 
     Connections {
@@ -337,37 +368,20 @@ ApplicationWindow {
     }
 
 
-    // 拖拽导入：一次可拖入多个文件，逐个交给 read；能否导入由 C++ 判定并写日志
+    // 拖入文件与工具栏共用类型选择、参数编辑和执行流程。
     DropArea {
         id: importDropArea
         anchors.fill: parent
         z: 1
         onContainsDragChanged: App.importDragActive = containsDrag
 
-        // 不做前置过滤：是否可导入由 C++ read 判定（失败会记 error 日志）
         onEntered: {
-            drag.accepted = drag.urls.length > 0
+            drag.accepted = drag.urls.length > 0 && !QModelManager.taskStatus.writePending
         }
         onDropped: {
-            drop.accepted = drop.urls.length > 0
-            if (drop.urls.length === 0)
-                return
-            // 算法执行期间拒绝导入：模型须保持冻结
-            if (root.frozenBusy) {
-                drop.accepted = false
-                return
-            }
-
-            // 逐个导入并记录失败项，全部导入结束后统一重置视角
-            let failed = 0
-            for (const url of drop.urls) {
-                if (!QModelManager.ioSystem.read("All files", url, []))
-                    ++failed
-            }
-            if (failed < drop.urls.length && App.registry.renderWindow)
-                App.registry.renderWindow.resetCamera()
-            if (failed > 0)
-                outputLogDock.showPanel() // 失败原因由日志面板承载，直接打开便于查看
+            drop.accepted = drop.urls.length > 0 && !QModelManager.taskStatus.writePending
+            if (drop.accepted)
+                toolbar.importFiles(drop.urls)
         }
     }
 
@@ -410,19 +424,6 @@ ApplicationWindow {
         QModelManager.featureSystem.setActiveModel(App.selection.activeModelId)
         QModelManager.featureSystem.setActiveComponent(App.selection.activeComponentId)
 
-        Qt.callLater(function() {
-            let imported = false
-            for (let i = 0; i < commandLineArgs.length; ++i) {
-                let ok = QModelManager.ioSystem.read("All files", commandLineArgs[i], [])
-                if (!ok) {
-                    console.exception("启动打开失败: " + commandLineArgs[i]);
-                } else {
-                    imported = true
-                }
-            }
-            // 导入通知先排队加载 Actor，再重置相机；视口创建时的重置早于启动导入。
-            if (imported && App.registry.renderWindow)
-                App.registry.renderWindow.resetCamera()
-        })
+        Qt.callLater(() => toolbar.importPaths(startupFilePaths))
     }
 }

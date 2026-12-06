@@ -11,8 +11,14 @@ target_include_directories(TestQLogManager PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/
 precess_test_link_libraries(TestQLogManager
     Qt${VTK_QT_VERSION}::Core
     Qt${VTK_QT_VERSION}::Qml
+    Qt${VTK_QT_VERSION}::QuickControls2
+    Qt${VTK_QT_VERSION}::Test
     spdlog::spdlog
 )
+qt_add_resources(TestQLogManager log_ui
+    PREFIX "/log-ui"
+    BASE "${CMAKE_CURRENT_SOURCE_DIR}/.."
+    FILES ../OutputLog.qml)
 
 # QPythonRuntime 主线程延时回调测试
 # QPythonRuntime 与 precess_app 模块注册均编入 pythonApp 静态库（真/桩按可用性
@@ -28,6 +34,15 @@ precess_test_link_libraries(TestQPythonRuntime
 # JobProgressSlot 进度槽（纯 C++ 头文件，无 Qt 依赖）
 precess_add_test(TestJobProgressSlot TestJobProgressSlot.cpp)
 target_include_directories(TestJobProgressSlot PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../model")
+
+# 参数规则使用纯 QtObject 与 Core 应用验证，不创建图形窗口。
+precess_add_test(TestScalarRangeState TestScalarRangeState.cpp)
+precess_test_link_libraries(TestScalarRangeState Qt6::Qml)
+qt_add_resources(TestScalarRangeState scalar_state
+    PREFIX "/scalar-state"
+    BASE "${CMAKE_CURRENT_SOURCE_DIR}/.."
+    FILES ../ScalarRangeState.qml
+)
 
 # 单槽任务的 Qt 状态合流，直接编译展示对象以避免链接应用目标。
 precess_add_test(TestQTaskStatus
@@ -60,7 +75,8 @@ precess_test_link_libraries(TestUndoQml modelQml modelQmlplugin SystemQmlplugin 
 qt_add_resources(TestUndoQml undo_ui
     PREFIX "/undo-ui"
     BASE "${CMAKE_CURRENT_SOURCE_DIR}/.."
-    FILES ../FeatureNavigation.js ../Theme.qml ../SideBar.qml ../OperationSession.qml ../OperationParameterModel.qml ../ObjectTree.qml ../CentralRenderArea.qml ../Selector.qml ../AppMenu.qml)
+    FILES ../FeatureNavigation.js ../Theme.qml ../SideBar.qml ../OperationSession.qml ../OperationParameterModel.qml ../ObjectTree.qml ../CentralRenderArea.qml ../Selector.qml ../AppMenu.qml
+        ../AttributeRenderPanel.qml ../ScalarRangeEditor.qml ../ScalarRangeState.qml)
 
 # 验证主窗口实际遮罩的覆盖范围和鼠标拦截，保留状态栏取消入口。
 precess_add_test(TestBusyMask TestBusyMask.cpp)
@@ -99,7 +115,7 @@ qt_add_resources(TestThemeWindowPalette theme_window
     BASE "${CMAKE_CURRENT_SOURCE_DIR}/.."
     FILES ../Main.qml)
 
-# 加载实际工具栏，覆盖通用父入口和旧算法列表入口。
+# 加载实际工具栏，覆盖通用父入口和文件入口。
 precess_add_test(TestToolbarNavigation TestToolbarNavigation.cpp)
 precess_test_link_libraries(TestToolbarNavigation modelQml modelQmlplugin SystemQmlplugin renderQmlplugin renderQml Qt6::QuickControls2 Qt6::Svg)
 target_compile_definitions(TestToolbarNavigation PRIVATE
@@ -108,7 +124,7 @@ add_dependencies(TestToolbarNavigation SetupNavigationTestPlugin)
 qt_add_resources(TestToolbarNavigation navigation_ui
     PREFIX "/navigation-ui"
     BASE "${CMAKE_CURRENT_SOURCE_DIR}/.."
-    FILES ../SideBar.qml ../OperationSession.qml ../OperationParameterModel.qml ../AppToolbar.qml ../FeatureNavigation.js ../RibbonTabButton.qml ../RibbonActionButton.qml ../Theme.qml ../AppMenu.qml)
+    FILES ../SideBar.qml ../OperationSession.qml ../OperationParameterModel.qml ../AppToolbar.qml ../FileFeatureFlow.qml ../FeatureNavigation.js ../RibbonTabButton.qml ../RibbonActionButton.qml ../Theme.qml ../AppMenu.qml)
 # 实际工具栏读取产品与插件声明的图标；资源随真实 QML 一同加载。
 qt_add_resources(TestToolbarNavigation navigation_icons
     PREFIX "/images"
@@ -204,3 +220,16 @@ qt_add_resources(TestWallpaperBackground wallpaper_background
     PREFIX "/wallpaper-bg"
     BASE "${CMAKE_CURRENT_SOURCE_DIR}/.."
     FILES ../WallpaperBackground.qml)
+
+if(WIN32)
+    # 在 Windows 验证标题栏刷新不会隐式创建或重建平台窗口。
+    precess_add_test(TestNativeTitleBar
+        TestNativeTitleBar.cpp
+        ../QNativeTitleBar.h
+        ../QNativeTitleBar.cpp
+    )
+    set_target_properties(TestNativeTitleBar PROPERTIES AUTOMOC ON)
+    target_include_directories(TestNativeTitleBar PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/..")
+    precess_test_link_libraries(TestNativeTitleBar Qt6::Gui)
+    target_link_libraries(TestNativeTitleBar PRIVATE dwmapi)
+endif()

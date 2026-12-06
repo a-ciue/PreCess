@@ -12,7 +12,6 @@
 #include <QQmlEngine>
 #include <QQuickImageProvider>
 #include <QQuickItem>
-#include <QQuickWindow>
 #include <QThread>
 #include <QUrl>
 #include <catch2/catch_test_macros.hpp>
@@ -79,15 +78,11 @@ TEST_CASE("WallpaperBackground hands off, clears and falls back", "[QML][Wallpap
     auto* background = qobject_cast<QQuickItem*>(object.get());
     REQUIRE(background);
 
-    QQuickWindow window;
-    window.resize(100, 100);
-    background->setParentItem(window.contentItem());
     background->setWidth(100);
     background->setHeight(100);
     background->setProperty("backgroundColor", QColor("#010203"));
     background->setProperty("tintColor", QColor("#112233"));
     background->setProperty("fadeDuration", 0);
-    window.show();
 
     auto* current = background->findChild<QQuickItem*>(QStringLiteral("wallpaperCurrent"));
     auto* incoming = background->findChild<QQuickItem*>(QStringLiteral("wallpaperIncoming"));
