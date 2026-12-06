@@ -3,6 +3,7 @@
 #include "MeshAreaPick.h"
 #include "Selection.h"
 #include "SelectorHighlight.h"
+#include <spdlog/spdlog.h>
 #include <vtkActor.h>
 #include <vtkCellData.h>
 #include <vtkCompositePolyDataMapper.h>
@@ -96,6 +97,10 @@ void MeshSelectManager::selectArea(int xmin, int ymin, int xmax, int ymax, Selec
     if (this->select_mode_ == SelectMode::None)
         return;
 
+    // 一次拖框的屏幕矩形只在此处记录；求交函数只接收目标 actor 与视锥。
+    spdlog::debug("[MeshArea] selectArea rect=({},{},{},{}) penetrating={}",
+        xmin, ymin, xmax, ymax, penetrating_);
+
     // 穿透路径一次拖框只构造一次视锥（面/边/体共用）；非穿透不建。
     const bool point_or_solid = select_mode_ == SelectMode::Vertex
         || select_mode_ == SelectMode::Solid;
@@ -169,7 +174,7 @@ std::unordered_map<vtkProp*, std::unordered_set<vtkIdType>> MeshSelectManager::p
         return {};
 
     return penetrating_
-        ? area_pick::executePenetratingAreaPicks(renderer_, targets, frustum, xmin, ymin, xmax, ymax)
+        ? area_pick::executePenetratingAreaPicks(targets, frustum)
         : area_pick::executeAreaPicks(renderer_, targets,
             xmin, ymin, xmax, ymax, vtkDataObject::FIELD_ASSOCIATION_CELLS);
 }
@@ -182,28 +187,32 @@ void MeshSelectManager::pickComponentsInPlace(vtkPlanes* frustum, SelectOp op)
         auto select_op = op_->getSelectOp(comp_id);
         if (!select_op || !select_op->isVisible())
             continue;
-        auto* sel = getOrCreateSelector(comp_id);
-        if (!sel)
-            continue;
 
         auto* solid_actor = vtkActor::SafeDownCast(&select_op->getSolidActor());
         vtkMatrix4x4* component_matrix = solid_actor ? solid_actor->GetMatrix() : nullptr;
         if (select_mode_ == SelectMode::Vertex) {
-            auto* vsel = dynamic_cast<VertexSelectorHighlight*>(sel);
-            if (!vsel)
-                continue;
+            // 先求交，有命中才创建选择器/VTK 过滤器，避免初次空框无谓 Update() 与登记高亮分区。
             auto* points = select_op->getPoints();
             auto ids = area_pick::penetratingPickPoints(
                 frustum, points, select_op->getSelectablePoints(), component_matrix);
-            vsel->selectPenetratingPoints(ids, op);
+            if (ids.empty())
+                continue;
+            auto* sel = getOrCreateSelector(comp_id);
+            auto* vsel = sel ? dynamic_cast<VertexSelectorHighlight*>(sel) : nullptr;
+            if (vsel)
+                vsel->selectPenetratingPoints(ids, op);
         } else if (select_mode_ == SelectMode::Solid) {
-            auto* ssel = dynamic_cast<SolidSelectorHighlight*>(sel);
-            auto* vol = ssel ? select_op->getClippedSolidData() : nullptr;
+            auto* vol = select_op->getClippedSolidData();
             if (!vol)
                 continue;
             // MeshAreaPick 返回输入下标；体选择器再用该网格的 vtkOriginalCellIds 还原原始体 id。
             auto ids = area_pick::penetratingPickCells(frustum, vol, component_matrix);
-            ssel->selectPenetratingSolids(vol, ids, op);
+            if (ids.empty())
+                continue;
+            auto* sel = getOrCreateSelector(comp_id);
+            auto* ssel = sel ? dynamic_cast<SolidSelectorHighlight*>(sel) : nullptr;
+            if (ssel)
+                ssel->selectPenetratingSolids(vol, ids, op);
         }
     }
 }

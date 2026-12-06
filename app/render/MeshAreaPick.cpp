@@ -9,7 +9,9 @@
 #include <vtkActor.h>
 #include <vtkActor2D.h>
 #include <vtkAreaPicker.h>
+#include <vtkCell.h>
 #include <vtkCellData.h>
+#include <vtkCellType.h>
 #include <vtkDataArray.h>
 #include <vtkDataSet.h>
 #include <vtkDoubleArray.h>
@@ -33,8 +35,10 @@
 #include <vtkRenderer.h>
 #include <vtkSelection.h>
 #include <vtkSelectionNode.h>
+#include <vtkUnstructuredGrid.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <unordered_map>
 #include <unordered_set>
@@ -191,6 +195,62 @@ void computeFrustumPlane(int idx, const double* v0, const double* v1, const doub
     vtkMath::Normalize(n);
     normals->SetTuple(idx, n);
 }
+
+//! @brief Sutherland-Hodgman 用视锥 6 平面裁剪一个多边形，保留 f<=0（内）半空间。
+//!        裁剪后仍有顶点表示多边形与视锥相交。
+bool clipPolygonAgainstFrustum(const std::vector<std::array<double, 3>>& poly, vtkPlanes* frustum)
+{
+    std::vector<std::array<double, 3>> subject = poly;
+    for (int p = 0; p < frustum->GetNumberOfPlanes(); ++p) {
+        vtkPlane* plane = frustum->GetPlane(p);
+        std::vector<std::array<double, 3>> clipped;
+        if (subject.empty())
+            return false;
+        for (size_t i = 0; i < subject.size(); ++i) {
+            const auto& cur = subject[i];
+            const auto& next = subject[(i + 1) % subject.size()];
+            const double fc = plane->EvaluateFunction(const_cast<double*>(cur.data()));
+            const double fn = plane->EvaluateFunction(const_cast<double*>(next.data()));
+            const bool in_cur = fc <= 0.0;
+            const bool in_next = fn <= 0.0;
+            if (in_cur)
+                clipped.push_back(cur);
+            if (in_cur != in_next) {
+                // 边跨越平面：算交点（f(t)=0）
+                const double t = fc / (fc - fn);
+                clipped.push_back({ { cur[0] + t * (next[0] - cur[0]),
+                    cur[1] + t * (next[1] - cur[1]), cur[2] + t * (next[2] - cur[2]) } });
+            }
+        }
+        subject = std::move(clipped);
+    }
+    return !subject.empty();
+}
+
+//! @brief 对 VTK_POLYHEDRON cell 按真实面拓扑逐面裁剪。
+//!        其他单元类型仍走 vtkExtractSelectedFrustum 黑盒。
+bool polyhedronIntersectsFrustum(vtkCell* cell, vtkPlanes* frustum)
+{
+    const int nfaces = cell->GetNumberOfFaces();
+    for (int f = 0; f < nfaces; ++f) {
+        vtkCell* face = cell->GetFace(f);
+        if (!face)
+            continue;
+        vtkPoints* pts = face->GetPoints();
+        if (!pts || face->GetNumberOfPoints() < 3)
+            continue;
+        std::vector<std::array<double, 3>> poly;
+        poly.reserve(face->GetNumberOfPoints());
+        for (vtkIdType i = 0; i < face->GetNumberOfPoints(); ++i) {
+            double p[3];
+            pts->GetPoint(i, p);
+            poly.push_back({ { p[0], p[1], p[2] } });
+        }
+        if (clipPolygonAgainstFrustum(poly, frustum))
+            return true;
+    }
+    return false;
+}
 } // namespace
 
 vtkSmartPointer<vtkPlanes> buildSelectionFrustum(vtkRenderer* renderer,
@@ -203,6 +263,9 @@ vtkSmartPointer<vtkPlanes> buildSelectionFrustum(vtkRenderer* renderer,
     const double y0 = static_cast<double>(std::min(ymin, ymax));
     const double x1 = static_cast<double>(std::max(xmin, xmax));
     const double y1 = static_cast<double>(std::max(ymin, ymax));
+
+    if (x0 == x1 || y0 == y1)
+        return nullptr;
 
     double verts[8][4] = {};
     const double corners[4][2] = { { x0, y0 }, { x0, y1 }, { x1, y0 }, { x1, y1 } };
@@ -302,18 +365,31 @@ std::unordered_set<vtkIdType> penetratingPickCells(vtkPlanes* world_frustum,
     extract->Update();
 
     auto* out_ds = vtkDataSet::SafeDownCast(extract->GetOutput());
-    if (!out_ds || out_ds->GetNumberOfCells() == 0)
-        return ids;
-    auto* orig_cell_ids = vtkIdTypeArray::SafeDownCast(
-        out_ds->GetCellData()->GetArray("vtkOriginalCellIds"));
-    if (!orig_cell_ids) {
-        spdlog::warn("[AreaPick] penetrating: frustum output missing vtkOriginalCellIds, dataset skipped");
-        return ids;
+    if (out_ds && out_ds->GetNumberOfCells() > 0) {
+        auto* orig_cell_ids = vtkIdTypeArray::SafeDownCast(
+            out_ds->GetCellData()->GetArray("vtkOriginalCellIds"));
+        if (!orig_cell_ids) {
+            spdlog::warn("[AreaPick] penetrating: frustum output missing vtkOriginalCellIds, dataset skipped");
+            return ids;
+        }
+        for (vtkIdType i = 0; i < orig_cell_ids->GetNumberOfTuples(); ++i) {
+            const vtkIdType local = orig_cell_ids->GetValue(i);
+            if (local >= 0 && local < data->GetNumberOfCells())
+                ids.insert(local);
+        }
     }
-    for (vtkIdType i = 0; i < orig_cell_ids->GetNumberOfTuples(); ++i) {
-        const vtkIdType local = orig_cell_ids->GetValue(i);
-        if (local >= 0 && local < data->GetNumberOfCells())
-            ids.insert(local);
+
+    auto* ug = vtkUnstructuredGrid::SafeDownCast(data);
+    if (ug) {
+        for (vtkIdType cid = 0; cid < ug->GetNumberOfCells(); ++cid) {
+            if (ug->GetCellType(cid) != VTK_POLYHEDRON)
+                continue;
+            vtkCell* cell = ug->GetCell(cid);
+            if (cell && polyhedronIntersectsFrustum(cell, local_frustum))
+                ids.insert(cid);
+            else
+                ids.erase(cid);
+        }
     }
     return ids;
 }
@@ -340,13 +416,11 @@ std::unordered_set<vtkIdType> penetratingPickPoints(vtkPlanes* world_frustum,
 }
 
 std::unordered_map<vtkProp*, std::unordered_set<vtkIdType>> executePenetratingAreaPicks(
-    vtkRenderer* renderer,
     const std::vector<vtkActor*>& target_actors,
-    vtkPlanes* world_frustum,
-    int xmin, int ymin, int xmax, int ymax)
+    vtkPlanes* world_frustum)
 {
     std::unordered_map<vtkProp*, std::unordered_set<vtkIdType>> result;
-    if (!renderer || target_actors.empty() || !world_frustum)
+    if (target_actors.empty() || !world_frustum)
         return result;
 
     for (vtkActor* actor : target_actors) {
@@ -369,8 +443,8 @@ std::unordered_map<vtkProp*, std::unordered_set<vtkIdType>> executePenetratingAr
         result[actor] = std::move(ids);
     }
 
-    spdlog::debug("[AreaPick] penetrating targets={} rect=({},{},{},{}) hit actor count={}",
-        target_actors.size(), xmin, ymin, xmax, ymax, result.size());
+    spdlog::debug("[AreaPick] penetrating targets={} hit actor count={}",
+        target_actors.size(), result.size());
 
     return result;
 }
