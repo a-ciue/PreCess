@@ -1,9 +1,11 @@
 <map id="app/dock/Docking.h" name="app/dock/Docking.h">
-<area shape="rect" id="Node000001" title="停靠组件公共入口头文件" alt="" coords="260,5,410,33"/>
+<area shape="rect" id="Node000001" title="停靠组件公共入口头文件" alt="" coords="387,5,536,33"/>
 <area shape="rect" id="Node000002" href="$QApplicationStartup_8cpp.html" title="管理主界面加载、启动顺序和窗口交接。" alt="" coords="5,90,212,117"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="287,40,146,91,144,86,282,37"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="391,40,166,92,165,86,390,34"/>
 <area shape="rect" id="Node000003" href="$TestDockQmlSmoke_8cpp.html" title="QML 集成冒烟测试：类型注册、中央持久部件、重开面板、拖拽浮窗回归" alt="" coords="236,81,435,126"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="337,47,337,82,333,79,333,51"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="431,41,370,83,368,78,426,42"/>
 <area shape="rect" id="Node000004" href="$TestDockWindowPalette_8cpp.html" title="浮窗公共祖先调色板回归测试：后创建的控件继承宿主推送的主题" alt="" coords="459,90,720,117"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="391,35,552,89,546,89,390,41"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="496,39,572,89,567,89,494,44"/>
+<area shape="rect" id="Node000005" href="$TestUndoQml_8cpp.html" title="实际 QML 删除与选择器失效路径回归测试" alt="" coords="744,90,937,117"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="538,34,782,89,777,89,537,39"/>
 </map>

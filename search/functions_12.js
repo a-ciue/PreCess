@@ -164,7 +164,7 @@ var searchData=
   ['showmessage_161',['showMessage',['../classQTaskStatus.html#a380a7755f2ac7e65c8c58824d200417b',1,'QTaskStatus']]],
   ['shownchanged_162',['shownChanged',['../classdock_1_1DockPanel.html#a95eae897a0ec9ab718cfd2be54cfa960',1,'dock::DockPanel::shownChanged()'],['../classdock_1_1ui_1_1DockPanelItem.html#ae9d534b02a0a85c2a967e12ab7cb68c7',1,'dock::ui::DockPanelItem::shownChanged()']]],
   ['shownpanels_163',['shownPanels',['../classdock_1_1PanelGroup.html#a2b48847ecd970f84855b1f2076aea892',1,'dock::PanelGroup']]],
-  ['showpanel_164',['showPanel',['../classdock_1_1DockPanel.html#ab3ae55bd6e0ba5a74ceafb99998307bb',1,'dock::DockPanel::showPanel()'],['../classdock_1_1ui_1_1DockPanelItem.html#a4e8f46c96acad4d727d5fb79f0e6532a',1,'dock::ui::DockPanelItem::showPanel()']]],
+  ['showpanel_164',['showPanel',['../classdock_1_1DockPanel.html#ab3ae55bd6e0ba5a74ceafb99998307bb',1,'dock::DockPanel::showPanel()'],['../classdock_1_1ui_1_1DockPanelItem.html#adb7216ee91ae2c2328872579207cd9f7',1,'dock::ui::DockPanelItem::showPanel()']]],
   ['showscalarbar_165',['showScalarBar',['../classAttriRenderStrategyScalar.html#a278c98ada0bb4933d7e17d9086d468f7',1,'AttriRenderStrategyScalar']]],
   ['showselectedfaces_166',['showSelectedFaces',['../structQRenderWindow.html#a37523956a1f8f6fa09bbd6f1f18e0796',1,'QRenderWindow']]],
   ['showzonerects_167',['showZoneRects',['../classdock_1_1ui_1_1DropZoneOverlay.html#a2d373eb9200f4ece3b82b0f59d236b55',1,'dock::ui::DropZoneOverlay']]],

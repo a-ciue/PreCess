@@ -1,39 +1,41 @@
 <map id="app/dock/docking/PanelGroup.h" name="app/dock/docking/PanelGroup.h">
-<area shape="rect" id="Node000001" title="选项卡分组：承载一个或多个停靠面板的布局单元" alt="" coords="2288,5,2513,33"/>
+<area shape="rect" id="Node000001" title="选项卡分组：承载一个或多个停靠面板的布局单元" alt="" coords="2417,5,2643,33"/>
 <area shape="rect" id="Node000002" href="$DockCatalog_8cpp.html" title="停靠对象注册表的实现" alt="" coords="5,90,255,117"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="2270,22,1268,43,691,60,450,71,268,84,205,92,204,86,267,78,450,66,690,55,1268,37,2276,22"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="2399,22,1337,42,720,59,463,71,268,84,205,91,204,86,267,78,462,65,719,54,1336,36,2405,21"/>
 <area shape="rect" id="Node000003" href="$DockHost_8cpp.html" title="主停靠窗口的实现" alt="" coords="279,90,509,117"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="2270,23,1387,44,887,61,679,72,521,84,463,92,463,86,520,78,679,66,887,56,1387,39,2275,22"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="2399,22,1455,43,916,60,691,71,521,84,463,92,463,86,520,78,691,66,916,55,1455,37,2405,22"/>
 <area shape="rect" id="Node000004" href="$DockPanel_8cpp.html" title="逻辑停靠面板的实现" alt="" coords="533,90,767,117"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="2270,20,2002,24,1631,32,1208,51,991,65,780,84,721,92,721,86,779,78,991,60,1208,46,1631,27,2001,19,2275,20"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="2399,19,2111,23,1709,30,1248,49,1011,64,780,84,721,92,720,86,779,78,1011,59,1247,43,1709,25,2111,17,2405,19"/>
 <area shape="rect" id="Node000005" href="$DockRegion_8cpp.html" title="停靠区域的实现" alt="" coords="792,90,1036,117"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="2270,22,2043,28,1739,38,1395,56,1049,84,989,92,988,86,1048,78,1395,51,1739,33,2043,23,2275,21"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="2399,21,2152,27,1816,36,1434,54,1049,84,988,92,988,86,1048,78,1434,49,1815,31,2152,21,2404,21"/>
 <area shape="rect" id="Node000006" href="$DockWindow_8cpp.html" title="浮动窗口的实现" alt="" coords="1061,90,1311,117"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="2270,24,1851,44,1588,61,1324,84,1263,92,1263,86,1323,78,1587,55,1850,39,2275,24"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="2400,23,1927,41,1626,58,1324,84,1263,92,1263,86,1323,78,1626,53,1927,36,2405,23"/>
 <area shape="rect" id="Node000007" href="$DragHandle_8cpp.html" title="拖拽源的实现" alt="" coords="1335,90,1578,117"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="2275,27,1962,49,1776,65,1590,84,1533,92,1533,86,1590,78,1775,59,1961,44,2270,27"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="2405,25,2037,46,1814,62,1590,84,1533,92,1532,86,1590,78,1813,57,2036,41,2399,25"/>
 <area shape="rect" id="Node000008" href="$DragSession_8cpp.html" title="拖拽状态机的实现" alt="" coords="1602,90,1850,117"/>
-<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="2275,33,1862,84,1808,92,1807,86,1862,78,2270,34"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="2404,30,2152,53,1862,84,1806,91,1805,86,1862,78,2151,48,2399,30"/>
 <area shape="rect" id="Node000009" href="$DropResolver_8cpp.html" title="拖放落点解析的实现" alt="" coords="1874,90,2127,117"/>
-<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="2324,36,2065,92,2064,86,2319,37"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="2433,36,2086,92,2086,86,2427,36"/>
 <area shape="rect" id="Node000010" href="$PanelGroup_8cpp.html" title="选项卡分组的实现" alt="" coords="2151,90,2392,117"/>
-<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="2370,41,2293,91,2291,86,2365,42"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="2477,38,2313,92,2312,86,2471,39"/>
 <area shape="rect" id="Node000011" href="$TestDockCore_8cpp.html" title="停靠核心语义单元测试：命令式停靠布局、关闭/恢复、中央部件、选项卡" alt="" coords="2415,90,2645,117"/>
-<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="2435,39,2512,90,2507,88,2433,44"/>
+<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="2532,47,2532,91,2528,87,2528,51"/>
 <area shape="rect" id="Node000012" href="$TestDockDragDrop_8cpp.html" title="拖放核心单元测试：落点计算、指示器几何、浮动/回停、拖拽阈值与停靠" alt="" coords="2668,81,2872,126"/>
-<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="2475,34,2675,81,2669,80,2474,39"/>
+<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="2583,36,2709,81,2704,80,2582,41"/>
 <area shape="rect" id="Node000013" href="$TestDockPersist_8cpp.html" title="布局持久化测试：快照往返、浮窗占位/回停来源、兼容性与坏数据拒绝" alt="" coords="2896,90,3140,117"/>
-<area shape="poly" id="edge12_Node000001_Node000013" title=" " alt="" coords="2528,33,2884,78,2939,89,2934,89,2883,84,2528,38"/>
+<area shape="poly" id="edge12_Node000001_Node000013" title=" " alt="" coords="2623,33,2942,89,2937,89,2623,39"/>
 <area shape="rect" id="Node000014" href="$TestDockQmlSmoke_8cpp.html" title="QML 集成冒烟测试：类型注册、中央持久部件、重开面板、拖拽浮窗回归" alt="" coords="3164,81,3363,126"/>
-<area shape="poly" id="edge13_Node000001_Node000014" title=" " alt="" coords="2529,24,2815,43,2984,59,3152,78,3166,83,3161,83,3151,84,2983,64,2814,49,2529,29"/>
+<area shape="poly" id="edge13_Node000001_Node000014" title=" " alt="" coords="2658,27,2889,47,3152,78,3166,83,3161,83,3151,84,2888,53,2658,32"/>
 <area shape="rect" id="Node000015" href="$DockAreaItem_8cpp.html" title="布局区域视图的实现" alt="" coords="3386,90,3607,117"/>
-<area shape="poly" id="edge14_Node000001_Node000015" title=" " alt="" coords="2529,21,2909,39,3142,55,3376,78,3431,89,3426,89,3375,84,3142,61,2909,44,2529,27"/>
+<area shape="poly" id="edge14_Node000001_Node000015" title=" " alt="" coords="2658,23,2984,42,3180,58,3376,78,3431,89,3426,89,3375,84,3180,63,2984,47,2658,28"/>
 <area shape="rect" id="Node000016" href="$DockHostItem_8cpp.html" title="主停靠区域视图的实现" alt="" coords="3630,90,3851,117"/>
-<area shape="poly" id="edge15_Node000001_Node000016" title=" " alt="" coords="2529,19,2737,24,3009,33,3313,51,3620,78,3676,89,3671,89,3619,84,3313,56,3009,39,2737,29,2529,24"/>
-<area shape="rect" id="Node000017" href="$DockRuntime_8cpp.html" title="QtQuick 视图层全局服务的实现" alt="" coords="3874,90,4090,117"/>
-<area shape="poly" id="edge16_Node000001_Node000017" title=" " alt="" coords="2529,17,2776,20,3108,28,3484,46,3676,60,3864,78,3920,89,3914,89,3863,84,3675,66,3483,52,3108,33,2776,25,2529,23"/>
-<area shape="rect" id="Node000018" href="$GlobalMouseRelay_8cpp.html" title="全局输入事件过滤器的实现" alt="" coords="4114,90,4362,117"/>
-<area shape="poly" id="edge17_Node000001_Node000018" title=" " alt="" coords="2529,17,2813,19,3203,27,3649,45,3878,60,4102,78,4166,89,4161,89,4102,84,3878,65,3649,51,3203,32,2813,24,2529,23"/>
-<area shape="rect" id="Node000019" href="$PanelGroupItem_8cpp.html" title="分组视图的实现" alt="" coords="4386,90,4618,117"/>
-<area shape="poly" id="edge18_Node000001_Node000019" title=" " alt="" coords="2529,20,3459,38,3987,55,4207,66,4374,78,4435,89,4430,89,4374,84,4207,71,3987,61,3458,43,2529,25"/>
+<area shape="poly" id="edge15_Node000001_Node000016" title=" " alt="" coords="2658,20,3086,36,3352,53,3620,78,3676,89,3670,89,3619,84,3352,59,3085,42,2658,25"/>
+<area shape="rect" id="Node000017" href="$DockPanelItem_8cpp.html" title="QML 停靠面板实例化器的实现" alt="" coords="3875,90,4100,117"/>
+<area shape="poly" id="edge16_Node000001_Node000017" title=" " alt="" coords="2658,18,2885,22,3185,32,3523,49,3864,78,3922,89,3917,89,3863,84,3523,55,3185,37,2885,27,2658,24"/>
+<area shape="rect" id="Node000018" href="$DockRuntime_8cpp.html" title="QtQuick 视图层全局服务的实现" alt="" coords="4124,90,4339,117"/>
+<area shape="poly" id="edge17_Node000001_Node000018" title=" " alt="" coords="2658,17,2924,18,3285,26,3697,44,3907,59,4113,78,4169,89,4164,89,4112,84,3907,64,3696,50,3285,31,2924,23,2658,22"/>
+<area shape="rect" id="Node000019" href="$GlobalMouseRelay_8cpp.html" title="全局输入事件过滤器的实现" alt="" coords="4364,90,4611,117"/>
+<area shape="poly" id="edge18_Node000001_Node000019" title=" " alt="" coords="2658,17,2960,18,3379,25,3862,44,4109,59,4352,78,4416,89,4410,89,4351,84,4109,64,3861,49,3379,30,2960,23,2658,22"/>
+<area shape="rect" id="Node000020" href="$PanelGroupItem_8cpp.html" title="分组视图的实现" alt="" coords="4636,90,4867,117"/>
+<area shape="poly" id="edge19_Node000001_Node000020" title=" " alt="" coords="2658,19,3644,37,4210,54,4445,65,4624,78,4684,89,4679,89,4623,84,4445,71,4209,60,3644,42,2658,25"/>
 </map>

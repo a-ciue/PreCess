@@ -242,7 +242,7 @@ var searchData=
   ['shown_5fdock_5f_239',['shown_dock_',['../classdock_1_1ui_1_1PanelGroupItem.html#a7e2d19ad4f2fb125272657ab7f364f65',1,'dock::ui::PanelGroupItem']]],
   ['shownchanged_240',['shownChanged',['../classdock_1_1DockPanel.html#a95eae897a0ec9ab718cfd2be54cfa960',1,'dock::DockPanel::shownChanged()'],['../classdock_1_1ui_1_1DockPanelItem.html#ae9d534b02a0a85c2a967e12ab7cb68c7',1,'dock::ui::DockPanelItem::shownChanged()']]],
   ['shownpanels_241',['shownPanels',['../classdock_1_1PanelGroup.html#a2b48847ecd970f84855b1f2076aea892',1,'dock::PanelGroup']]],
-  ['showpanel_242',['showPanel',['../classdock_1_1DockPanel.html#ab3ae55bd6e0ba5a74ceafb99998307bb',1,'dock::DockPanel::showPanel()'],['../classdock_1_1ui_1_1DockPanelItem.html#a4e8f46c96acad4d727d5fb79f0e6532a',1,'dock::ui::DockPanelItem::showPanel()']]],
+  ['showpanel_242',['showPanel',['../classdock_1_1DockPanel.html#ab3ae55bd6e0ba5a74ceafb99998307bb',1,'dock::DockPanel::showPanel()'],['../classdock_1_1ui_1_1DockPanelItem.html#adb7216ee91ae2c2328872579207cd9f7',1,'dock::ui::DockPanelItem::showPanel()']]],
   ['showscalarbar_243',['showScalarBar',['../classAttriRenderStrategyScalar.html#a278c98ada0bb4933d7e17d9086d468f7',1,'AttriRenderStrategyScalar']]],
   ['showscene_244',['ShowScene',['../structQRenderWindow.html#a1c156ab2d21b1b6bfb3fa2f3448be242ae562ed96546a209dba374319423e6178',1,'QRenderWindow']]],
   ['showselectedfaces_245',['showSelectedFaces',['../structQRenderWindow.html#a37523956a1f8f6fa09bbd6f1f18e0796',1,'QRenderWindow']]],
