@@ -8,20 +8,38 @@
 #include <spdlog/spdlog.h>
 #include <vtkActor.h>
 #include <vtkActor2D.h>
+#include <vtkAreaPicker.h>
+#include <vtkCell.h>
+#include <vtkCellData.h>
+#include <vtkCellType.h>
+#include <vtkDataArray.h>
+#include <vtkDataSet.h>
+#include <vtkDoubleArray.h>
+#include <vtkExtractSelectedFrustum.h>
 #include <vtkHardwarePicker.h>
 #include <vtkHardwareSelector.h>
 #include <vtkIdTypeArray.h>
 #include <vtkInformation.h>
+#include <vtkMath.h>
 #include <vtkMatrix4x4.h>
 #include <vtkNew.h>
+#include <vtkPlane.h>
+#include <vtkPlanes.h>
+#include <vtkPoints.h>
+#include <vtkPolyData.h>
+#include <vtkPolyDataMapper.h>
 #include <vtkProp.h>
 #include <vtkPropCollection.h>
 #include <vtkProperty.h>
+#include <vtkSmartPointer.h>
 #include <vtkRenderer.h>
 #include <vtkSelection.h>
 #include <vtkSelectionNode.h>
+#include <vtkUnstructuredGrid.h>
 
 #include <algorithm>
+#include <array>
+#include <cmath>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -161,6 +179,319 @@ std::unordered_map<vtkProp*, std::unordered_set<vtkIdType>> executeAreaPicks(
     spdlog::debug("[AreaPick] hit actor count={}", result.size());
 
     return result;
+}
+
+namespace {
+//! @brief 用三个双精度点构造一个视锥平面（复刻 vtkExtractSelectedFrustum::ComputePlane）。
+//!        points 必须是双精度 vtkPoints，避免 vktAreaPicker 默认 float 点在大坐标下舍入。
+void computeFrustumPlane(int idx, const double* v0, const double* v1, const double* v2,
+    vtkPoints* points, vtkDoubleArray* normals)
+{
+    points->SetPoint(idx, v0[0], v0[1], v0[2]);
+    double e0[3] = { v1[0] - v0[0], v1[1] - v0[1], v1[2] - v0[2] };
+    double e1[3] = { v2[0] - v0[0], v2[1] - v0[1], v2[2] - v0[2] };
+    double n[3];
+    vtkMath::Cross(e0, e1, n);
+    vtkMath::Normalize(n);
+    normals->SetTuple(idx, n);
+}
+
+//! @brief Sutherland-Hodgman 用视锥 6 平面裁剪一个多边形，保留 f<=0（内）半空间。
+//!        裁剪后仍有顶点表示多边形与视锥相交。
+bool clipPolygonAgainstFrustum(const std::vector<std::array<double, 3>>& poly, vtkPlanes* frustum)
+{
+    std::vector<std::array<double, 3>> subject = poly;
+    for (int p = 0; p < frustum->GetNumberOfPlanes(); ++p) {
+        vtkPlane* plane = frustum->GetPlane(p);
+        std::vector<std::array<double, 3>> clipped;
+        if (subject.empty())
+            return false;
+        for (size_t i = 0; i < subject.size(); ++i) {
+            const auto& cur = subject[i];
+            const auto& next = subject[(i + 1) % subject.size()];
+            const double fc = plane->EvaluateFunction(const_cast<double*>(cur.data()));
+            const double fn = plane->EvaluateFunction(const_cast<double*>(next.data()));
+            const bool in_cur = fc <= 0.0;
+            const bool in_next = fn <= 0.0;
+            if (in_cur)
+                clipped.push_back(cur);
+            if (in_cur != in_next) {
+                // 边跨越平面：算交点（f(t)=0）
+                const double t = fc / (fc - fn);
+                clipped.push_back({ { cur[0] + t * (next[0] - cur[0]),
+                    cur[1] + t * (next[1] - cur[1]), cur[2] + t * (next[2] - cur[2]) } });
+            }
+        }
+        subject = std::move(clipped);
+    }
+    return !subject.empty();
+}
+
+//! @brief 对 VTK_POLYHEDRON cell 按真实面拓扑逐面裁剪。
+//!        其他单元类型仍走 vtkExtractSelectedFrustum 黑盒。
+bool polyhedronIntersectsFrustum(vtkCell* cell, vtkPlanes* frustum)
+{
+    const int nfaces = cell->GetNumberOfFaces();
+    for (int f = 0; f < nfaces; ++f) {
+        vtkCell* face = cell->GetFace(f);
+        if (!face)
+            continue;
+        vtkPoints* pts = face->GetPoints();
+        if (!pts || face->GetNumberOfPoints() < 3)
+            continue;
+        std::vector<std::array<double, 3>> poly;
+        poly.reserve(face->GetNumberOfPoints());
+        for (vtkIdType i = 0; i < face->GetNumberOfPoints(); ++i) {
+            double p[3];
+            pts->GetPoint(i, p);
+            poly.push_back({ { p[0], p[1], p[2] } });
+        }
+        if (clipPolygonAgainstFrustum(poly, frustum))
+            return true;
+    }
+    return false;
+}
+} // namespace
+
+vtkSmartPointer<vtkPlanes> buildSelectionFrustum(vtkRenderer* renderer,
+    int xmin, int ymin, int xmax, int ymax)
+{
+    if (!renderer)
+        return nullptr;
+
+    const double x0 = static_cast<double>(std::min(xmin, xmax));
+    const double y0 = static_cast<double>(std::min(ymin, ymax));
+    const double x1 = static_cast<double>(std::max(xmin, xmax));
+    const double y1 = static_cast<double>(std::max(ymin, ymax));
+
+    if (x0 == x1 || y0 == y1)
+        return nullptr;
+
+    double verts[8][4] = {};
+    const double corners[4][2] = { { x0, y0 }, { x0, y1 }, { x1, y0 }, { x1, y1 } };
+    int k = 0;
+    for (const auto& c : corners) {
+        for (double z : { 0.0, 1.0 }) {
+            renderer->SetDisplayPoint(c[0], c[1], z);
+            renderer->DisplayToWorld();
+            const double* w = renderer->GetWorldPoint();
+            verts[k][0] = w[0]; verts[k][1] = w[1]; verts[k][2] = w[2];
+            ++k;
+        }
+    }
+
+    vtkNew<vtkPoints> points;
+    vtkNew<vtkDoubleArray> coord_array;
+    coord_array->SetNumberOfComponents(3);
+    coord_array->SetNumberOfTuples(6);
+    points->SetData(coord_array);
+    vtkNew<vtkDoubleArray> normals;
+    normals->SetNumberOfComponents(3);
+    normals->SetNumberOfTuples(6);
+
+    computeFrustumPlane(0, verts[0], verts[2], verts[3], points, normals); // left
+    computeFrustumPlane(1, verts[7], verts[6], verts[4], points, normals); // right
+    computeFrustumPlane(2, verts[5], verts[4], verts[0], points, normals); // bottom
+    computeFrustumPlane(3, verts[2], verts[6], verts[7], points, normals); // top
+    computeFrustumPlane(4, verts[6], verts[2], verts[0], points, normals); // near
+    computeFrustumPlane(5, verts[1], verts[3], verts[7], points, normals); // far
+
+    vtkNew<vtkPlanes> frustum;
+    frustum->SetPoints(points);
+    frustum->SetNormals(normals);
+    return vtkSmartPointer<vtkPlanes>(frustum);
+}
+
+std::unordered_set<vtkIdType> penetratingPickCells(vtkPlanes* world_frustum,
+    vtkDataSet* data, vtkMatrix4x4* local_to_world)
+{
+    std::unordered_set<vtkIdType> ids;
+    if (!world_frustum || !data || data->GetNumberOfCells() == 0)
+        return ids;
+
+    vtkPoints* world_points = world_frustum->GetPoints();
+    vtkDataArray* world_normals = world_frustum->GetNormals();
+    if (!world_points || !world_normals)
+        return ids;
+
+    // 1) 把视锥的 6 个平面从世界空间变换到数据集所在空间：
+    vtkNew<vtkMatrix4x4> m;
+    if (local_to_world)
+        m->DeepCopy(local_to_world);
+    vtkNew<vtkMatrix4x4> inv_m;
+    inv_m->DeepCopy(m);
+    inv_m->Invert();
+    vtkNew<vtkMatrix4x4> t_m;
+    t_m->DeepCopy(m);
+    t_m->Transpose();
+
+    vtkNew<vtkPoints> local_points;
+    vtkNew<vtkDoubleArray> local_coords;
+    local_coords->SetNumberOfComponents(3);
+    local_coords->SetNumberOfTuples(6);
+    local_points->SetData(local_coords);
+    vtkNew<vtkDoubleArray> local_normals;
+    local_normals->SetNumberOfComponents(3);
+    local_normals->SetNumberOfTuples(6);
+
+    for (int i = 0; i < 6; ++i) {
+        double pw[4] = { 0.0, 0.0, 0.0, 1.0 };
+        world_points->GetPoint(i, pw);
+        double pl[4] = { 0.0, 0.0, 0.0, 1.0 };
+        inv_m->MultiplyPoint(pw, pl);
+        const double wpw = (pl[3] != 0.0) ? pl[3] : 1.0;
+        local_points->SetPoint(i, pl[0] / wpw, pl[1] / wpw, pl[2] / wpw);
+
+        double nw[4] = { 0.0, 0.0, 0.0, 0.0 };
+        world_normals->GetTuple(i, nw);
+        double nl[4] = { 0.0, 0.0, 0.0, 0.0 };
+        t_m->MultiplyPoint(nw, nl);
+        const double len = std::sqrt(nl[0] * nl[0] + nl[1] * nl[1] + nl[2] * nl[2]);
+        if (len > 0.0)
+            local_normals->SetTuple3(i, nl[0] / len, nl[1] / len, nl[2] / len);
+        else
+            local_normals->SetTuple3(i, nw[0], nw[1], nw[2]);
+    }
+
+    vtkNew<vtkPlanes> local_frustum;
+    local_frustum->SetPoints(local_points);
+    local_frustum->SetNormals(local_normals);
+
+    // 2) 视锥求交。用默认模式（PreserveTopology 关闭）：输出只含被选中的 cell。
+    vtkNew<vtkExtractSelectedFrustum> extract;
+    extract->SetInputData(data);
+    extract->SetFrustum(local_frustum);
+    extract->SetFieldType(vtkSelectionNode::CELL);
+    extract->Update();
+
+    auto* out_ds = vtkDataSet::SafeDownCast(extract->GetOutput());
+    if (out_ds && out_ds->GetNumberOfCells() > 0) {
+        auto* orig_cell_ids = vtkIdTypeArray::SafeDownCast(
+            out_ds->GetCellData()->GetArray("vtkOriginalCellIds"));
+        if (!orig_cell_ids) {
+            spdlog::warn("[AreaPick] penetrating: frustum output missing vtkOriginalCellIds, dataset skipped");
+            return ids;
+        }
+        for (vtkIdType i = 0; i < orig_cell_ids->GetNumberOfTuples(); ++i) {
+            const vtkIdType local = orig_cell_ids->GetValue(i);
+            if (local >= 0 && local < data->GetNumberOfCells())
+                ids.insert(local);
+        }
+    }
+
+    auto* ug = vtkUnstructuredGrid::SafeDownCast(data);
+    if (ug) {
+        for (vtkIdType cid = 0; cid < ug->GetNumberOfCells(); ++cid) {
+            if (ug->GetCellType(cid) != VTK_POLYHEDRON)
+                continue;
+            vtkCell* cell = ug->GetCell(cid);
+            if (cell && polyhedronIntersectsFrustum(cell, local_frustum))
+                ids.insert(cid);
+            else
+                ids.erase(cid);
+        }
+    }
+    return ids;
+}
+
+std::unordered_set<vtkIdType> penetratingPickPoints(vtkPlanes* world_frustum,
+    vtkPoints* points, const std::vector<unsigned char>& selectable,
+    vtkMatrix4x4* local_to_world)
+{
+    std::unordered_set<vtkIdType> ids;
+    if (!world_frustum || !points)
+        return ids;
+    const vtkIdType n = points->GetNumberOfPoints();
+    if (selectable.size() != static_cast<size_t>(n))
+        return ids;
+    for (vtkIdType id = 0; id < n; ++id) {
+        if (selectable[static_cast<size_t>(id)] == 0)
+            continue;
+        double p[3];
+        points->GetPoint(id, p);
+        if (isPointInFrustum(world_frustum, local_to_world, p[0], p[1], p[2]))
+            ids.insert(id);
+    }
+    return ids;
+}
+
+std::unordered_map<vtkProp*, std::unordered_set<vtkIdType>> executePenetratingAreaPicks(
+    const std::vector<vtkActor*>& target_actors,
+    vtkPlanes* world_frustum)
+{
+    std::unordered_map<vtkProp*, std::unordered_set<vtkIdType>> result;
+    if (target_actors.empty() || !world_frustum)
+        return result;
+
+    for (vtkActor* actor : target_actors) {
+        if (!actor)
+            continue;
+        auto* mapper = vtkPolyDataMapper::SafeDownCast(actor->GetMapper());
+        if (!mapper)
+            continue;
+        auto* poly = vtkPolyData::SafeDownCast(mapper->GetInput());
+        if (!poly || poly->GetNumberOfCells() == 0)
+            continue;
+
+        auto ids = penetratingPickCells(world_frustum, poly, actor->GetMatrix());
+        const vtkIdType picked_count = static_cast<vtkIdType>(ids.size());
+        if (picked_count == 0)
+            continue;
+        const vtkIdType cell_count = poly->GetNumberOfCells();
+        spdlog::debug("[AreaPick] penetrating actor: cells={} picked={}",
+            cell_count, picked_count);
+        result[actor] = std::move(ids);
+    }
+
+    spdlog::debug("[AreaPick] penetrating targets={} hit actor count={}",
+        target_actors.size(), result.size());
+
+    return result;
+}
+
+bool isPointInFrustum(vtkPlanes* world_frustum, vtkMatrix4x4* local_to_world,
+    double lx, double ly, double lz)
+{
+    if (!world_frustum || world_frustum->GetNumberOfPlanes() < 6)
+        return false;
+    double world[4] = { lx, ly, lz, 1.0 };
+    if (local_to_world)
+        local_to_world->MultiplyPoint(world, world);
+    return world_frustum->EvaluateFunction(world) <= 0.0;
+}
+
+bool isSegmentInFrustum(vtkPlanes* world_frustum, vtkMatrix4x4* local_to_world,
+    double lx0, double ly0, double lz0, double lx1, double ly1, double lz1)
+{
+    if (!world_frustum || world_frustum->GetNumberOfPlanes() < 6)
+        return false;
+    double w0[4] = { lx0, ly0, lz0, 1.0 };
+    double w1[4] = { lx1, ly1, lz1, 1.0 };
+    if (local_to_world) {
+        local_to_world->MultiplyPoint(w0, w0);
+        local_to_world->MultiplyPoint(w1, w1);
+    }
+    double p0[3] = { w0[0], w0[1], w0[2] };
+    double p1[3] = { w1[0], w1[1], w1[2] };
+
+    double t_lo = 0.0, t_hi = 1.0;
+    for (vtkIdType i = 0; i < world_frustum->GetNumberOfPlanes(); ++i) {
+        vtkPlane* plane = world_frustum->GetPlane(i);
+        const double f0 = plane->EvaluateFunction(p0);
+        const double f1 = plane->EvaluateFunction(p1);
+        if (f0 <= 0.0 && f1 <= 0.0)
+            continue;
+        if (f0 > 0.0 && f1 > 0.0)
+            return false;
+        const double t = f0 / (f0 - f1);
+        if (f0 > 0.0)
+            t_lo = std::max(t_lo, t);
+        else
+            t_hi = std::min(t_hi, t);
+        if (t_lo > t_hi)
+            return false;
+    }
+    return true;
 }
 
 bool isWorldPointInScreenBox(vtkRenderer* renderer,

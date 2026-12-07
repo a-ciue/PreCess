@@ -100,6 +100,19 @@ precess_test_link_libraries(TestMeshFaceHiding vtkPart TestDeps
 )
 vtk_module_autoinit(TARGETS TestMeshFaceHiding MODULES VTK::RenderingOpenGL2 VTK::InteractionStyle VTK::CommonColor VTK::RenderingCore VTK::RenderingUI VTK::FiltersGeometry VTK::FiltersExtraction)
 
+# TestPenetratingSelection（回归：穿透框选经过真实数据路径的命中与编号还原）
+precess_add_test(TestPenetratingSelection TestPenetratingSelection.cpp)
+precess_test_link_libraries(TestPenetratingSelection vtkPart TestDeps spdlog::spdlog
+    VTK::InteractionStyle VTK::CommonColor VTK::RenderingCore VTK::RenderingUI VTK::RenderingOpenGL2 VTK::FiltersGeometry
+)
+vtk_module_autoinit(TARGETS TestPenetratingSelection MODULES VTK::InteractionStyle VTK::CommonColor VTK::RenderingCore VTK::RenderingUI VTK::RenderingOpenGL2 VTK::FiltersGeometry)
+
+# TestFrustumPolyhedron（探针：VTK_POLYHEDRON 与六面体的视锥部分相交一致性）
+precess_add_test(TestFrustumPolyhedron TestFrustumPolyhedron.cpp)
+precess_test_link_libraries(TestFrustumPolyhedron vtkPart TestDeps
+    VTK::FiltersExtraction VTK::CommonDataModel
+)
+vtk_module_autoinit(TARGETS TestFrustumPolyhedron MODULES VTK::FiltersExtraction)
 # 范围参数与管线回归不创建窗口，纳入常规 CTest。
 precess_add_test(TestScalarRenderRange TestScalarRenderRange.cpp)
 precess_test_link_libraries(TestScalarRenderRange vtkPart TestDeps

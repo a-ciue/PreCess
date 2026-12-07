@@ -222,7 +222,7 @@ void EdgeSelectorHighlight::setupHighlightStyle(vtkActor& actor, vtkMapper& mapp
 
 void EdgeSelectorHighlight::selectArea(
     const std::unordered_map<vtkProp*, std::unordered_set<vtkIdType>>& hits,
-    int xmin, int ymin, int xmax, int ymax, SelectOp op)
+    int xmin, int ymin, int xmax, int ymax, SelectOp op, vtkPlanes* frustum)
 {
     // 与点选对齐：从 face/edge/solid 三个 actor 的命中 cell 派生边并合并端点对。
     // face CELLS 主路径健壮（面表面有 z 遮挡）；edge actor 补独立/物化边；solid 表面补体网格表面边。
@@ -270,10 +270,17 @@ void EdgeSelectorHighlight::selectArea(
                 double pp0[3], pp1[3];
                 poly->GetPoint(rp0, pp0);
                 poly->GetPoint(rp1, pp1);
-                // 线段与框相交即选中（端点落入或穿过矩形均算），无需框到端点
-                if (!area_pick::isScreenSegmentIntersectsBox(renderer_, target,
+                // 终判：穿透用三维线段-视锥求交（整条线段，含两端在框外中间穿框），
+                bool intersects;
+                if (frustum) {
+                    intersects = area_pick::isSegmentInFrustum(frustum,
+                        target->GetMatrix(), pp0[0], pp0[1], pp0[2], pp1[0], pp1[1], pp1[2]);
+                } else {
+                    intersects = area_pick::isScreenSegmentIntersectsBox(renderer_, target,
                         pp0[0], pp0[1], pp0[2], pp1[0], pp1[1], pp1[2],
-                        xmin, ymin, xmax, ymax))
+                        xmin, ymin, xmax, ymax);
+                }
+                if (!intersects)
                     continue;
                 vtkIdType p0 = rp0, p1 = rp1;
                 if (orig_pt_ids) {

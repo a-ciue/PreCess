@@ -179,37 +179,63 @@ void SolidSelectorHighlight::setupHighlightStyle(vtkActor& actor, vtkMapper& map
 
 void SolidSelectorHighlight::selectArea(
     const std::unordered_map<vtkProp*, std::unordered_set<vtkIdType>>& hits,
-    int /*xmin*/, int /*ymin*/, int /*xmax*/, int /*ymax*/, SelectOp op)
+    int /*xmin*/, int /*ymin*/, int /*xmax*/, int /*ymax*/, SelectOp op, vtkPlanes* /*frustum*/)
 {
-    // solid actor 的命中即体表面 render cell id（MeshSelectManager 一次多 actor 拾取、已清空后分发）
-    auto it = hits.find(&select_op_.getSolidActor());
-    if (it == hits.end())
-        return;
-    const auto& picked = it->second;
-
-    spdlog::debug("[SolidArea] picked.size()={}", picked.size());
-    if (picked.empty())
-        return;
-
-    // 反查 render cell id -> 原 solid id：solid_actor mapper 输入 poly data 上挂的
-    // vtkOriginalCellIds 跟着 solid_filter_(可能含 clip)透传，索引是 render cell 下标
-    auto* target = vtkActor::SafeDownCast(&select_op_.getSolidActor());
-    auto* mapper = vtkPolyDataMapper::SafeDownCast(target->GetMapper());
-    vtkPolyData* poly = mapper ? mapper->GetInput() : nullptr;
-    auto* orig_cell_ids = poly
-        ? vtkIdTypeArray::SafeDownCast(poly->GetCellData()->GetArray("vtkOriginalCellIds"))
-        : nullptr;
-    if (!orig_cell_ids)
-        return;
-
     // 反查 render cell id -> 原 solid id（去重），再按 op 做集合运算（见下方 switch）
     std::unordered_set<vtkIdType> to_add;
-    for (vtkIdType cid : picked) {
-        vtkIdType orig = orig_cell_ids->GetValue(cid);
-        if (orig >= 0)
-            to_add.insert(orig);
+
+    // 1) 体表面：solid actor 的命中即体表面 render cell id
+    auto it = hits.find(&select_op_.getSolidActor());
+    if (it != hits.end() && !it->second.empty()) {
+        const auto& picked = it->second;
+        spdlog::debug("[SolidArea] surface picked.size()={}", picked.size());
+
+        // 反查：solid_actor mapper 输入 poly data 上挂的 vtkOriginalCellIds 跟着
+        // solid_filter_(可能含 clip)透传，索引是 render cell 下标
+        auto* target = vtkActor::SafeDownCast(&select_op_.getSolidActor());
+        auto* mapper = vtkPolyDataMapper::SafeDownCast(target->GetMapper());
+        vtkPolyData* poly = mapper ? mapper->GetInput() : nullptr;
+        auto* orig_cell_ids = poly
+            ? vtkIdTypeArray::SafeDownCast(poly->GetCellData()->GetArray("vtkOriginalCellIds"))
+            : nullptr;
+        if (orig_cell_ids) {
+            for (vtkIdType cid : picked) {
+                vtkIdType orig = orig_cell_ids->GetValue(cid);
+                if (orig >= 0)
+                    to_add.insert(orig);
+            }
+        }
     }
-    // 按 op 对框内命中的体做集合运算：Append->并集；Remove->差集；Toggle->对称差。
+
+    applySolidSelection(to_add, op);
+}
+
+void SolidSelectorHighlight::selectPenetratingSolids(
+    vtkDataSet* clipped_vol, const std::unordered_set<vtkIdType>& cell_indices, SelectOp op)
+{
+    // 穿透选体：MeshAreaPick 返回的 cell_indices 是 clipped_vol 的输入 cell 下标，此处用该网格自带的 vtkOriginalCellIds 做第二层还原，得到原始 solid id。
+    spdlog::debug("[SolidPenetrating] cell_indices.size()={}", cell_indices.size());
+    auto* orig = clipped_vol ? vtkIdTypeArray::SafeDownCast(
+        clipped_vol->GetCellData()->GetArray("vtkOriginalCellIds")) : nullptr;
+    std::unordered_set<vtkIdType> to_add;
+    if (orig) {
+        for (vtkIdType c : cell_indices) {
+            if (c >= 0 && c < orig->GetNumberOfTuples()) {
+                const vtkIdType o = orig->GetValue(c);
+                if (o >= 0)
+                    to_add.insert(o);
+            }
+        }
+    }
+    applySolidSelection(to_add, op);
+}
+
+void SolidSelectorHighlight::applySolidSelection(
+    const std::unordered_set<vtkIdType>& to_add, SelectOp op)
+{
+    if (to_add.empty())
+        return;
+    // 按 op 对命中的体做集合运算：Append->并集；Remove->差集；Toggle->对称差。
     std::unordered_set<vtkIdType> cur;
     for (vtkIdType i = 0; i < selected_ids_->GetNumberOfValues(); ++i)
         cur.insert(selected_ids_->GetValue(i));
