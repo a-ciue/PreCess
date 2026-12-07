@@ -82,12 +82,63 @@ $(function() {
 函数</h2></td></tr>
 <tr class="memitem:a59c04552b33d1e1e211c894f48e535da" id="r_a59c04552b33d1e1e211c894f48e535da"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; vtkProp *, std::unordered_set&lt; vtkIdType &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a59c04552b33d1e1e211c894f48e535da">executeAreaPicks</a> (vtkRenderer *renderer, const std::vector&lt; vtkActor * &gt; &amp;target_actors, int xmin, int ymin, int xmax, int ymax, int field_association)</td></tr>
 <tr class="memdesc:a59c04552b33d1e1e211c894f48e535da"><td class="mdescLeft">&#160;</td><td class="mdescRight">在指定屏幕矩形内同时对多个 target actor 执行一次硬件拾取，按 actor(PROP) 分组返回  <br /></td></tr>
+<tr class="memitem:a05a56527365b9a6c22704666b4d8057e" id="r_a05a56527365b9a6c22704666b4d8057e"><td class="memItemLeft" align="right" valign="top">vtkSmartPointer&lt; vtkPlanes &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a05a56527365b9a6c22704666b4d8057e">buildSelectionFrustum</a> (vtkRenderer *renderer, int xmin, int ymin, int xmax, int ymax)</td></tr>
+<tr class="memdesc:a05a56527365b9a6c22704666b4d8057e"><td class="mdescLeft">&#160;</td><td class="mdescRight">构建屏幕矩形对应的世界空间视锥（6 面 vtkPlanes） 用 vtkRenderer 把矩形四角在近/远深度双精度反投影，按 VTK 视锥约定构造六个平面； 不使用 vtkAreaPicker 的单精度平面点路径，避免大坐标下侧面舍入重合。 返回的对象可复用于多个数据集的求交。  <br /></td></tr>
+<tr class="memitem:a7db65835ede3993b8b65aedbb1fdfdd6" id="r_a7db65835ede3993b8b65aedbb1fdfdd6"><td class="memItemLeft" align="right" valign="top">std::unordered_set&lt; vtkIdType &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7db65835ede3993b8b65aedbb1fdfdd6">penetratingPickCells</a> (vtkPlanes *world_frustum, vtkDataSet *data, vtkMatrix4x4 *local_to_world)</td></tr>
+<tr class="memdesc:a7db65835ede3993b8b65aedbb1fdfdd6"><td class="mdescLeft">&#160;</td><td class="mdescRight">用世界空间视锥对任意数据集做穿透求交，返回命中的**输入** cell id 集合 穿透 = 只判"投影是否落在矩形内"，不做深度遮挡判定，故被遮挡的内部单元一并命中。  <br /></td></tr>
+<tr class="memitem:a750c23d197400c1f173f8f52c1683df3" id="r_a750c23d197400c1f173f8f52c1683df3"><td class="memItemLeft" align="right" valign="top">std::unordered_set&lt; vtkIdType &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a750c23d197400c1f173f8f52c1683df3">penetratingPickPoints</a> (vtkPlanes *world_frustum, vtkPoints *points, const std::vector&lt; unsigned char &gt; &amp;selectable, vtkMatrix4x4 *local_to_world)</td></tr>
+<tr class="memdesc:a750c23d197400c1f173f8f52c1683df3"><td class="mdescLeft">&#160;</td><td class="mdescRight">穿透选点：遍历公共点表，按可选位图与视锥六面筛出命中的点下标。  <br /></td></tr>
+<tr class="memitem:a818896f1b5f3e67744a9c3345287fc2c" id="r_a818896f1b5f3e67744a9c3345287fc2c"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; vtkProp *, std::unordered_set&lt; vtkIdType &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a818896f1b5f3e67744a9c3345287fc2c">executePenetratingAreaPicks</a> (const std::vector&lt; vtkActor * &gt; &amp;target_actors, vtkPlanes *world_frustum)</td></tr>
+<tr class="memdesc:a818896f1b5f3e67744a9c3345287fc2c"><td class="mdescLeft">&#160;</td><td class="mdescRight">穿透框选：用预构建的世界空间视锥对每个 target actor 的 polydata 直接做 vtkExtractSelectedFrustum 几何求交。 与 executeAreaPicks（硬件拾取）的根本差别：硬件拾取走深度测试，每像素只留最前 一个 id，被遮挡的背面单元不产生命中；本函数只判"投影是否落在矩形内"，不做遮挡 判定，因此框内前层与背面单元一并命中（跨组件同样穿透）。 穿透与非穿透两条路径语义分离，由调用方用参数选择。  <br /></td></tr>
+<tr class="memitem:aba2034b5db974a05d6a8848a244dcd3d" id="r_aba2034b5db974a05d6a8848a244dcd3d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aba2034b5db974a05d6a8848a244dcd3d">isPointInFrustum</a> (vtkPlanes *world_frustum, vtkMatrix4x4 *local_to_world, double lx, double ly, double lz)</td></tr>
+<tr class="memdesc:aba2034b5db974a05d6a8848a244dcd3d"><td class="mdescLeft">&#160;</td><td class="mdescRight">判断一个数据空间点是否落在视锥内（六面全判，含近/远平面）。 用于穿透选点：逐点遍历组件公共点表，配合可选点位图决定该点是否命中。 VTK 隐式函数约定负值在内：点在视锥内当且仅当 vtkPlanes::EvaluateFunction &lt;= 0， 贴框线的点按实际浮点结果判定，不引入固定容差。  <br /></td></tr>
+<tr class="memitem:accc27d27af028753b0832f2601c1fa16" id="r_accc27d27af028753b0832f2601c1fa16"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#accc27d27af028753b0832f2601c1fa16">isSegmentInFrustum</a> (vtkPlanes *world_frustum, vtkMatrix4x4 *local_to_world, double lx0, double ly0, double lz0, double lx1, double ly1, double lz1)</td></tr>
+<tr class="memdesc:accc27d27af028753b0832f2601c1fa16"><td class="mdescLeft">&#160;</td><td class="mdescRight">三维线段是否与世界视锥相交（六平面 Liang-Barsky 剪裁）。 用于穿透选边的最终判定：两端点都变换到世界坐标后，对整条线段判交， 故"两端在框外但中间穿过"的线段也会命中，而整条位于近面之前的线段被排除。  <br /></td></tr>
 <tr class="memitem:a7df035eaa21f6bccef3ab356a7118c9d" id="r_a7df035eaa21f6bccef3ab356a7118c9d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7df035eaa21f6bccef3ab356a7118c9d">isWorldPointInScreenBox</a> (vtkRenderer *renderer, vtkActor *transform_actor, double lx, double ly, double lz, int xmin, int ymin, int xmax, int ymax)</td></tr>
 <tr class="memdesc:a7df035eaa21f6bccef3ab356a7118c9d"><td class="mdescLeft">&#160;</td><td class="mdescRight">数据空间 (lx,ly,lz) → world → display，测试屏幕投影是否落在框选矩形内。 用于 face CELLS 拾取后的二次过滤，避免"面只一角进框、所有点/边都高亮"。  <br /></td></tr>
 <tr class="memitem:af019d164d5f7518ada75874ea9006db6" id="r_af019d164d5f7518ada75874ea9006db6"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af019d164d5f7518ada75874ea9006db6">isScreenSegmentIntersectsBox</a> (vtkRenderer *renderer, vtkActor *transform_actor, double lx0, double ly0, double lz0, double lx1, double ly1, double lz1, int xmin, int ymin, int xmax, int ymax)</td></tr>
 <tr class="memdesc:af019d164d5f7518ada75874ea9006db6"><td class="mdescLeft">&#160;</td><td class="mdescRight">线段（world→display 投影后）是否与框选矩形相交。 任一端点在框内、或线段穿过矩形（含擦边）均视为相交（"与边相交即选中"语义）。  <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">函数说明</h2>
+<a id="a05a56527365b9a6c22704666b4d8057e" name="a05a56527365b9a6c22704666b4d8057e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a05a56527365b9a6c22704666b4d8057e">&#9670;&#160;</a></span>buildSelectionFrustum()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">vtkSmartPointer&lt; vtkPlanes &gt; area_pick::buildSelectionFrustum </td>
+          <td>(</td>
+          <td class="paramtype">vtkRenderer *</td>          <td class="paramname"><span class="paramname"><em>renderer</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>xmin</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>ymin</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>xmax</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>ymax</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>构建屏幕矩形对应的世界空间视锥（6 面 vtkPlanes） 用 vtkRenderer 把矩形四角在近/远深度双精度反投影，按 VTK 视锥约定构造六个平面； 不使用 vtkAreaPicker 的单精度平面点路径，避免大坐标下侧面舍入重合。 返回的对象可复用于多个数据集的求交。 </p>
+<dl class="section return"><dt>返回</dt><dd>视锥；renderer 为空或矩形退化时返回 nullptr </dd></dl>
+
+</div>
+</div>
 <a id="a59c04552b33d1e1e211c894f48e535da" name="a59c04552b33d1e1e211c894f48e535da"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a59c04552b33d1e1e211c894f48e535da">&#9670;&#160;</a></span>executeAreaPicks()</h2>
 
@@ -143,6 +194,84 @@ $(function() {
   </dd>
 </dl>
 <dl class="section return"><dt>返回</dt><dd>actor(PROP) -&gt; 命中单元 id 集合（render id，与对应 actor 的 cell/point id 空间一致） </dd></dl>
+
+</div>
+</div>
+<a id="a818896f1b5f3e67744a9c3345287fc2c" name="a818896f1b5f3e67744a9c3345287fc2c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a818896f1b5f3e67744a9c3345287fc2c">&#9670;&#160;</a></span>executePenetratingAreaPicks()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::unordered_map&lt; vtkProp *, std::unordered_set&lt; vtkIdType &gt; &gt; area_pick::executePenetratingAreaPicks </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; vtkActor * &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>target_actors</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">vtkPlanes *</td>          <td class="paramname"><span class="paramname"><em>world_frustum</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>穿透框选：用预构建的世界空间视锥对每个 target actor 的 polydata 直接做 vtkExtractSelectedFrustum 几何求交。 与 executeAreaPicks（硬件拾取）的根本差别：硬件拾取走深度测试，每像素只留最前 一个 id，被遮挡的背面单元不产生命中；本函数只判"投影是否落在矩形内"，不做遮挡 判定，因此框内前层与背面单元一并命中（跨组件同样穿透）。 穿透与非穿透两条路径语义分离，由调用方用参数选择。 </p>
+<dl class="params"><dt>参数</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">renderer</td><td>渲染器（用于屏幕→世界反投影） </td></tr>
+    <tr><td class="paramname">target_actors</td><td>参与拾取的 actor 列表（隐藏组件的 actor 由调用方排除） </td></tr>
+    <tr><td class="paramname">world_frustum</td><td>buildSelectionFrustum 预构建的世界视锥（一次拖框只构造一次，面/独立边/体数据共用；为空则直接返回空结果） </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>返回</dt><dd>actor(PROP) -&gt; 命中 cell id 集合（局部 cell id，与 executeAreaPicks 的 id 空间一致， 可直接喂给各 selector 的 selectArea） </dd></dl>
+
+</div>
+</div>
+<a id="aba2034b5db974a05d6a8848a244dcd3d" name="aba2034b5db974a05d6a8848a244dcd3d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aba2034b5db974a05d6a8848a244dcd3d">&#9670;&#160;</a></span>isPointInFrustum()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool area_pick::isPointInFrustum </td>
+          <td>(</td>
+          <td class="paramtype">vtkPlanes *</td>          <td class="paramname"><span class="paramname"><em>world_frustum</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">vtkMatrix4x4 *</td>          <td class="paramname"><span class="paramname"><em>local_to_world</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>lx</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>ly</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>lz</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>判断一个数据空间点是否落在视锥内（六面全判，含近/远平面）。 用于穿透选点：逐点遍历组件公共点表，配合可选点位图决定该点是否命中。 VTK 隐式函数约定负值在内：点在视锥内当且仅当 vtkPlanes::EvaluateFunction &lt;= 0， 贴框线的点按实际浮点结果判定，不引入固定容差。 </p>
+<dl class="params"><dt>参数</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">world_frustum</td><td>buildSelectionFrustum 得到的世界视锥 </td></tr>
+    <tr><td class="paramname">local_to_world</td><td>数据空间 → 世界的变换矩阵（点表用组件 actor 的矩阵；可为空表示相同） </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>返回</dt><dd>点是否位于视锥内（含边界） </dd></dl>
 
 </div>
 </div>
@@ -219,6 +348,66 @@ $(function() {
 
 </div>
 </div>
+<a id="accc27d27af028753b0832f2601c1fa16" name="accc27d27af028753b0832f2601c1fa16"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#accc27d27af028753b0832f2601c1fa16">&#9670;&#160;</a></span>isSegmentInFrustum()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool area_pick::isSegmentInFrustum </td>
+          <td>(</td>
+          <td class="paramtype">vtkPlanes *</td>          <td class="paramname"><span class="paramname"><em>world_frustum</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">vtkMatrix4x4 *</td>          <td class="paramname"><span class="paramname"><em>local_to_world</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>lx0</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>ly0</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>lz0</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>lx1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>ly1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>lz1</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>三维线段是否与世界视锥相交（六平面 Liang-Barsky 剪裁）。 用于穿透选边的最终判定：两端点都变换到世界坐标后，对整条线段判交， 故"两端在框外但中间穿过"的线段也会命中，而整条位于近面之前的线段被排除。 </p>
+<dl class="params"><dt>参数</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">world_frustum</td><td>世界视锥 </td></tr>
+    <tr><td class="paramname">local_to_world</td><td>线段数据空间 → 世界的变换矩阵（可为空表示相同） </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="a7df035eaa21f6bccef3ab356a7118c9d" name="a7df035eaa21f6bccef3ab356a7118c9d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7df035eaa21f6bccef3ab356a7118c9d">&#9670;&#160;</a></span>isWorldPointInScreenBox()</h2>
 
@@ -274,6 +463,86 @@ $(function() {
 </div><div class="memdoc">
 
 <p>数据空间 (lx,ly,lz) → world → display，测试屏幕投影是否落在框选矩形内。 用于 face CELLS 拾取后的二次过滤，避免"面只一角进框、所有点/边都高亮"。 </p>
+
+</div>
+</div>
+<a id="a7db65835ede3993b8b65aedbb1fdfdd6" name="a7db65835ede3993b8b65aedbb1fdfdd6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7db65835ede3993b8b65aedbb1fdfdd6">&#9670;&#160;</a></span>penetratingPickCells()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::unordered_set&lt; vtkIdType &gt; area_pick::penetratingPickCells </td>
+          <td>(</td>
+          <td class="paramtype">vtkPlanes *</td>          <td class="paramname"><span class="paramname"><em>world_frustum</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">vtkDataSet *</td>          <td class="paramname"><span class="paramname"><em>data</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">vtkMatrix4x4 *</td>          <td class="paramname"><span class="paramname"><em>local_to_world</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>用世界空间视锥对任意数据集做穿透求交，返回命中的**输入** cell id 集合 穿透 = 只判"投影是否落在矩形内"，不做深度遮挡判定，故被遮挡的内部单元一并命中。 </p>
+<dl class="params"><dt>参数</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">world_frustum</td><td>buildSelectionFrustum 得到的世界视锥（为空则直接返回空集） </td></tr>
+    <tr><td class="paramname">data</td><td>参与求交的数据集（可为 actor 的 polydata，也可为体网格等无 actor 的数据） </td></tr>
+    <tr><td class="paramname">local_to_world</td><td>数据集所在空间 → 世界的变换矩阵（可为空，表示两者相同） </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>返回</dt><dd>命中的输入 cell id 集合（已由输出的 vtkOriginalCellIds 还原） </dd></dl>
+
+</div>
+</div>
+<a id="a750c23d197400c1f173f8f52c1683df3" name="a750c23d197400c1f173f8f52c1683df3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a750c23d197400c1f173f8f52c1683df3">&#9670;&#160;</a></span>penetratingPickPoints()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::unordered_set&lt; vtkIdType &gt; area_pick::penetratingPickPoints </td>
+          <td>(</td>
+          <td class="paramtype">vtkPlanes *</td>          <td class="paramname"><span class="paramname"><em>world_frustum</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">vtkPoints *</td>          <td class="paramname"><span class="paramname"><em>points</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; unsigned char &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>selectable</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">vtkMatrix4x4 *</td>          <td class="paramname"><span class="paramname"><em>local_to_world</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>穿透选点：遍历公共点表，按可选位图与视锥六面筛出命中的点下标。 </p>
+<dl class="params"><dt>参数</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">world_frustum</td><td>世界视锥 </td></tr>
+    <tr><td class="paramname">points</td><td>组件公共点表（下标即组件原始点 id） </td></tr>
+    <tr><td class="paramname">selectable</td><td>可选点位图（按原始点下标索引，1 表示可选；长度须与点表一致） </td></tr>
+    <tr><td class="paramname">local_to_world</td><td>点表空间 → 世界的变换矩阵（可为空表示相同） </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>返回</dt><dd>命中点的下标集合（与 points 下标同空间）；位图长度不符时返回空集 </dd></dl>
 
 </div>
 </div>

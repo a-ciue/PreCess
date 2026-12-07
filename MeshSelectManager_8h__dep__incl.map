@@ -1,18 +1,20 @@
 <map id="app/render/MeshSelectManager.h" name="app/render/MeshSelectManager.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="182,5,420,33"/>
-<area shape="rect" id="Node000002" href="$MeshSelectManager_8cpp.html" title=" " alt="" coords="10,81,264,109"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="256,41,167,83,165,78,260,38"/>
-<area shape="rect" id="Node000003" href="$SelectManager_8cpp.html" title=" " alt="" coords="5,165,224,193"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="301,46,295,80,278,110,256,130,231,146,178,167,177,162,228,141,253,126,274,107,290,78,298,50"/>
-<area shape="rect" id="Node000004" href="$SelectManager_8h.html" title=" " alt="" coords="396,81,599,109"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="351,36,465,80,460,81,350,41"/>
-<area shape="poly" id="edge7_Node000004_Node000003" title=" " alt="" coords="421,115,176,167,175,162,420,110"/>
-<area shape="rect" id="Node000005" href="$InteractionService_8cpp.html" title="通用视口交互服务实现：拾取解析、标注绘制、事件路由" alt="" coords="248,165,488,193"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="466,117,390,167,388,162,461,118"/>
-<area shape="rect" id="Node000006" href="$QRenderWindow_8cpp.html" title=" " alt="" coords="512,165,741,193"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="531,115,608,165,603,164,530,120"/>
-<area shape="rect" id="Node000007" href="$QRenderWindowStyle_8cpp.html" title=" " alt="" coords="765,157,968,201"/>
-<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="571,110,771,156,766,156,571,115"/>
-<area shape="rect" id="Node000008" href="$TestInteractionService_8cpp.html" title="通用视口交互服务的独立测试：拾取转发、标注拉取、结果回调与生命周期" alt="" coords="992,157,1213,201"/>
-<area shape="poly" id="edge8_Node000004_Node000008" title=" " alt="" coords="614,107,980,154,995,159,990,158,979,159,614,112"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="309,5,547,33"/>
+<area shape="rect" id="Node000002" href="$MeshSelectManager_8cpp.html" title=" " alt="" coords="68,90,321,117"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="374,40,233,91,231,86,379,37"/>
+<area shape="rect" id="Node000003" href="$SelectManager_8cpp.html" title=" " alt="" coords="5,182,224,210"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="413,45,380,89,358,110,335,128,299,147,262,163,189,184,188,179,260,158,297,142,332,123,355,106,376,85,409,48"/>
+<area shape="rect" id="Node000004" href="$SelectManager_8h.html" title=" " alt="" coords="396,90,599,117"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="450,43,489,90,484,89,448,48"/>
+<area shape="rect" id="Node000009" href="$TestPenetratingSelection_8cpp.html" title=" " alt="" coords="623,81,848,126"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="492,35,657,80,651,81,492,40"/>
+<area shape="poly" id="edge7_Node000004_Node000003" title=" " alt="" coords="427,124,171,184,170,179,426,119"/>
+<area shape="rect" id="Node000005" href="$InteractionService_8cpp.html" title="通用视口交互服务实现：拾取解析、标注绘制、事件路由" alt="" coords="248,182,488,210"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="469,125,388,184,386,179,464,127"/>
+<area shape="rect" id="Node000006" href="$QRenderWindow_8cpp.html" title=" " alt="" coords="512,182,741,210"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="529,124,610,182,605,181,527,129"/>
+<area shape="rect" id="Node000007" href="$QRenderWindowStyle_8cpp.html" title=" " alt="" coords="765,174,968,218"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="566,119,780,173,775,173,565,124"/>
+<area shape="rect" id="Node000008" href="$TestInteractionService_8cpp.html" title="通用视口交互服务的独立测试：拾取转发、标注拉取、结果回调与生命周期" alt="" coords="992,174,1213,218"/>
+<area shape="poly" id="edge8_Node000004_Node000008" title=" " alt="" coords="580,118,612,123,796,147,980,171,995,176,990,175,979,176,795,153,611,128,580,123"/>
 </map>

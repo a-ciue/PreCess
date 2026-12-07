@@ -1,0 +1,380 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.14.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>PreCess: app/render/test/TestPenetratingSelection.cpp 文件参考</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="ZenithGrid.ico"/></td>
+  <td id="projectalign">
+   <div id="projectname">PreCess
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 制作者 Doxygen 1.14.0 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+$(function() { codefold.init(); });
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+$(function() {
+  initMenu('',true,false,'search.php','搜索',false);
+  $(function() { init_search(); });
+});
+</script>
+<div id="main-nav"></div>
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">载入中...</div>
+<div class="SRStatus" id="Searching">搜索中...</div>
+<div class="SRStatus" id="NoMatches">未找到</div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="nav-path" class="navpath">
+  <ul>
+<li class="navelem"><a href="dir_d422163b96683743ed3963d4aac17747.html">app</a></li><li class="navelem"><a href="dir_364370753f3c0e27b80c476caf69e0e2.html">render</a></li><li class="navelem"><a href="dir_ea7bf32d4afef5a01f2beaa3de806056.html">test</a></li>  </ul>
+</div>
+</div><!-- top -->
+<div id="doc-content">
+<div class="header">
+  <div class="summary">
+<a href="#func-members">函数</a>  </div>
+  <div class="headertitle"><div class="title">TestPenetratingSelection.cpp 文件参考</div></div>
+</div><!--header-->
+<div class="contents">
+<div class="textblock"><code>#include &quot;<a class="el" href="MakeMeshDataVtk_8h_source.html">MakeMeshDataVtk.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="MeshActorManager_8h_source.html">MeshActorManager.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="MeshActorManagerSelectOp_8h_source.html">MeshActorManagerSelectOp.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="MeshAreaPick_8h_source.html">MeshAreaPick.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="MeshPipelineData_8h_source.html">MeshPipelineData.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="MeshSelectManager_8h_source.html">MeshSelectManager.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="Selection_8h_source.html">Selection.h</a>&quot;</code><br />
+<code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
+<code>#include &lt;vtkActor.h&gt;</code><br />
+<code>#include &lt;vtkCamera.h&gt;</code><br />
+<code>#include &lt;vtkCellData.h&gt;</code><br />
+<code>#include &lt;vtkIdTypeArray.h&gt;</code><br />
+<code>#include &lt;vtkPlane.h&gt;</code><br />
+<code>#include &lt;vtkRenderWindow.h&gt;</code><br />
+<code>#include &lt;vtkRenderer.h&gt;</code><br />
+<code>#include &lt;vtkUnstructuredGrid.h&gt;</code><br />
+</div><div class="textblock"><div class="dynheader">
+TestPenetratingSelection.cpp 的引用(Include)关系图:</div>
+<div class="dyncontent">
+<div class="center"><img src="TestPenetratingSelection_8cpp__incl.png" border="0" usemap="#aapp_2render_2test_2TestPenetratingSelection_8cpp" loading="lazy" alt=""/></div>
+<map name="aapp_2render_2test_2TestPenetratingSelection_8cpp" id="aapp_2render_2test_2TestPenetratingSelection_8cpp">
+<area shape="rect" title=" " alt="" coords="2842,5,3067,50"/>
+<area shape="rect" href="MakeMeshDataVtk_8h.html" title=" " alt="" coords="1716,98,1872,126"/>
+<area shape="poly" title=" " alt="" coords="2839,37,1888,107,1888,101,2844,36"/>
+<area shape="rect" href="MeshPipelineData_8h.html" title="GUI 线程持有的网格基础数据、面隐藏及裁剪管线。" alt="" coords="473,258,625,286"/>
+<area shape="poly" title=" " alt="" coords="2838,32,2293,49,1537,77,1170,97,855,120,729,132,629,146,560,161,539,168,527,175,519,190,519,208,534,245,529,244,514,209,514,189,523,172,536,163,558,156,628,141,728,127,855,114,1169,91,1537,72,2293,44,2844,31"/>
+<area shape="rect" title=" " alt="" coords="5,258,93,286"/>
+<area shape="poly" title=" " alt="" coords="2839,29,2388,33,1751,41,1419,49,1108,62,841,79,639,101,481,133,328,175,194,219,98,254,95,250,193,214,326,170,480,128,638,95,840,73,1108,56,1419,44,1750,36,2388,27,2844,28"/>
+<area shape="rect" title=" " alt="" coords="116,258,246,286"/>
+<area shape="poly" title=" " alt="" coords="2839,29,2411,34,1814,42,1504,51,1213,63,964,80,775,101,616,133,462,176,327,219,230,254,227,250,326,214,460,171,615,128,774,95,963,74,1213,58,1504,46,1814,37,2411,28,2844,29"/>
+<area shape="rect" href="MeshActorManager_8h.html" title=" " alt="" coords="2343,98,2502,126"/>
+<area shape="poly" title=" " alt="" coords="2844,46,2517,99,2516,93,2839,47"/>
+<area shape="rect" href="MeshActorManagerSelectOp_8h.html" title=" " alt="" coords="2436,174,2654,201"/>
+<area shape="poly" title=" " alt="" coords="2892,50,2757,100,2589,170,2588,164,2755,96,2887,51"/>
+<area shape="rect" href="MeshAreaPick_8h.html" title="网格框选的拾取与隔离工具" alt="" coords="3896,174,4021,201"/>
+<area shape="poly" title=" " alt="" coords="2967,48,2998,89,3018,108,3041,123,3075,137,3117,148,3215,162,3329,169,3452,170,3692,167,3795,167,3877,171,3883,174,3878,174,3877,176,3795,172,3692,172,3452,176,3329,174,3215,167,3116,153,3074,142,3038,128,3014,112,2994,92,2965,53"/>
+<area shape="rect" href="MeshSelectManager_8h.html" title=" " alt="" coords="2812,98,2976,126"/>
+<area shape="poly" title=" " alt="" coords="2941,49,2914,88,2911,83,2936,52"/>
+<area shape="rect" href="Selection_8h.html" title=" " alt="" coords="2817,258,2910,286"/>
+<area shape="poly" title=" " alt="" coords="2864,50,2828,72,2802,99,2794,117,2792,136,2794,156,2800,176,2820,213,2844,247,2839,245,2816,216,2795,178,2789,157,2786,136,2789,116,2797,97,2825,68,2859,51"/>
+<area shape="rect" title=" " alt="" coords="3052,98,3270,126"/>
+<area shape="poly" title=" " alt="" coords="3010,48,3117,92,3111,92,3009,53"/>
+<area shape="rect" title=" " alt="" coords="3294,98,3399,126"/>
+<area shape="poly" title=" " alt="" coords="3059,48,3281,96,3276,96,3058,53"/>
+<area shape="rect" title=" " alt="" coords="3423,98,3534,126"/>
+<area shape="poly" title=" " alt="" coords="3067,42,3410,97,3405,97,3067,48"/>
+<area shape="rect" title=" " alt="" coords="3557,98,3648,126"/>
+<area shape="poly" title=" " alt="" coords="3067,36,3284,59,3544,98,3539,98,3283,64,3067,42"/>
+<area shape="rect" title=" " alt="" coords="3672,98,3823,126"/>
+<area shape="poly" title=" " alt="" coords="3067,36,3332,60,3659,98,3654,98,3332,66,3068,41"/>
+<area shape="rect" title=" " alt="" coords="3848,98,3960,126"/>
+<area shape="poly" title=" " alt="" coords="3067,31,3406,53,3617,71,3835,98,3829,98,3616,76,3406,58,3067,37"/>
+<area shape="rect" title=" " alt="" coords="3984,98,4149,126"/>
+<area shape="poly" title=" " alt="" coords="3067,32,3462,54,3712,73,3971,98,3966,98,3712,78,3461,60,3067,37"/>
+<area shape="rect" href="MeshActor_8h.html" title=" " alt="" coords="1094,174,1196,201"/>
+<area shape="poly" title=" " alt="" coords="1713,123,1212,181,1211,176,1719,121"/>
+<area shape="rect" title=" " alt="" coords="2748,435,2811,462"/>
+<area shape="poly" title=" " alt="" coords="1808,123,1851,161,1909,199,1981,229,2079,263,2319,332,2560,393,2736,437,2731,436,2559,398,2318,337,2078,268,1979,234,1906,204,1848,165,1806,128"/>
+<area shape="rect" href="MeshData_8h.html" title=" " alt="" coords="1745,174,1844,201"/>
+<area shape="poly" title=" " alt="" coords="1796,124,1796,160,1792,156,1793,128"/>
+<area shape="rect" title=" " alt="" coords="537,174,633,201"/>
+<area shape="poly" title=" " alt="" coords="1713,114,1527,120,1263,129,960,147,652,176,649,177,648,172,651,171,959,142,1263,124,1527,115,1718,113"/>
+<area shape="rect" href="Core_8h.html" title=" " alt="" coords="1759,350,1822,378"/>
+<area shape="poly" title=" " alt="" coords="1091,192,858,215,747,231,709,241,689,251,683,262,680,272,683,282,689,292,827,304,1140,324,1746,360,1741,361,1140,329,827,310,686,296,678,284,675,272,678,260,686,247,707,236,746,226,858,209,1097,191"/>
+<area shape="poly" title=" " alt="" coords="1196,186,1340,189,1546,198,1786,216,1909,229,2029,247,2238,289,2440,340,2613,391,2736,432,2731,431,2612,396,2439,345,2237,294,2029,252,1908,235,1786,221,1546,203,1340,194,1196,192"/>
+<area shape="poly" title=" " alt="" coords="1091,194,896,217,644,252,619,257,618,251,643,247,896,211,1096,193"/>
+<area shape="rect" href="AttributeCommon_8h.html" title="属性渲染模式和统一的标量属性查找规则。" alt="" coords="207,342,387,387"/>
+<area shape="poly" title=" " alt="" coords="1091,190,950,196,762,206,578,224,503,236,447,252,413,268,382,289,329,334,326,329,378,285,411,264,445,247,502,231,577,218,762,201,950,191,1097,189"/>
+<area shape="rect" title=" " alt="" coords="2094,350,2169,378"/>
+<area shape="poly" title=" " alt="" coords="1196,191,1388,212,1632,247,1884,299,2082,350,2077,349,1883,304,1631,252,1388,217,1196,196"/>
+<area shape="rect" title=" " alt="" coords="3240,350,3378,378"/>
+<area shape="poly" title=" " alt="" coords="1196,187,2339,214,2972,232,3177,240,3259,247,3279,265,3293,288,3307,337,3303,334,3288,290,3275,269,3257,252,3176,245,2972,237,2339,219,1196,193"/>
+<area shape="rect" href="IAttributeRenderStrategy_8h.html" title=" " alt="" coords="512,342,695,387"/>
+<area shape="poly" title=" " alt="" coords="1091,190,937,196,737,206,640,213,557,223,495,236,475,243,463,251,456,261,455,271,463,293,483,315,510,335,505,334,480,319,459,295,449,271,451,259,459,247,472,239,493,231,556,218,640,208,737,200,937,191,1097,189"/>
+<area shape="rect" title=" " alt="" coords="2619,258,2743,286"/>
+<area shape="poly" title=" " alt="" coords="1196,188,1857,209,2261,226,2557,247,2606,256,2601,256,2557,252,2260,231,1857,214,1196,193"/>
+<area shape="poly" title=" " alt="" coords="1091,190,889,197,603,208,314,226,194,238,104,252,94,254,91,250,103,247,194,232,314,220,602,203,889,192,1096,189"/>
+<area shape="rect" title=" " alt="" coords="1388,258,1619,286"/>
+<area shape="poly" title=" " alt="" coords="1196,198,1434,254,1429,254,1196,203"/>
+<area shape="poly" title=" " alt="" coords="1091,190,951,195,746,204,507,222,265,252,243,256,241,251,265,247,507,217,746,199,951,190,1097,189"/>
+<area shape="rect" title=" " alt="" coords="700,249,907,294"/>
+<area shape="poly" title=" " alt="" coords="1091,202,910,248,909,243,1096,200"/>
+<area shape="rect" title=" " alt="" coords="931,258,1074,286"/>
+<area shape="poly" title=" " alt="" coords="1125,201,1039,252,1037,247,1120,203"/>
+<area shape="rect" title=" " alt="" coords="1098,258,1192,286"/>
+<area shape="poly" title=" " alt="" coords="1147,200,1147,244,1143,241,1143,204"/>
+<area shape="rect" title=" " alt="" coords="1216,258,1364,286"/>
+<area shape="poly" title=" " alt="" coords="1169,199,1257,250,1251,250,1168,205"/>
+<area shape="rect" title=" " alt="" coords="1629,435,1685,462"/>
+<area shape="poly" title=" " alt="" coords="1771,378,1692,429,1691,424,1766,379"/>
+<area shape="rect" title=" " alt="" coords="1746,435,1835,462"/>
+<area shape="poly" title=" " alt="" coords="1792,377,1792,421,1788,417,1788,381"/>
+<area shape="rect" title=" " alt="" coords="936,435,986,462"/>
+<area shape="poly" title=" " alt="" coords="1761,369,1002,446,1001,441,1756,369"/>
+<area shape="rect" title=" " alt="" coords="1939,435,2015,462"/>
+<area shape="poly" title=" " alt="" coords="1821,376,1936,428,1930,428,1820,381"/>
+<area shape="rect" title=" " alt="" coords="445,435,504,462"/>
+<area shape="poly" title=" " alt="" coords="1759,370,519,447,519,442,1758,365"/>
+<area shape="poly" title=" " alt="" coords="1822,366,2736,443,2731,443,1822,371"/>
+<area shape="poly" title=" " alt="" coords="601,283,644,291,834,307,1159,327,1746,360,1741,361,1159,332,833,312,643,297,601,289"/>
+<area shape="poly" title=" " alt="" coords="625,283,672,291,965,339,1229,384,1617,441,1611,441,1229,389,965,345,671,297,625,289"/>
+<area shape="poly" title=" " alt="" coords="605,283,644,291,710,298,796,303,879,315,913,325,937,340,951,358,959,378,964,421,960,418,954,380,946,360,934,344,911,330,878,320,796,309,710,303,643,297,605,289"/>
+<area shape="poly" title=" " alt="" coords="621,283,672,291,797,306,894,314,991,323,1116,339,1229,362,1341,384,1483,402,1594,412,1848,432,1927,442,1921,442,1847,437,1594,418,1483,408,1341,389,1228,367,1115,345,991,328,894,320,796,312,671,297,621,289"/>
+<area shape="poly" title=" " alt="" coords="540,284,520,312,502,343,489,383,480,421,476,417,483,381,497,341,516,309,535,287"/>
+<area shape="poly" title=" " alt="" coords="619,283,672,291,833,309,959,319,1248,339,1497,363,1747,384,2328,421,2736,445,2730,445,2327,426,1746,389,1497,368,1247,345,959,325,833,315,671,297,620,289"/>
+<area shape="poly" title=" " alt="" coords="515,285,372,339,371,334,510,287"/>
+<area shape="rect" title=" " alt="" coords="771,350,836,378"/>
+<area shape="poly" title=" " alt="" coords="590,283,753,339,761,345,755,344,751,345,589,289"/>
+<area shape="poly" title=" " alt="" coords="625,283,688,291,862,306,1010,315,1260,323,1512,327,1834,339,2082,359,2076,359,1834,345,1512,332,1260,328,1009,321,862,312,687,297,625,289"/>
+<area shape="rect" title=" " alt="" coords="860,350,923,378"/>
+<area shape="poly" title=" " alt="" coords="608,283,850,339,856,344,851,343,848,345,607,289"/>
+<area shape="poly" title=" " alt="" coords="624,283,688,291,853,300,1133,310,1895,331,3227,361,3222,362,1895,336,1133,316,853,306,687,297,624,289"/>
+<area shape="rect" title=" " alt="" coords="3740,350,3824,378"/>
+<area shape="poly" title=" " alt="" coords="624,283,688,291,951,307,1278,317,2038,326,2799,330,3126,333,3390,339,3728,359,3722,359,3390,345,3126,339,2799,335,2038,332,1278,322,951,312,687,297,624,289"/>
+<area shape="poly" title=" " alt="" coords="345,385,435,428,429,428,343,390"/>
+<area shape="poly" title=" " alt="" coords="696,384,923,438,918,438,695,389"/>
+<area shape="poly" title=" " alt="" coords="572,387,509,429,507,424,567,388"/>
+<area shape="poly" title=" " alt="" coords="1796,200,1793,337,1789,333,1792,204"/>
+<area shape="poly" title=" " alt="" coords="1790,201,1673,423,1669,419,1785,203"/>
+<area shape="poly" title=" " alt="" coords="1805,200,1962,423,1957,421,1802,204"/>
+<area shape="poly" title=" " alt="" coords="1742,191,1021,216,637,234,513,243,462,252,450,269,443,290,440,313,441,336,450,382,464,422,459,420,445,383,435,337,434,313,437,289,445,267,460,247,512,238,637,228,1021,211,1747,189"/>
+<area shape="poly" title=" " alt="" coords="1813,199,1880,247,1908,271,1937,292,2010,324,2082,350,2077,349,2009,329,1934,296,1904,275,1877,251,1812,204"/>
+<area shape="poly" title=" " alt="" coords="1844,192,1908,199,2090,212,2233,220,2375,228,2557,247,2606,256,2601,256,2557,252,2375,234,2233,225,2090,218,1907,204,1845,197"/>
+<area shape="rect" title=" " alt="" coords="3478,258,3593,286"/>
+<area shape="poly" title=" " alt="" coords="1844,193,1908,199,2060,205,2249,209,2688,211,2914,213,3127,219,3316,230,3467,247,3487,253,3482,253,3466,252,3315,235,3127,224,2914,219,2688,216,2249,214,2060,211,1907,204,1845,198"/>
+<area shape="poly" title=" " alt="" coords="2341,119,1211,185,1211,180,2345,116"/>
+<area shape="poly" title=" " alt="" coords="2340,114,2181,121,1989,131,1822,149,1765,161,1746,168,1735,176,1723,194,1719,214,1720,235,1726,258,1747,301,1772,339,1767,337,1743,304,1721,260,1715,236,1714,213,1719,192,1731,172,1743,163,1763,156,1821,144,1988,126,2180,116,2346,114"/>
+<area shape="poly" title=" " alt="" coords="2340,116,1906,134,1291,163,990,181,732,202,546,226,490,239,463,251,456,261,454,271,456,282,463,292,489,317,516,328,544,332,573,329,637,323,672,327,709,340,725,351,735,363,745,375,761,384,836,405,938,421,1058,432,1187,439,1436,445,1616,448,1611,448,1436,451,1186,445,1057,437,937,426,835,410,759,389,742,379,731,367,722,355,706,344,671,332,637,329,573,335,544,337,515,334,486,321,459,296,451,284,449,272,451,259,459,247,488,234,545,221,731,197,989,176,1291,157,1906,129,2345,115"/>
+<area shape="poly" title=" " alt="" coords="2502,115,2548,121,2597,132,2647,148,2693,171,2716,187,2733,203,2757,248,2771,293,2780,340,2783,421,2779,417,2774,341,2766,295,2752,250,2728,207,2713,192,2690,176,2645,153,2596,137,2547,126,2502,120"/>
+<area shape="poly" title=" " alt="" coords="2502,115,2786,133,3162,163,3346,182,3508,202,3631,224,3674,235,3702,247,3726,266,3746,289,3773,337,3769,335,3741,292,3722,270,3700,252,3673,240,3630,229,3507,207,3346,187,3162,168,2786,139,2502,120"/>
+<area shape="poly" title=" " alt="" coords="2502,121,2600,140,2641,155,2668,172,2679,188,2685,206,2687,244,2682,240,2679,207,2674,190,2664,176,2639,159,2599,146,2502,126"/>
+<area shape="poly" title=" " alt="" coords="2445,124,2513,166,2508,165,2444,129"/>
+<area shape="rect" href="TopologyDiagnosticCategory_8h.html" title="定义拓扑诊断可视化类别" alt="" coords="1919,174,2136,201"/>
+<area shape="poly" title=" " alt="" coords="2354,126,2114,173,2113,168,2349,127"/>
+<area shape="rect" title=" " alt="" coords="2161,174,2310,201"/>
+<area shape="poly" title=" " alt="" coords="2392,126,2283,170,2282,165,2386,127"/>
+<area shape="poly" title=" " alt="" coords="2477,202,2247,252,2074,297,1838,354,1837,349,2072,291,2246,247,2472,202"/>
+<area shape="poly" title=" " alt="" coords="2505,201,2447,225,2386,252,2328,288,2285,321,2242,355,2182,389,2104,419,2031,439,2030,433,2102,414,2180,384,2239,350,2282,317,2325,283,2384,247,2445,220,2500,203"/>
+<area shape="poly" title=" " alt="" coords="2552,200,2576,243,2610,292,2645,331,2683,367,2752,426,2747,424,2680,371,2641,335,2606,296,2572,246,2550,204"/>
+<area shape="poly" title=" " alt="" coords="2491,202,2418,225,2341,252,2245,299,2166,344,2164,339,2242,294,2339,247,2416,219,2486,202"/>
+<area shape="poly" title=" " alt="" coords="2567,199,2649,250,2644,249,2566,205"/>
+<area shape="rect" href="MeshActorSelectOp_8h.html" title=" " alt="" coords="3086,258,3246,286"/>
+<area shape="poly" title=" " alt="" coords="2645,199,3073,258,3068,258,2645,205"/>
+<area shape="rect" title=" " alt="" coords="2396,258,2438,286"/>
+<area shape="poly" title=" " alt="" coords="2527,201,2451,252,2449,247,2522,203"/>
+<area shape="rect" title=" " alt="" coords="2462,258,2545,286"/>
+<area shape="poly" title=" " alt="" coords="2541,200,2518,246,2515,242,2536,203"/>
+<area shape="poly" title=" " alt="" coords="3120,286,2911,345,2830,369,2748,389,2541,418,2337,436,2159,445,2031,449,2031,444,2159,440,2337,430,2541,413,2747,384,2829,364,2910,339,3115,287"/>
+<area shape="poly" title=" " alt="" coords="3140,286,2823,431,2822,425,3135,287"/>
+<area shape="poly" title=" " alt="" coords="3089,285,3017,297,2774,320,2534,340,2185,363,2184,357,2534,334,2773,315,3017,291,3083,285"/>
+<area shape="poly" title=" " alt="" coords="3187,283,3278,342,3273,341,3186,288"/>
+<area shape="rect" title=" " alt="" coords="1948,258,2017,286"/>
+<area shape="poly" title=" " alt="" coords="2023,200,1998,246,1995,242,2018,203"/>
+<area shape="poly" title=" " alt="" coords="4016,199,4054,218,4071,231,4085,248,4093,272,4085,295,4059,326,4034,348,4007,362,3978,370,3914,378,3837,389,3745,404,3621,416,3324,434,3032,444,2826,449,2826,444,3031,439,3324,428,3621,411,3744,398,3837,384,3914,373,3977,365,4005,357,4031,343,4056,323,4080,293,4088,272,4080,251,4067,235,4051,222,4015,205"/>
+<area shape="poly" title=" " alt="" coords="3941,201,3859,250,3806,275,3751,297,3657,322,3561,340,3394,360,3393,355,3560,335,3656,317,3750,291,3804,270,3857,245,3935,203"/>
+<area shape="poly" title=" " alt="" coords="3956,200,3938,247,3923,272,3904,296,3869,324,3830,346,3829,341,3866,320,3900,292,3918,269,3933,244,3952,203"/>
+<area shape="poly" title=" " alt="" coords="3893,190,3710,196,3441,206,3126,224,2805,252,2759,258,2758,253,2805,247,3126,218,3440,201,3710,191,3898,189"/>
+<area shape="poly" title=" " alt="" coords="3898,201,3609,259,3608,254,3892,201"/>
+<area shape="rect" title=" " alt="" coords="3972,258,4070,286"/>
+<area shape="poly" title=" " alt="" coords="3970,200,4004,247,3999,244,3967,204"/>
+<area shape="poly" title=" " alt="" coords="2809,115,2722,122,2613,132,2496,149,2381,176,2352,189,2323,204,2257,220,2203,224,2150,230,2121,238,2088,252,2071,262,2059,273,2048,285,2030,296,1981,318,1929,335,1838,357,1837,352,1928,330,1979,313,2028,292,2044,281,2056,269,2067,258,2085,247,2119,233,2149,225,2202,219,2256,214,2321,199,2350,185,2379,171,2495,144,2612,127,2721,117,2814,114"/>
+<area shape="poly" title=" " alt="" coords="2809,116,2730,123,2632,134,2528,151,2426,176,2398,189,2371,204,2309,227,2247,252,2162,292,2127,313,2084,344,2037,385,1999,425,1997,420,2034,381,2081,340,2124,309,2160,288,2245,247,2307,222,2369,199,2396,184,2424,171,2527,146,2631,128,2729,118,2814,115"/>
+<area shape="poly" title=" " alt="" coords="2977,118,3040,123,3540,133,3851,145,3966,156,4007,163,4034,171,4074,194,4104,221,4113,238,4117,256,4116,275,4107,295,4078,336,4045,360,4006,374,3956,389,3885,401,3762,412,3427,430,2827,449,2827,443,3427,425,3762,407,3884,396,3955,384,4004,369,4043,355,4074,332,4103,293,4110,274,4112,256,4108,240,4100,225,4071,198,4032,176,4006,168,3966,161,3851,150,3540,138,3040,128,2977,123"/>
+<area shape="poly" title=" " alt="" coords="2977,120,3145,143,3344,174,3516,210,3575,229,3607,248,3621,275,3620,287,3616,298,3595,317,3564,331,3525,343,3481,351,3394,361,3393,356,3480,346,3524,338,3562,326,3592,312,3611,295,3615,286,3616,276,3603,251,3573,233,3515,215,3343,179,3145,148,2977,126"/>
+<area shape="poly" title=" " alt="" coords="2977,120,2999,123,3080,129,3183,132,3424,140,3544,152,3653,172,3701,185,3742,202,3777,223,3803,248,3813,269,3814,293,3808,317,3799,339,3796,334,3803,315,3808,292,3808,270,3799,251,3773,227,3740,207,3699,190,3652,177,3544,157,3424,146,3183,137,3079,134,2998,128,2977,126"/>
+<area shape="poly" title=" " alt="" coords="2879,125,2712,251,2710,246,2874,127"/>
+<area shape="poly" title=" " alt="" coords="2894,124,2871,244,2867,241,2890,128"/>
+<area shape="rect" href="SelectorHighlight_8h.html" title=" " alt="" coords="3035,174,3180,201"/>
+<area shape="poly" title=" " alt="" coords="2933,124,3058,168,3052,168,2932,129"/>
+<area shape="poly" title=" " alt="" coords="2819,283,2755,297,2566,318,2419,327,2272,334,2083,345,1838,362,1837,357,2082,339,2271,328,2419,322,2566,312,2754,291,2814,284"/>
+<area shape="poly" title=" " alt="" coords="2860,285,2794,423,2791,418,2855,287"/>
+<area shape="poly" title=" " alt="" coords="3069,201,3018,224,2968,251,2955,263,2947,275,2939,286,2923,296,2866,310,2768,320,2505,333,2082,345,1838,362,1837,357,2082,339,2505,328,2768,314,2865,304,2921,292,2935,282,2943,272,2951,260,2965,247,3016,219,3063,202"/>
+<area shape="poly" title=" " alt="" coords="3103,201,3071,250,3046,276,3017,296,2960,313,2864,328,2602,355,2181,389,1958,411,1735,437,1700,442,1700,437,1734,432,1957,406,2181,384,2602,350,2863,323,2959,307,3015,292,3043,272,3066,247,3098,203"/>
+<area shape="poly" title=" " alt="" coords="3181,190,3299,197,3432,209,3546,226,3585,236,3607,247,3615,259,3617,271,3607,295,3585,319,3555,341,3516,359,3470,376,3364,402,3244,422,3121,435,3004,443,2826,449,2826,444,3004,438,3121,429,3243,416,3363,397,3469,371,3514,354,3552,336,3582,315,3603,293,3611,271,3610,261,3603,251,3583,241,3545,231,3431,215,3298,203,3181,195"/>
+<area shape="poly" title=" " alt="" coords="3094,201,3023,258,2967,296,2898,315,2806,330,2582,350,2354,361,2185,365,2184,360,2354,356,2581,345,2806,325,2897,310,2965,292,3020,254,3089,203"/>
+<area shape="poly" title=" " alt="" coords="3181,189,3214,196,3248,207,3279,224,3304,248,3315,269,3320,292,3317,337,3314,333,3315,292,3310,270,3300,251,3276,228,3246,211,3213,201,3181,195"/>
+<area shape="poly" title=" " alt="" coords="3181,189,3296,196,3432,207,3559,223,3611,234,3650,247,3684,266,3716,289,3764,339,3759,338,3712,293,3681,270,3648,252,3610,239,3559,229,3431,212,3296,201,3181,194"/>
+<area shape="poly" title=" " alt="" coords="3042,202,2758,258,2758,253,3036,202"/>
+<area shape="poly" title=" " alt="" coords="3181,196,3315,216,3467,247,3484,253,3478,253,3466,252,3314,222,3181,201"/>
+<area shape="poly" title=" " alt="" coords="3118,200,3151,247,3146,244,3116,204"/>
+<area shape="poly" title=" " alt="" coords="3071,201,2917,255,2916,250,3066,202"/>
+<area shape="rect" title=" " alt="" coords="3372,258,3454,286"/>
+<area shape="poly" title=" " alt="" coords="3168,199,3354,247,3366,253,3361,252,3352,252,3167,205"/>
+</map>
+</div>
+</div><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+函数</h2></td></tr>
+<tr class="memitem:a949606af46c385d51a377d72361b52b3" id="r_a949606af46c385d51a377d72361b52b3"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a949606af46c385d51a377d72361b52b3">TEST_CASE</a> (&quot;Published solid has isolated vtkPoints wrapper but shares coordinate array&quot;)</td></tr>
+<tr class="memitem:abdb5a510bb8dcee0e8999e1d0c265143" id="r_abdb5a510bb8dcee0e8999e1d0c265143"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abdb5a510bb8dcee0e8999e1d0c265143">TEST_CASE</a> (&quot;Penetrating selection: solid interior via real path&quot;)</td></tr>
+<tr class="memitem:a938cc54428d9ab866cf6056f5b5b9005" id="r_a938cc54428d9ab866cf6056f5b5b9005"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a938cc54428d9ab866cf6056f5b5b9005">TEST_CASE</a> (&quot;Penetrating selection: append idempotent, empty box preserves, remove clears&quot;)</td></tr>
+<tr class="memitem:a045935828f61b0079a9e03831ef5c25d" id="r_a045935828f61b0079a9e03831ef5c25d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a045935828f61b0079a9e03831ef5c25d">TEST_CASE</a> (&quot;Penetrating selection: face corner and edge segment crossing&quot;)</td></tr>
+<tr class="memitem:a3017f1ea6052f9dfd280dda9e66589c1" id="r_a3017f1ea6052f9dfd280dda9e66589c1"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3017f1ea6052f9dfd280dda9e66589c1">TEST_CASE</a> (&quot;Penetrating selection: original solid <a class="el" href="TestComponentModel_8cpp.html#a39f48d78b28941e045e423f59f774459">id</a> preserved through snapshot&quot;)</td></tr>
+</table>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">函数说明</h2>
+<a id="a938cc54428d9ab866cf6056f5b5b9005" name="a938cc54428d9ab866cf6056f5b5b9005"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a938cc54428d9ab866cf6056f5b5b9005">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;Penetrating selection: append</td>          <td class="paramname"><span class="paramname"><em>idempotent</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">empty box</td>          <td class="paramname"><span class="paramname"><em>preserves</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">remove clears&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a045935828f61b0079a9e03831ef5c25d" name="a045935828f61b0079a9e03831ef5c25d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a045935828f61b0079a9e03831ef5c25d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;Penetrating selection: face corner and edge segment crossing&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3017f1ea6052f9dfd280dda9e66589c1" name="a3017f1ea6052f9dfd280dda9e66589c1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3017f1ea6052f9dfd280dda9e66589c1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;Penetrating selection: original solid <a class="el" href="TestComponentModel_8cpp.html#a39f48d78b28941e045e423f59f774459">id</a> preserved through snapshot&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="abdb5a510bb8dcee0e8999e1d0c265143" name="abdb5a510bb8dcee0e8999e1d0c265143"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abdb5a510bb8dcee0e8999e1d0c265143">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;Penetrating selection: solid interior via real path&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a949606af46c385d51a377d72361b52b3" name="a949606af46c385d51a377d72361b52b3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a949606af46c385d51a377d72361b52b3">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;Published solid has isolated vtkPoints wrapper but shares coordinate array&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+</div><!-- contents -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+制作者&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.14.0
+</small></address>
+</div><!-- doc-content -->
+</body>
+</html>

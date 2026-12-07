@@ -102,8 +102,8 @@ Public 成员函数</h2></td></tr>
 <tr class="memitem:aeb60a59064e736c2c80f85dd2823ee9f" id="r_aeb60a59064e736c2c80f85dd2823ee9f"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeb60a59064e736c2c80f85dd2823ee9f">~SelectorHighlight</a> ()=default</td></tr>
 <tr class="memitem:af4b864d1136a1a26e5c1f9104f8d0f1a" id="r_af4b864d1136a1a26e5c1f9104f8d0f1a"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4b864d1136a1a26e5c1f9104f8d0f1a">select</a> (double posx, double posy, vtkHardwarePicker *picker, vtkActor *picked_actor, vtkIdType picked_cell_id, vtkIdType picked_point_id, <a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657a">SelectOp</a> op=<a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657aaa8875bbe4272c0bdd786cfaaedf77921">SelectOp::Toggle</a>)=0</td></tr>
 <tr class="memdesc:af4b864d1136a1a26e5c1f9104f8d0f1a"><td class="mdescLeft">&#160;</td><td class="mdescRight">单点拾取：使用外层预 picker.Pick 拾取结果，避免两次 picker.Pick 污染 picking buffer。  <br /></td></tr>
-<tr class="memitem:ab093964feb6176e90a73884a2610d448" id="r_ab093964feb6176e90a73884a2610d448"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab093964feb6176e90a73884a2610d448">selectArea</a> (const std::unordered_map&lt; vtkProp *, std::unordered_set&lt; vtkIdType &gt; &gt; &amp;hits, int xmin, int ymin, int xmax, int ymax, <a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657a">SelectOp</a> op=<a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657aaa8875bbe4272c0bdd786cfaaedf77921">SelectOp::Toggle</a>)=0</td></tr>
-<tr class="memdesc:ab093964feb6176e90a73884a2610d448"><td class="mdescLeft">&#160;</td><td class="mdescRight">应用一次多 actor 框选拾取结果到本选择器（MeshSelectManager 已先清空全部组件选择并分发命中）  <br /></td></tr>
+<tr class="memitem:a0294b0ef4b76be1b3a9a8c74f4073825" id="r_a0294b0ef4b76be1b3a9a8c74f4073825"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0294b0ef4b76be1b3a9a8c74f4073825">selectArea</a> (const std::unordered_map&lt; vtkProp *, std::unordered_set&lt; vtkIdType &gt; &gt; &amp;hits, int xmin, int ymin, int xmax, int ymax, <a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657a">SelectOp</a> op=<a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657aaa8875bbe4272c0bdd786cfaaedf77921">SelectOp::Toggle</a>, vtkPlanes *frustum=nullptr)=0</td></tr>
+<tr class="memdesc:a0294b0ef4b76be1b3a9a8c74f4073825"><td class="mdescLeft">&#160;</td><td class="mdescRight">应用一次框选命中到本选择器（框选不清空，由各选择器按 op 做集合运算）  <br /></td></tr>
 <tr class="memitem:a848c28c9db33a22a74d31fa1be332581" id="r_a848c28c9db33a22a74d31fa1be332581"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a848c28c9db33a22a74d31fa1be332581">clear</a> ()=0</td></tr>
 <tr class="memdesc:a848c28c9db33a22a74d31fa1be332581"><td class="mdescLeft">&#160;</td><td class="mdescRight">清空选中元素，并取消高亮  <br /></td></tr>
 <tr class="memitem:ae6da7769f8706c9d0a64fe2bdd931831" id="r_ae6da7769f8706c9d0a64fe2bdd931831"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae6da7769f8706c9d0a64fe2bdd931831">disableHighlight</a> ()=0</td></tr>
@@ -311,8 +311,8 @@ Public 成员函数</h2></td></tr>
 
 </div>
 </div>
-<a id="ab093964feb6176e90a73884a2610d448" name="ab093964feb6176e90a73884a2610d448"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab093964feb6176e90a73884a2610d448">&#9670;&#160;</a></span>selectArea()</h2>
+<a id="a0294b0ef4b76be1b3a9a8c74f4073825" name="a0294b0ef4b76be1b3a9a8c74f4073825"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0294b0ef4b76be1b3a9a8c74f4073825">&#9670;&#160;</a></span>selectArea()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -348,7 +348,12 @@ Public 成员函数</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657a">SelectOp</a></td>          <td class="paramname"><span class="paramname"><em>op</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657aaa8875bbe4272c0bdd786cfaaedf77921">SelectOp::Toggle</a></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657a">SelectOp</a></td>          <td class="paramname"><span class="paramname"><em>op</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657aaa8875bbe4272c0bdd786cfaaedf77921">SelectOp::Toggle</a></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">vtkPlanes *</td>          <td class="paramname"><span class="paramname"><em>frustum</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -358,16 +363,16 @@ Public 成员函数</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>应用一次多 actor 框选拾取结果到本选择器（MeshSelectManager 已先清空全部组件选择并分发命中） </p>
+<p>应用一次框选命中到本选择器（框选不清空，由各选择器按 op 做集合运算） </p>
 <dl class="params"><dt>参数</dt><dd>
   <table class="params">
     <tr><td class="paramname">hits</td><td>各 actor(PROP) 在本框内的命中 render id 集合（本选择器按自身 actor 取用） </td></tr>
-    <tr><td class="paramname">xmin</td><td>ymin xmax ymax 屏幕像素矩形（Edge/Vertex 屏幕投影二次过滤用） </td></tr>
+    <tr><td class="paramname">xmin</td><td>ymin xmax ymax 屏幕像素矩形（Edge/Vertex 屏幕投影二次过滤用） 非穿透由硬件拾取、穿透 Face/Edge 由视锥拾取，二者都经此入口从命中单元派生 ID； Vertex/Solid 的穿透另走各自的 selectPenetratingPoints/Solids（直接交付点/体 ID）。 </td></tr>
   </table>
   </dd>
 </dl>
 
-<p>在 <a class="el" href="classEdgeSelectorHighlight.html#af5a8457ff3fed93a0786e94d8105997e">EdgeSelectorHighlight</a>, <a class="el" href="classFaceSelectorHighlight.html#acae2cf315b25d5f3175ec1ada52f458a">FaceSelectorHighlight</a>, <a class="el" href="classSolidSelectorHighlight.html#aaa1b896260212b426dcb6228ed585ffd">SolidSelectorHighlight</a> , 以及 <a class="el" href="classVertexSelectorHighlight.html#aad24e115f64bd0fbeb613e748db07b4b">VertexSelectorHighlight</a> 内被实现.</p>
+<p>在 <a class="el" href="classEdgeSelectorHighlight.html#a1ccbf06f062ab4e625ff932c129c269e">EdgeSelectorHighlight</a>, <a class="el" href="classFaceSelectorHighlight.html#a76dd56732e681491886b86f700ca437f">FaceSelectorHighlight</a>, <a class="el" href="classSolidSelectorHighlight.html#a22deef61cbf4545845fc9638cfa3d30e">SolidSelectorHighlight</a> , 以及 <a class="el" href="classVertexSelectorHighlight.html#a05cb284598c9f6d5bd3be4066512e9ca">VertexSelectorHighlight</a> 内被实现.</p>
 
 </div>
 </div>

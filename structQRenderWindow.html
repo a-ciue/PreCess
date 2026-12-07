@@ -252,6 +252,8 @@ Public 成员函数</h2></td></tr>
 <tr class="memdesc:a235f34bbab3ecbc5ba0d14ef007f19e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">选择模型  <br /></td></tr>
 <tr class="memitem:a80e72521ebcd80c30c80dacf573dd9ac" id="r_a80e72521ebcd80c30c80dacf573dd9ac"><td class="memItemLeft" align="right" valign="top">Q_INVOKABLE void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a80e72521ebcd80c30c80dacf573dd9ac">setSelectMode</a> (QString select_mode)</td></tr>
 <tr class="memdesc:a80e72521ebcd80c30c80dacf573dd9ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">改变选择模式  <br /></td></tr>
+<tr class="memitem:a1940d4ea0f673e5cb3fb3ddd237e9b02" id="r_a1940d4ea0f673e5cb3fb3ddd237e9b02"><td class="memItemLeft" align="right" valign="top">Q_INVOKABLE void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1940d4ea0f673e5cb3fb3ddd237e9b02">setPenetrating</a> (bool enabled)</td></tr>
+<tr class="memdesc:a1940d4ea0f673e5cb3fb3ddd237e9b02"><td class="mdescLeft">&#160;</td><td class="mdescRight">设置网格框选是否穿透（穿透与非穿透并存，由 UI 开关决定走哪条）  <br /></td></tr>
 <tr class="memitem:a14a0303febc892a4c7eb6929b535c2c1" id="r_a14a0303febc892a4c7eb6929b535c2c1"><td class="memItemLeft" align="right" valign="top">Q_INVOKABLE void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a14a0303febc892a4c7eb6929b535c2c1">setFaceSelectionByAngle</a> (bool enabled, double angle_deg)</td></tr>
 <tr class="memdesc:a14a0303febc892a4c7eb6929b535c2c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">设置面选择的角度扩散参数  <br /></td></tr>
 <tr class="memitem:aff08516b52543d74321c19ce583f329d" id="r_aff08516b52543d74321c19ce583f329d"><td class="memItemLeft" align="right" valign="top">Q_INVOKABLE void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aff08516b52543d74321c19ce583f329d">clearSelection</a> ()</td></tr>
@@ -397,6 +399,7 @@ Private 属性</h2></td></tr>
 <tr class="memitem:a3696d5929dc64d1b55d6e5bd1322f16b" id="r_a3696d5929dc64d1b55d6e5bd1322f16b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classsystems_1_1feature_1_1QFeatureSystemAdaptor.html">systems::feature::QFeatureSystemAdaptor</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3696d5929dc64d1b55d6e5bd1322f16b">feature_adaptor_</a> { }</td></tr>
 <tr class="memitem:a3f810a45cdd8e37d3beb60229f40626a" id="r_a3f810a45cdd8e37d3beb60229f40626a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classMeshActor.html">MeshActor</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3f810a45cdd8e37d3beb60229f40626a">cur_actor_</a> { }</td></tr>
 <tr class="memitem:ab8603fd67111125e7e479b99a965f640" id="r_ab8603fd67111125e7e479b99a965f640"><td class="memItemLeft" align="right" valign="top"><a class="el" href="Core_8h.html#a1673229bf7fec9388ac2a829a52d69b3">Index</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab8603fd67111125e7e479b99a965f640">cur_component_id_</a> { -1 }</td></tr>
+<tr class="memitem:a7de456fbe68e8e7100a4822a5e71c8d2" id="r_a7de456fbe68e8e7100a4822a5e71c8d2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7de456fbe68e8e7100a4822a5e71c8d2">penetrating_</a> { false }</td></tr>
 <tr class="memitem:a51af1a11dab47d58481f2d9789ddba70" id="r_a51af1a11dab47d58481f2d9789ddba70"><td class="memItemLeft" align="right" valign="top">std::unique_ptr&lt; QMouseEvent &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a51af1a11dab47d58481f2d9789ddba70">_click</a></td></tr>
 <tr class="memitem:af36bc244b299907aa7fd3660c883bc38" id="r_af36bc244b299907aa7fd3660c883bc38"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="structQRenderWindow_1_1Data.html">Data</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af36bc244b299907aa7fd3660c883bc38">data_</a> { }</td></tr>
 <tr class="memitem:a61410a93a36079a46b21a4a35388fb06" id="r_a61410a93a36079a46b21a4a35388fb06"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classQModelQuery.html">QModelQuery</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a61410a93a36079a46b21a4a35388fb06">model_query_</a> { }</td></tr>
@@ -1997,6 +2000,32 @@ Private 属性</h2></td></tr>
 
 </div>
 </div>
+<a id="a1940d4ea0f673e5cb3fb3ddd237e9b02" name="a1940d4ea0f673e5cb3fb3ddd237e9b02"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1940d4ea0f673e5cb3fb3ddd237e9b02">&#9670;&#160;</a></span>setPenetrating()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void QRenderWindow::setPenetrating </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>enabled</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>设置网格框选是否穿透（穿透与非穿透并存，由 UI 开关决定走哪条） </p>
+<dl class="params"><dt>参数</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">enabled</td><td>true 穿透：框内前层与背面单元一并命中，且能选中体网格内部单元； false 非穿透：只命中可见最前一层 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>注解</dt><dd>仅对网格模式的框选生效；单选恒为非穿透。 </dd></dl>
+
+</div>
+</div>
 <a id="a3e099c2f3a937898f4aa8f85d30e73fa" name="a3e099c2f3a937898f4aa8f85d30e73fa"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3e099c2f3a937898f4aa8f85d30e73fa">&#9670;&#160;</a></span>setScaleBarVisible()</h2>
 
@@ -2621,6 +2650,28 @@ Private 属性</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">qreal QRenderWindow::overlay_device_pixel_ratio_ { 1.0 }</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7de456fbe68e8e7100a4822a5e71c8d2" name="a7de456fbe68e8e7100a4822a5e71c8d2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7de456fbe68e8e7100a4822a5e71c8d2">&#9670;&#160;</a></span>penetrating_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool QRenderWindow::penetrating_ { false }</td>
         </tr>
       </table>
   </td>

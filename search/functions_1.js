@@ -24,7 +24,8 @@ var searchData=
   ['buildmeshnode_21',['buildMeshNode',['../classTreeModel.html#ac51ba3b6f22d0a506fe5af1db7045c69',1,'TreeModel']]],
   ['buildmodelnode_22',['buildModelNode',['../classTreeModel.html#ab8a370e49ca5a5c35606c0a8b1e61f58',1,'TreeModel']]],
   ['buildrepresentation_23',['BuildRepresentation',['../classViewportOrientationRepresentation.html#ae10ea6264ef099178e9c2a30fdfbc571',1,'ViewportOrientationRepresentation']]],
-  ['buildthemepalette_24',['buildThemePalette',['../namespaceapp_1_1core.html#a1b700a11b9482c058f6ff03a57291e9f',1,'app::core']]],
-  ['bus_25',['bus',['../classsystems_1_1feature_1_1FeatureEventGateway.html#ad003b345cd3f6550e455993e2e476385',1,'systems::feature::FeatureEventGateway']]],
-  ['busychanged_26',['busyChanged',['../classQTaskStatus.html#a64372caa9076395bf5d88cbb826a0312',1,'QTaskStatus']]]
+  ['buildselectionfrustum_24',['buildSelectionFrustum',['../namespacearea__pick.html#a05a56527365b9a6c22704666b4d8057e',1,'area_pick']]],
+  ['buildthemepalette_25',['buildThemePalette',['../namespaceapp_1_1core.html#a1b700a11b9482c058f6ff03a57291e9f',1,'app::core']]],
+  ['bus_26',['bus',['../classsystems_1_1feature_1_1FeatureEventGateway.html#ad003b345cd3f6550e455993e2e476385',1,'systems::feature::FeatureEventGateway']]],
+  ['busychanged_27',['busyChanged',['../classQTaskStatus.html#a64372caa9076395bf5d88cbb826a0312',1,'QTaskStatus']]]
 ];

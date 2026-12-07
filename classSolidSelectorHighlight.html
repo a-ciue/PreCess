@@ -75,6 +75,7 @@ $(function() {
   <div class="summary">
 <a href="#pub-methods">Public 成员函数</a> &#124;
 <a href="#pub-static-methods">静态 Public 成员函数</a> &#124;
+<a href="#pri-methods">Private 成员函数</a> &#124;
 <a href="#pri-attribs">Private 属性</a> &#124;
 <a href="classSolidSelectorHighlight-members.html">所有成员列表</a>  </div>
   <div class="headertitle"><div class="title">SolidSelectorHighlight类 参考</div></div>
@@ -97,90 +98,93 @@ SolidSelectorHighlight 的协作图:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSolidSelectorHighlight__coll__graph.png" border="0" usemap="#aSolidSelectorHighlight_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aSolidSelectorHighlight_coll__map" id="aSolidSelectorHighlight_coll__map">
-<area shape="rect" title=" " alt="" coords="4102,606,4267,634"/>
-<area shape="rect" href="classSelectorHighlight.html" title=" " alt="" coords="3836,580,3969,608"/>
-<area shape="poly" title=" " alt="" coords="3985,599,4104,612,4098,612,3985,604"/>
-<area shape="rect" href="classMeshActorSelectOp.html" title="MeshActor在选择过程中的操作类，作为临时对象使用" alt="" coords="3828,632,3977,660"/>
-<area shape="poly" title=" " alt="" coords="3992,644,4077,638,4117,635,4122,634,4078,643,3993,649"/>
-<area shape="rect" title=" " alt="" coords="3472,632,3689,660"/>
-<area shape="poly" title=" " alt="" coords="3705,644,3830,646,3825,647,3705,649"/>
-<area shape="rect" href="classMeshActor.html" title="负责管理Model的Actor" alt="" coords="3308,632,3398,660"/>
-<area shape="poly" title=" " alt="" coords="3413,644,3474,646,3469,647,3414,649"/>
-<area shape="rect" title=" " alt="" coords="2915,495,3110,539"/>
-<area shape="poly" title=" " alt="" coords="3125,521,3206,537,3247,551,3285,569,3304,583,3321,599,3345,633,3340,631,3317,603,3301,587,3282,574,3245,556,3205,543,3125,526"/>
-<area shape="rect" href="classIAttributeRenderStrategy.html" title="属性渲染策略接口" alt="" coords="2493,503,2676,531"/>
-<area shape="poly" title=" " alt="" coords="2691,514,2918,517,2912,517,2692,520"/>
-<area shape="rect" title=" " alt="" coords="2184,624,2353,669"/>
-<area shape="poly" title=" " alt="" coords="2368,644,3310,646,3305,647,2368,649"/>
-<area shape="rect" href="structMeshDataSnapshot.html" title="已完成计算的网格快照；发布后不再改写，数组由源数据或 VTK 自持。" alt="" coords="2511,560,2658,588"/>
-<area shape="poly" title=" " alt="" coords="2367,621,2518,589,2523,588,2368,626"/>
-<area shape="rect" href="structMeshDataVtk.html" title="用于存储网格数据以供 VTK 渲染使用的结构体" alt="" coords="1830,690,1940,718"/>
-<area shape="poly" title=" " alt="" coords="1954,688,2022,676,2186,656,2181,657,2023,681,1955,693"/>
-<area shape="rect" href="classTopologyDiagnosticActor.html" title="把拓扑诊断集合渲染为独立的边、点和面 Actor" alt="" coords="2177,750,2360,778"/>
-<area shape="poly" title=" " alt="" coords="1955,706,2050,716,2154,732,2220,749,2215,749,2153,737,2049,721,1956,712"/>
-<area shape="rect" title=" " alt="" coords="1383,507,1547,551"/>
-<area shape="poly" title=" " alt="" coords="1562,552,1579,562,1587,570,1591,578,1595,585,1602,592,1622,601,1640,606,1673,608,1707,608,1749,617,1783,633,1816,652,1868,690,1863,689,1813,656,1781,638,1747,622,1707,613,1673,613,1639,612,1620,606,1600,596,1591,589,1586,580,1583,573,1575,566,1561,557"/>
-<area shape="rect" href="structMeshData.html" title=" " alt="" coords="1842,464,1929,492"/>
-<area shape="poly" title=" " alt="" coords="1562,511,1601,505,1844,481,1839,483,1601,510,1563,516"/>
-<area shape="rect" title=" " alt="" coords="5,779,162,807"/>
-<area shape="poly" title=" " alt="" coords="102,817,141,868,195,924,228,949,263,970,301,984,341,989,1466,989,1614,996,1693,992,1725,984,1746,971,1756,952,1761,924,1758,852,1756,779,1760,749,1770,727,1783,716,1798,708,1828,704,1833,702,1800,713,1786,721,1774,731,1765,750,1761,779,1764,852,1766,925,1761,954,1750,975,1727,989,1694,997,1614,1001,1466,994,341,994,300,989,261,975,225,954,192,928,137,871,102,823"/>
-<area shape="rect" href="structBlockData.html" title=" " alt="" coords="298,666,386,694"/>
-<area shape="poly" title=" " alt="" coords="129,770,310,692,307,696,132,775"/>
-<area shape="poly" title=" " alt="" coords="83,764,96,646,111,569,134,491,167,417,187,383,211,354,238,330,269,312,303,300,341,296,1466,296,1548,294,1613,295,1675,308,1749,339,1791,367,1828,401,1877,465,1872,464,1824,405,1788,371,1747,343,1673,313,1612,301,1548,300,1466,301,341,301,304,305,271,316,241,334,215,358,192,387,172,419,139,492,117,571,102,647,89,764"/>
-<area shape="rect" href="structMeshTopologyDiagnosticResult.html" title="保存一次网格拓扑诊断得到的特殊实体集合" alt="" coords="1353,1090,1577,1118"/>
-<area shape="poly" title=" " alt="" coords="91,820,118,909,139,963,165,1017,198,1067,238,1109,261,1125,286,1137,312,1145,341,1148,1047,1148,1137,1145,1227,1137,1380,1118,1385,1118,1228,1142,1137,1150,1047,1153,341,1153,311,1150,284,1142,258,1130,235,1113,194,1071,161,1020,134,965,113,910,90,825"/>
-<area shape="rect" title=" " alt="" coords="1381,576,1548,621"/>
-<area shape="poly" title=" " alt="" coords="1542,624,1602,642,1833,692,1827,693,1600,647,1542,629"/>
-<area shape="poly" title=" " alt="" coords="1563,570,1601,561,1675,550,1707,546,1747,535,1806,514,1854,494,1859,492,1808,518,1749,541,1708,551,1675,555,1601,566,1564,575"/>
-<area shape="rect" title=" " alt="" coords="959,234,1132,262"/>
-<area shape="poly" title=" " alt="" coords="1066,272,1112,332,1178,410,1261,491,1306,529,1354,561,1384,578,1378,578,1351,566,1303,533,1257,495,1174,414,1108,336,1065,277"/>
-<area shape="rect" href="structMeshClipPlane.html" title="跨线程传递的裁剪参数，不共享可变 vtkPlane。" alt="" coords="1616,243,1733,271"/>
-<area shape="poly" title=" " alt="" coords="1147,247,1618,255,1613,257,1148,252"/>
-<area shape="rect" title=" " alt="" coords="1373,747,1556,791"/>
-<area shape="poly" title=" " alt="" coords="1511,799,1579,858,1590,875,1594,882,1602,888,1643,906,1678,914,1712,910,1746,888,1760,871,1765,852,1764,833,1759,812,1753,770,1757,748,1770,727,1798,709,1828,704,1833,703,1800,714,1774,731,1762,750,1758,770,1765,811,1769,832,1771,853,1765,873,1750,892,1713,915,1678,920,1641,911,1600,893,1590,886,1585,878,1575,861,1509,804"/>
-<area shape="poly" title=" " alt="" coords="1572,781,1675,785,1718,781,1746,770,1761,751,1764,730,1764,706,1769,678,1795,622,1824,569,1872,494,1876,491,1828,571,1800,624,1775,679,1769,706,1769,730,1766,753,1750,774,1719,786,1676,790,1572,786"/>
-<area shape="rect" title=" " alt="" coords="1002,752,1089,780"/>
-<area shape="poly" title=" " alt="" coords="1104,764,1186,765,1375,768,1370,769,1186,770,1104,769"/>
-<area shape="rect" title=" " alt="" coords="570,511,708,555"/>
-<area shape="poly" title=" " alt="" coords="722,515,770,513,819,518,866,533,888,545,907,561,923,582,928,605,926,627,921,650,916,672,914,694,918,715,931,737,946,749,964,757,1005,767,1000,767,962,762,943,753,927,740,913,717,909,694,911,671,916,648,921,626,923,605,918,584,903,564,885,549,864,538,818,523,770,519,724,520"/>
-<area shape="rect" title=" " alt="" coords="963,699,1128,727"/>
-<area shape="poly" title=" " alt="" coords="1143,718,1329,740,1375,750,1370,750,1328,745,1143,723"/>
-<area shape="rect" title=" " alt="" coords="1354,871,1576,899"/>
-<area shape="poly" title=" " alt="" coords="1499,905,1553,936,1619,963,1653,970,1687,971,1718,963,1746,945,1756,929,1760,904,1759,840,1757,774,1761,747,1770,727,1797,709,1827,704,1832,702,1800,713,1774,731,1766,748,1762,774,1764,840,1765,905,1761,931,1750,949,1720,968,1687,976,1653,975,1617,968,1550,941,1498,910"/>
-<area shape="rect" href="structBlockDatas.html" title=" " alt="" coords="998,808,1093,836"/>
-<area shape="poly" title=" " alt="" coords="1109,829,1370,870,1365,871,1109,834"/>
-<area shape="rect" title=" " alt="" coords="545,604,732,632"/>
-<area shape="poly" title=" " alt="" coords="732,599,784,593,834,590,878,593,894,598,907,606,924,627,930,650,928,674,923,697,917,721,914,744,918,767,931,790,945,802,962,810,1000,821,995,822,960,815,942,806,927,793,913,769,909,744,912,720,918,696,923,673,925,651,920,630,904,610,892,603,877,599,834,595,784,598,734,604"/>
-<area shape="poly" title=" " alt="" coords="401,665,570,631,566,634,403,670"/>
-<area shape="rect" title=" " alt="" coords="2928,564,3097,609"/>
-<area shape="poly" title=" " alt="" coords="3112,596,3284,625,3310,633,3305,633,3283,630,3112,601"/>
-<area shape="poly" title=" " alt="" coords="2673,574,2931,584,2925,584,2673,579"/>
-<area shape="poly" title=" " alt="" coords="1746,273,2017,346,2360,448,2393,455,2419,460,2444,468,2471,487,2480,501,2483,515,2486,528,2495,540,2524,560,2518,560,2491,544,2481,530,2478,516,2475,503,2467,491,2441,473,2418,465,2392,461,2359,453,2016,351,1746,278"/>
-<area shape="rect" title=" " alt="" coords="2184,463,2353,507"/>
-<area shape="poly" title=" " alt="" coords="2365,509,2535,560,2530,560,2364,515"/>
-<area shape="poly" title=" " alt="" coords="1944,477,2187,483,2181,484,1945,482"/>
-<area shape="rect" title=" " alt="" coords="1389,421,1541,482"/>
-<area shape="poly" title=" " alt="" coords="1556,445,1649,444,1748,449,1844,467,1839,468,1748,454,1649,449,1557,450"/>
-<area shape="rect" title=" " alt="" coords="1389,336,1541,397"/>
-<area shape="poly" title=" " alt="" coords="1556,364,1603,369,1653,378,1703,392,1750,414,1762,428,1774,442,1807,458,1844,471,1838,471,1805,463,1770,446,1758,431,1746,418,1701,397,1652,383,1602,374,1557,369"/>
-<area shape="rect" title=" " alt="" coords="2700,700,2891,745"/>
-<area shape="poly" title=" " alt="" coords="2906,712,3084,694,3184,680,3283,662,3305,660,3310,659,3284,668,3185,686,3085,700,2907,718"/>
-<area shape="poly" title=" " alt="" coords="2375,753,2702,729,2697,730,2375,758"/>
-<area shape="rect" title=" " alt="" coords="1790,741,1981,786"/>
-<area shape="poly" title=" " alt="" coords="1996,761,2180,763,2174,764,1996,766"/>
-<area shape="rect" href="structTopologyDiagnosticActor_1_1DiagnosticPipeline.html" title="保存一种图元的诊断数据、裁剪器、映射器和 Actor" alt="" coords="1794,841,1976,886"/>
-<area shape="poly" title=" " alt="" coords="1991,863,2072,855,2113,848,2152,836,2181,824,2207,808,2249,779,2254,777,2210,812,2183,828,2154,841,2114,853,2072,861,1992,868"/>
-<area shape="rect" title=" " alt="" coords="1772,991,1998,1035"/>
-<area shape="poly" title=" " alt="" coords="1973,982,2063,945,2109,920,2152,892,2185,863,2214,831,2255,779,2260,777,2218,835,2189,867,2155,896,2111,925,2065,949,1975,988"/>
-<area shape="poly" title=" " alt="" coords="1547,1083,1775,1036,1781,1036,1548,1089"/>
-<area shape="rect" title=" " alt="" coords="929,1049,1162,1094"/>
-<area shape="poly" title=" " alt="" coords="1153,1095,1186,1100,1270,1105,1355,1108,1350,1109,1270,1111,1185,1105,1153,1100"/>
-<area shape="rect" href="structTopologyDiagnosticEdge.html" title="一条可直接用于诊断渲染的网格边" alt="" coords="548,1028,729,1056"/>
-<area shape="poly" title=" " alt="" coords="744,1047,931,1063,926,1063,744,1053"/>
-<area shape="rect" title=" " alt="" coords="260,1028,425,1056"/>
-<area shape="poly" title=" " alt="" coords="440,1040,551,1042,546,1043,441,1045"/>
-<area shape="rect" href="structFaceAttributeOffsetState.html" title=" " alt="" coords="2922,756,3103,784"/>
-<area shape="poly" title=" " alt="" coords="3118,782,3159,782,3202,778,3244,768,3282,750,3305,731,3323,707,3345,662,3349,659,3328,709,3309,735,3285,755,3245,773,3203,783,3159,788,3118,788"/>
+<area shape="rect" title=" " alt="" coords="4139,492,4304,520"/>
+<area shape="rect" href="classSelectorHighlight.html" title=" " alt="" coords="3873,467,4006,495"/>
+<area shape="poly" title=" " alt="" coords="4022,486,4141,499,4136,499,4022,491"/>
+<area shape="rect" href="classMeshActorSelectOp.html" title="MeshActor在选择过程中的操作类，作为临时对象使用" alt="" coords="3866,519,4014,547"/>
+<area shape="poly" title=" " alt="" coords="4030,530,4115,525,4154,521,4159,520,4115,530,4030,536"/>
+<area shape="rect" title=" " alt="" coords="3509,519,3727,547"/>
+<area shape="poly" title=" " alt="" coords="3742,530,3868,533,3862,533,3742,536"/>
+<area shape="rect" href="classMeshActor.html" title="负责管理Model的Actor" alt="" coords="3345,519,3435,547"/>
+<area shape="poly" title=" " alt="" coords="3451,530,3512,533,3506,533,3451,536"/>
+<area shape="rect" title=" " alt="" coords="2953,373,3147,418"/>
+<area shape="poly" title=" " alt="" coords="3162,402,3243,420,3284,434,3322,453,3342,468,3358,485,3383,520,3378,518,3354,488,3338,472,3320,458,3282,439,3242,425,3162,407"/>
+<area shape="rect" href="classIAttributeRenderStrategy.html" title="属性渲染策略接口" alt="" coords="2530,380,2713,408"/>
+<area shape="poly" title=" " alt="" coords="2729,392,2955,395,2950,396,2729,397"/>
+<area shape="rect" title=" " alt="" coords="2222,511,2390,555"/>
+<area shape="poly" title=" " alt="" coords="2405,530,3347,533,3342,533,2406,536"/>
+<area shape="rect" href="structMeshDataSnapshot.html" title="已完成计算的网格快照；发布后不再改写，数组由源数据或 VTK 自持。" alt="" coords="2548,432,2695,460"/>
+<area shape="poly" title=" " alt="" coords="2404,510,2505,485,2581,461,2586,460,2507,490,2406,516"/>
+<area shape="rect" href="structMeshDataVtk.html" title="用于存储网格数据以供 VTK 渲染使用的结构体" alt="" coords="1830,700,1940,728"/>
+<area shape="poly" title=" " alt="" coords="1932,691,2249,557,2254,555,1934,697"/>
+<area shape="rect" href="classTopologyDiagnosticActor.html" title="把拓扑诊断集合渲染为独立的边、点和面 Actor" alt="" coords="2215,760,2397,788"/>
+<area shape="poly" title=" " alt="" coords="1955,716,2066,725,2191,742,2258,760,2253,760,2190,748,2066,731,1955,721"/>
+<area shape="rect" title=" " alt="" coords="1383,421,1547,466"/>
+<area shape="poly" title=" " alt="" coords="1499,475,1542,526,1579,587,1587,613,1587,636,1589,656,1603,675,1634,685,1693,694,1833,710,1828,711,1693,699,1632,690,1599,679,1584,657,1582,636,1581,614,1575,589,1537,529,1498,480"/>
+<area shape="rect" href="structMeshData.html" title=" " alt="" coords="1842,318,1929,346"/>
+<area shape="poly" title=" " alt="" coords="1562,421,1747,378,1850,345,1845,347,1749,383,1563,426"/>
+<area shape="rect" title=" " alt="" coords="2022,413,2191,474"/>
+<area shape="poly" title=" " alt="" coords="1562,442,1601,442,2024,443,2019,445,1601,447,1563,447"/>
+<area shape="rect" title=" " alt="" coords="5,688,162,716"/>
+<area shape="poly" title=" " alt="" coords="102,727,141,777,195,833,228,859,263,879,301,893,341,898,1466,898,1511,901,1551,907,1620,921,1651,923,1682,918,1713,905,1746,880,1759,865,1763,848,1759,813,1754,776,1758,756,1770,738,1798,720,1828,715,1833,714,1800,725,1774,742,1763,758,1759,776,1764,812,1768,849,1763,867,1750,884,1716,910,1683,923,1651,928,1619,926,1550,913,1510,906,1466,904,341,904,300,898,261,884,225,863,192,837,137,781,102,732"/>
+<area shape="rect" href="structBlockData.html" title=" " alt="" coords="298,575,386,603"/>
+<area shape="poly" title=" " alt="" coords="129,680,310,601,307,606,132,684"/>
+<area shape="poly" title=" " alt="" coords="86,672,107,574,126,513,152,450,185,391,227,342,252,323,279,308,309,299,341,296,1258,296,1504,294,1611,298,1748,308,1844,323,1839,324,1748,313,1611,303,1504,300,1259,301,341,301,310,304,281,313,255,327,231,346,189,394,156,452,131,514,112,576,92,673"/>
+<area shape="rect" href="structMeshTopologyDiagnosticResult.html" title="保存一次网格拓扑诊断得到的特殊实体集合" alt="" coords="1353,999,1577,1027"/>
+<area shape="poly" title=" " alt="" coords="91,729,118,818,139,872,165,926,198,977,238,1018,261,1034,286,1047,312,1054,341,1057,1047,1057,1137,1054,1227,1046,1380,1028,1385,1027,1228,1051,1137,1059,1047,1062,341,1062,311,1060,284,1052,258,1039,235,1022,194,980,161,929,134,874,113,820,90,734"/>
+<area shape="rect" title=" " alt="" coords="1381,336,1548,381"/>
+<area shape="poly" title=" " alt="" coords="1554,386,1579,407,1587,420,1590,432,1590,455,1591,476,1595,486,1603,496,1620,509,1637,514,1672,514,1708,513,1728,517,1749,527,1774,546,1797,568,1835,616,1863,663,1880,701,1875,699,1858,666,1830,619,1793,571,1771,550,1747,531,1727,522,1708,518,1672,520,1636,520,1618,513,1599,500,1590,489,1586,477,1585,455,1585,433,1582,422,1575,411,1553,391"/>
+<area shape="poly" title=" " alt="" coords="1563,350,1844,334,1839,335,1564,355"/>
+<area shape="rect" title=" " alt="" coords="959,338,1132,366"/>
+<area shape="poly" title=" " alt="" coords="1147,351,1383,356,1378,358,1148,356"/>
+<area shape="rect" href="structMeshClipPlane.html" title="跨线程传递的裁剪参数，不共享可变 vtkPlane。" alt="" coords="1616,75,1733,103"/>
+<area shape="poly" title=" " alt="" coords="1066,324,1112,273,1178,210,1260,148,1305,121,1352,100,1421,81,1492,74,1559,74,1618,80,1613,81,1559,79,1492,79,1422,87,1354,105,1307,126,1263,152,1182,214,1116,277,1070,328"/>
+<area shape="rect" title=" " alt="" coords="1373,600,1556,645"/>
+<area shape="poly" title=" " alt="" coords="1504,653,1543,693,1579,740,1586,757,1589,773,1592,786,1603,798,1640,818,1675,824,1709,818,1746,798,1756,785,1758,770,1760,754,1770,738,1799,721,1828,717,1833,716,1801,726,1774,742,1765,756,1763,771,1761,787,1750,802,1711,823,1675,830,1638,823,1599,802,1587,788,1583,774,1581,759,1575,742,1539,696,1503,658"/>
+<area shape="poly" title=" " alt="" coords="1571,645,1615,648,1661,647,1706,638,1747,619,1781,591,1809,556,1831,517,1848,477,1870,400,1881,348,1884,344,1876,401,1853,479,1836,520,1813,559,1784,595,1749,623,1707,643,1662,652,1615,654,1571,650"/>
+<area shape="rect" title=" " alt="" coords="1002,607,1089,635"/>
+<area shape="poly" title=" " alt="" coords="1104,619,1375,621,1370,623,1105,624"/>
+<area shape="rect" title=" " alt="" coords="570,420,708,465"/>
+<area shape="poly" title=" " alt="" coords="722,421,769,418,818,421,866,433,887,444,907,459,920,475,925,492,921,525,917,558,921,574,931,590,946,602,964,610,1005,621,999,621,962,615,944,606,927,593,916,576,912,559,916,525,919,492,915,477,903,463,885,449,864,438,817,426,769,423,724,426"/>
+<area shape="rect" title=" " alt="" coords="963,552,1128,580"/>
+<area shape="poly" title=" " alt="" coords="1143,571,1329,593,1375,603,1370,603,1328,598,1143,577"/>
+<area shape="rect" title=" " alt="" coords="1354,752,1576,780"/>
+<area shape="poly" title=" " alt="" coords="1494,788,1547,826,1579,844,1613,860,1648,871,1683,875,1716,870,1746,853,1757,841,1761,828,1759,799,1756,769,1760,753,1770,738,1798,720,1827,715,1833,714,1800,725,1774,742,1765,755,1761,769,1764,799,1766,829,1762,844,1750,857,1718,875,1683,881,1647,877,1611,865,1577,849,1544,830,1493,793"/>
+<area shape="rect" href="structBlockDatas.html" title=" " alt="" coords="998,663,1093,691"/>
+<area shape="poly" title=" " alt="" coords="1109,688,1399,752,1393,752,1108,693"/>
+<area shape="rect" title=" " alt="" coords="545,514,732,542"/>
+<area shape="poly" title=" " alt="" coords="687,506,738,491,796,484,826,484,855,489,882,499,907,515,920,530,925,547,922,580,918,613,921,629,931,645,945,656,962,664,1000,676,995,676,960,669,942,661,927,648,916,631,912,613,917,579,920,547,915,533,904,519,880,504,853,494,825,489,796,489,739,497,690,511"/>
+<area shape="poly" title=" " alt="" coords="401,574,570,540,566,544,403,579"/>
+<area shape="rect" title=" " alt="" coords="2966,445,3134,490"/>
+<area shape="poly" title=" " alt="" coords="3149,480,3322,512,3347,520,3342,520,3320,517,3149,485"/>
+<area shape="poly" title=" " alt="" coords="2710,448,2968,463,2963,464,2711,453"/>
+<area shape="poly" title=" " alt="" coords="1741,105,2027,191,2212,249,2398,312,2430,320,2457,326,2482,335,2508,355,2518,372,2520,388,2522,403,2532,418,2551,432,2546,432,2528,422,2517,405,2515,389,2513,374,2504,359,2479,340,2455,331,2429,326,2396,317,2210,254,2026,196,1741,110"/>
+<area shape="rect" title=" " alt="" coords="2222,327,2390,371"/>
+<area shape="poly" title=" " alt="" coords="2393,374,2531,417,2573,432,2568,432,2529,422,2392,379"/>
+<area shape="poly" title=" " alt="" coords="1944,331,2224,345,2219,346,1945,337"/>
+<area shape="rect" title=" " alt="" coords="1389,114,1541,176"/>
+<area shape="poly" title=" " alt="" coords="1556,136,1606,140,1657,149,1707,168,1750,198,1759,210,1763,222,1763,246,1763,269,1766,280,1774,291,1789,304,1806,313,1844,327,1839,327,1803,318,1786,308,1770,295,1762,282,1758,270,1758,246,1758,223,1754,212,1746,202,1704,173,1656,154,1605,145,1557,142"/>
+<area shape="rect" title=" " alt="" coords="1389,200,1541,261"/>
+<area shape="poly" title=" " alt="" coords="1556,225,1603,227,1652,234,1702,246,1749,265,1762,278,1774,291,1807,308,1844,322,1839,322,1805,313,1770,295,1758,282,1747,270,1700,251,1651,239,1602,233,1557,230"/>
+<area shape="poly" title=" " alt="" coords="2206,442,2550,446,2545,446,2207,447"/>
+<area shape="rect" title=" " alt="" coords="2737,617,2929,662"/>
+<area shape="poly" title=" " alt="" coords="2943,620,3121,590,3320,549,3342,546,3347,545,3322,554,3122,595,2944,625"/>
+<area shape="poly" title=" " alt="" coords="2377,754,2740,663,2745,662,2378,759"/>
+<area shape="rect" title=" " alt="" coords="1790,752,1981,797"/>
+<area shape="poly" title=" " alt="" coords="1996,772,2217,774,2212,775,1997,777"/>
+<area shape="rect" href="structTopologyDiagnosticActor_1_1DiagnosticPipeline.html" title="保存一种图元的诊断数据、裁剪器、映射器和 Actor" alt="" coords="1794,852,1976,897"/>
+<area shape="poly" title=" " alt="" coords="1992,876,2090,869,2141,860,2190,847,2218,834,2245,818,2286,790,2291,788,2248,823,2221,839,2192,852,2142,866,2090,874,1992,881"/>
+<area shape="rect" title=" " alt="" coords="1772,939,1998,983"/>
+<area shape="poly" title=" " alt="" coords="2014,955,2103,939,2148,925,2189,905,2225,878,2255,846,2294,790,2299,787,2259,849,2228,882,2192,910,2150,930,2104,944,2014,960"/>
+<area shape="poly" title=" " alt="" coords="1592,995,1769,975,1774,975,1593,1000"/>
+<area shape="rect" title=" " alt="" coords="929,959,1162,1003"/>
+<area shape="poly" title=" " alt="" coords="1153,1004,1186,1009,1270,1015,1355,1018,1350,1018,1270,1020,1185,1014,1153,1009"/>
+<area shape="rect" href="structTopologyDiagnosticEdge.html" title="一条可直接用于诊断渲染的网格边" alt="" coords="548,938,729,966"/>
+<area shape="poly" title=" " alt="" coords="744,957,931,972,926,973,744,962"/>
+<area shape="rect" title=" " alt="" coords="260,938,425,966"/>
+<area shape="poly" title=" " alt="" coords="440,949,551,951,546,952,441,954"/>
+<area shape="rect" href="structFaceAttributeOffsetState.html" title=" " alt="" coords="2960,643,3140,671"/>
+<area shape="poly" title=" " alt="" coords="3155,669,3197,669,3239,665,3281,654,3320,637,3343,618,3361,593,3382,549,3387,546,3365,596,3347,621,3322,642,3283,659,3240,670,3197,674,3156,674"/>
 </map>
 <center><span class="legend">[<a href="graph_legend.html">图例</a>]</span></center></div>
 <table class="memberdecls">
@@ -192,8 +196,10 @@ Public 成员函数</h2></td></tr>
 <tr class="memdesc:aff7dd91b462274fcd1ae828d0637c92d"><td class="mdescLeft">&#160;</td><td class="mdescRight">自建 picker 的点选兼容入口（测试/独立调用用；生产路径由 <a class="el" href="classMeshSelectManager.html">MeshSelectManager</a> 预拾后调下面的 picker 重载）  <br /></td></tr>
 <tr class="memitem:a314caeba56b20cf5da9ddcd58a4ac6bd" id="r_a314caeba56b20cf5da9ddcd58a4ac6bd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a314caeba56b20cf5da9ddcd58a4ac6bd">select</a> (double posx, double posy, vtkHardwarePicker *picker, vtkActor *picked_actor, vtkIdType picked_cell_id, vtkIdType picked_point_id, <a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657a">SelectOp</a> op) override</td></tr>
 <tr class="memdesc:a314caeba56b20cf5da9ddcd58a4ac6bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">单点拾取：使用外层预 picker.Pick 拾取结果，避免两次 picker.Pick 污染 picking buffer。  <br /></td></tr>
-<tr class="memitem:aaa1b896260212b426dcb6228ed585ffd" id="r_aaa1b896260212b426dcb6228ed585ffd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaa1b896260212b426dcb6228ed585ffd">selectArea</a> (const std::unordered_map&lt; vtkProp *, std::unordered_set&lt; vtkIdType &gt; &gt; &amp;hits, int xmin, int ymin, int xmax, int ymax, <a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657a">SelectOp</a> op) override</td></tr>
-<tr class="memdesc:aaa1b896260212b426dcb6228ed585ffd"><td class="mdescLeft">&#160;</td><td class="mdescRight">应用一次多 actor 框选拾取结果到本选择器（MeshSelectManager 已先清空全部组件选择并分发命中）  <br /></td></tr>
+<tr class="memitem:a22deef61cbf4545845fc9638cfa3d30e" id="r_a22deef61cbf4545845fc9638cfa3d30e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a22deef61cbf4545845fc9638cfa3d30e">selectArea</a> (const std::unordered_map&lt; vtkProp *, std::unordered_set&lt; vtkIdType &gt; &gt; &amp;hits, int xmin, int ymin, int xmax, int ymax, <a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657a">SelectOp</a> op, vtkPlanes *frustum=nullptr) override</td></tr>
+<tr class="memdesc:a22deef61cbf4545845fc9638cfa3d30e"><td class="mdescLeft">&#160;</td><td class="mdescRight">应用一次框选命中到本选择器（框选不清空，由各选择器按 op 做集合运算）  <br /></td></tr>
+<tr class="memitem:abbd72b1336eb8788b47e1818869f5149" id="r_abbd72b1336eb8788b47e1818869f5149"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abbd72b1336eb8788b47e1818869f5149">selectPenetratingSolids</a> (vtkDataSet *clipped_vol, const std::unordered_set&lt; vtkIdType &gt; &amp;cell_indices, <a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657a">SelectOp</a> op)</td></tr>
+<tr class="memdesc:abbd72b1336eb8788b47e1818869f5149"><td class="mdescLeft">&#160;</td><td class="mdescRight">穿透选体的具体入口：接收裁剪体网格与其上的命中 cell 下标，内部经 vtkOriginalCellIds 还原为原始体 id  <br /></td></tr>
 <tr class="memitem:a27bff5a3f4f3359e747262ddb28fd03f" id="r_a27bff5a3f4f3359e747262ddb28fd03f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a27bff5a3f4f3359e747262ddb28fd03f">clear</a> () override</td></tr>
 <tr class="memdesc:a27bff5a3f4f3359e747262ddb28fd03f"><td class="mdescLeft">&#160;</td><td class="mdescRight">清空选中元素，并取消高亮  <br /></td></tr>
 <tr class="memitem:a8f85fbe850b11e8821d3ab820a6ce187" id="r_a8f85fbe850b11e8821d3ab820a6ce187"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8f85fbe850b11e8821d3ab820a6ce187">disableHighlight</a> () override</td></tr>
@@ -207,6 +213,10 @@ Public 成员函数</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 静态 Public 成员函数</h2></td></tr>
 <tr class="memitem:a29830c9c6b2df6e94ed6bc94b80d0ae1" id="r_a29830c9c6b2df6e94ed6bc94b80d0ae1"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a29830c9c6b2df6e94ed6bc94b80d0ae1">setupHighlightStyle</a> (vtkActor &amp;actor, vtkMapper &amp;mapper)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
+Private 成员函数</h2></td></tr>
+<tr class="memitem:a8726a09ed6d535a741b3e203d5d62367" id="r_a8726a09ed6d535a741b3e203d5d62367"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8726a09ed6d535a741b3e203d5d62367">applySolidSelection</a> (const std::unordered_set&lt; vtkIdType &gt; &amp;to_add, <a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657a">SelectOp</a> op)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private 属性</h2></td></tr>
@@ -276,6 +286,35 @@ Private 属性</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">成员函数说明</h2>
+<a id="a8726a09ed6d535a741b3e203d5d62367" name="a8726a09ed6d535a741b3e203d5d62367"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8726a09ed6d535a741b3e203d5d62367">&#9670;&#160;</a></span>applySolidSelection()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SolidSelectorHighlight::applySolidSelection </td>
+          <td>(</td>
+          <td class="paramtype">const std::unordered_set&lt; vtkIdType &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>to_add</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657a">SelectOp</a></td>          <td class="paramname"><span class="paramname"><em>op</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a27bff5a3f4f3359e747262ddb28fd03f" name="a27bff5a3f4f3359e747262ddb28fd03f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a27bff5a3f4f3359e747262ddb28fd03f">&#9670;&#160;</a></span>clear()</h2>
 
@@ -471,8 +510,8 @@ Private 属性</h2></td></tr>
 
 </div>
 </div>
-<a id="aaa1b896260212b426dcb6228ed585ffd" name="aaa1b896260212b426dcb6228ed585ffd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aaa1b896260212b426dcb6228ed585ffd">&#9670;&#160;</a></span>selectArea()</h2>
+<a id="a22deef61cbf4545845fc9638cfa3d30e" name="a22deef61cbf4545845fc9638cfa3d30e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a22deef61cbf4545845fc9638cfa3d30e">&#9670;&#160;</a></span>selectArea()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -508,7 +547,12 @@ Private 属性</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657a">SelectOp</a></td>          <td class="paramname"><span class="paramname"><em>op</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657a">SelectOp</a></td>          <td class="paramname"><span class="paramname"><em>op</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">vtkPlanes *</td>          <td class="paramname"><span class="paramname"><em>frustum</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -518,16 +562,44 @@ Private 属性</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>应用一次多 actor 框选拾取结果到本选择器（MeshSelectManager 已先清空全部组件选择并分发命中） </p>
+<p>应用一次框选命中到本选择器（框选不清空，由各选择器按 op 做集合运算） </p>
 <dl class="params"><dt>参数</dt><dd>
   <table class="params">
     <tr><td class="paramname">hits</td><td>各 actor(PROP) 在本框内的命中 render id 集合（本选择器按自身 actor 取用） </td></tr>
-    <tr><td class="paramname">xmin</td><td>ymin xmax ymax 屏幕像素矩形（Edge/Vertex 屏幕投影二次过滤用） </td></tr>
+    <tr><td class="paramname">xmin</td><td>ymin xmax ymax 屏幕像素矩形（Edge/Vertex 屏幕投影二次过滤用） 非穿透由硬件拾取、穿透 Face/Edge 由视锥拾取，二者都经此入口从命中单元派生 ID； Vertex/Solid 的穿透另走各自的 selectPenetratingPoints/Solids（直接交付点/体 ID）。 </td></tr>
   </table>
   </dd>
 </dl>
 
-<p>实现了 <a class="el" href="classSelectorHighlight.html#ab093964feb6176e90a73884a2610d448">SelectorHighlight</a>.</p>
+<p>实现了 <a class="el" href="classSelectorHighlight.html#a0294b0ef4b76be1b3a9a8c74f4073825">SelectorHighlight</a>.</p>
+
+</div>
+</div>
+<a id="abbd72b1336eb8788b47e1818869f5149" name="abbd72b1336eb8788b47e1818869f5149"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abbd72b1336eb8788b47e1818869f5149">&#9670;&#160;</a></span>selectPenetratingSolids()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SolidSelectorHighlight::selectPenetratingSolids </td>
+          <td>(</td>
+          <td class="paramtype">vtkDataSet *</td>          <td class="paramname"><span class="paramname"><em>clipped_vol</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::unordered_set&lt; vtkIdType &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>cell_indices</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657a">SelectOp</a></td>          <td class="paramname"><span class="paramname"><em>op</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>穿透选体的具体入口：接收裁剪体网格与其上的命中 cell 下标，内部经 vtkOriginalCellIds 还原为原始体 id </p>
 
 </div>
 </div>

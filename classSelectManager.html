@@ -205,7 +205,9 @@ Public 成员函数</h2></td></tr>
 <tr class="memitem:a131302983d1dd7938f2bf7be5ee0486a" id="r_a131302983d1dd7938f2bf7be5ee0486a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a131302983d1dd7938f2bf7be5ee0486a">~SelectManager</a> ()</td></tr>
 <tr class="memitem:adbfd529f0721f76ba35669e83a8142b3" id="r_adbfd529f0721f76ba35669e83a8142b3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adbfd529f0721f76ba35669e83a8142b3">select</a> (double posx, double posy, <a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657a">SelectOp</a> op=<a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657aaa8875bbe4272c0bdd786cfaaedf77921">SelectOp::Toggle</a>)</td></tr>
 <tr class="memitem:ad939ef96cd796704e64817eba47103a6" id="r_ad939ef96cd796704e64817eba47103a6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad939ef96cd796704e64817eba47103a6">selectArea</a> (int xmin, int ymin, int xmax, int ymax, <a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657a">SelectOp</a> op=<a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657aaa8875bbe4272c0bdd786cfaaedf77921">SelectOp::Toggle</a>)</td></tr>
-<tr class="memdesc:ad939ef96cd796704e64817eba47103a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">矩形框选入口（Ctrl+左键拖拽）：按当前选择模式转发给网格、几何或组件选择管理器。 网格模式按 op（Append/Remove/Toggle）做集合运算；几何/组件模式当前忽略 op（仍走原逻辑）。  <br /></td></tr>
+<tr class="memdesc:ad939ef96cd796704e64817eba47103a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">矩形框选入口（Ctrl+左键拖拽）：按当前选择模式转发给网格、几何或组件选择管理器。 网格、几何、组件三种模式均按 op（Append/Remove/Toggle）做集合运算。 网格模式的穿透与否由 <a class="el" href="#a68b57e2dd183289b2e8cc997af961fd4" title="设置网格框选是否穿透（穿透与非穿透并存，由 UI 开关决定走哪条）">setPenetrating()</a> 控制（UI 开关）。  <br /></td></tr>
+<tr class="memitem:a68b57e2dd183289b2e8cc997af961fd4" id="r_a68b57e2dd183289b2e8cc997af961fd4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a68b57e2dd183289b2e8cc997af961fd4">setPenetrating</a> (bool enabled)</td></tr>
+<tr class="memdesc:a68b57e2dd183289b2e8cc997af961fd4"><td class="mdescLeft">&#160;</td><td class="mdescRight">设置网格框选是否穿透（穿透与非穿透并存，由 UI 开关决定走哪条）  <br /></td></tr>
 <tr class="memitem:a295c8f98625c2653cb76be4e39c94b8b" id="r_a295c8f98625c2653cb76be4e39c94b8b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a295c8f98625c2653cb76be4e39c94b8b">setSelectMode</a> (const std::string &amp;select_mode)</td></tr>
 <tr class="memitem:a4edd29afd01113124084355e019f9690" id="r_a4edd29afd01113124084355e019f9690"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4edd29afd01113124084355e019f9690">setFaceSelectionByAngle</a> (bool enabled, double angle_deg)</td></tr>
 <tr class="memdesc:a4edd29afd01113124084355e019f9690"><td class="mdescLeft">&#160;</td><td class="mdescRight">设置网格面选择的角度扩散参数  <br /></td></tr>
@@ -398,7 +400,7 @@ Private 属性</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>矩形框选入口（Ctrl+左键拖拽）：按当前选择模式转发给网格、几何或组件选择管理器。 网格模式按 op（Append/Remove/Toggle）做集合运算；几何/组件模式当前忽略 op（仍走原逻辑）。 </p>
+<p>矩形框选入口（Ctrl+左键拖拽）：按当前选择模式转发给网格、几何或组件选择管理器。 网格、几何、组件三种模式均按 op（Append/Remove/Toggle）做集合运算。 网格模式的穿透与否由 <a class="el" href="#a68b57e2dd183289b2e8cc997af961fd4" title="设置网格框选是否穿透（穿透与非穿透并存，由 UI 开关决定走哪条）">setPenetrating()</a> 控制（UI 开关）。 </p>
 
 </div>
 </div>
@@ -544,6 +546,32 @@ Private 属性</h2></td></tr>
 </div><div class="memdoc">
 
 <p>注入模型层 id 查询接口，供选择器解析单元 id（如边端点对 -&gt; 边 id） </p>
+
+</div>
+</div>
+<a id="a68b57e2dd183289b2e8cc997af961fd4" name="a68b57e2dd183289b2e8cc997af961fd4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a68b57e2dd183289b2e8cc997af961fd4">&#9670;&#160;</a></span>setPenetrating()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SelectManager::setPenetrating </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>enabled</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>设置网格框选是否穿透（穿透与非穿透并存，由 UI 开关决定走哪条） </p>
+<dl class="params"><dt>参数</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">enabled</td><td>true 穿透：视锥几何求交，框内前层与背面单元一并命中；点/体可穿透选中 内部节点/内部体单元，边/面来自已有显式网格； false 非穿透：硬件拾取，受深度遮挡只命中可见最前一层 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>注解</dt><dd>仅对网格模式生效；单选恒为非穿透。 </dd></dl>
 
 </div>
 </div>
