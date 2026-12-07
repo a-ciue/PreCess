@@ -54,7 +54,11 @@ public:
     bool isFloatable() const;
     void setFloatable(bool floatable);
 
-    Q_INVOKABLE void showPanel();
+    /**
+     * @brief 显示面板，可同时激活所在分组的标签页。
+     * @param activate 是否激活面板标签页
+     */
+    Q_INVOKABLE void showPanel(bool activate = false);
     Q_INVOKABLE void hidePanel();
 
     // DockView

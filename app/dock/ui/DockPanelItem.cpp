@@ -7,6 +7,7 @@
 
 #include "DockRuntime.h"
 #include "docking/DockPanel.h"
+#include "docking/PanelGroup.h"
 #include "tree/NodeMetrics.h"
 
 #include <QtMath>
@@ -104,10 +105,15 @@ void DockPanelItem::setFloatable(bool floatable)
     Q_EMIT featuresChanged();
 }
 
-void DockPanelItem::showPanel()
+void DockPanelItem::showPanel(bool activate)
 {
-    if (panel_)
-        panel_->showPanel();
+    if (!panel_)
+        return;
+
+    // 分组只允许激活已显示的面板。
+    panel_->showPanel();
+    if (auto* group = panel_->group(); activate && group)
+        group->setActivePanel(panel_);
 }
 
 void DockPanelItem::hidePanel()

@@ -15,39 +15,6 @@ Page {
     property bool faceSelectByAngle: false
     property real faceSelectAngle: 30.0
 
-    // 标记由功能自动开启的属性渲染，避免影响用户手动打开的属性渲染面板。
-    property bool featureAttributeRenderingActive: false
-    property int featureAttributeRenderingComponentId: -1
-
-    // 结束当前功能自动开启的属性渲染，不影响用户手动控制的属性渲染面板。
-    function cancelFeatureAttributeRendering() {
-        if (!featureAttributeRenderingActive)
-            return
-        if (featureAttributeRenderingComponentId >= 0 && App.registry.scalarRanges)
-            App.registry.scalarRanges.cancel(featureAttributeRenderingComponentId)
-        featureAttributeRenderingActive = false
-        featureAttributeRenderingComponentId = -1
-    }
-
-    Connections {
-        target: App
-        function onActiveOperationChanged() {
-            root.cancelFeatureAttributeRendering()
-        }
-    }
-
-    Connections {
-        target: QModelManager.featureSystem
-        function onScalarAttributeDisplayRequested(componentId, attributeName) {
-            root.featureAttributeRenderingActive = true
-            root.featureAttributeRenderingComponentId = componentId
-            // 自动显示与面板共用参数偏好；窗口仅接收最终配置。
-            let ranges = App.registry.scalarRanges
-            if (ranges)
-                ranges.showAttribute(componentId, attributeName)
-        }
-    }
-
     footer: ToolBar {
         id: toolbar
         // 保留最小高度，并随字体和控件隐式高度增长，避免文字被裁切。

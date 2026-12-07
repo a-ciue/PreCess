@@ -39,6 +39,27 @@ Pane {
         return components.length > 0 ? components[0].component_id : -1
     }
 
+    // 定位结果组件，同步活动对象和树中的选中行。
+    function selectComponent(componentId) {
+        let index = treeModel.findIndexByNodeId(componentId, 1)
+        if (!index.valid) {
+            // 组件可能刚加入模型，增量刷新尚未消费结构通知。
+            treeModel.refresh()
+            index = treeModel.findIndexByNodeId(componentId, 1)
+        }
+        if (!index.valid)
+            return false
+
+        objectTree.makeNodeCurrent(componentId, 1, componentId)
+        treeView.expandToIndex(index)
+        treeView.forceLayout()
+        // 结果定位接管树行，清空视口拾取时应保留该高亮。
+        _selectionFromViewport = false
+        treeView.selectionModel.setCurrentIndex(index, ItemSelectionModel.ClearAndSelect)
+        treeView.positionViewAtIndex(index, TableView.Contain)
+        return true
+    }
+
     readonly property int _nodeTypeModel: 0
     readonly property int _nodeTypeComponent: 1
     readonly property int _nodeTypeMesh: 2
