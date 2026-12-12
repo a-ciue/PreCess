@@ -358,20 +358,6 @@ std::map<GeomSolidId, std::vector<IVtk_IdType>> GeometryActorSelectOp::resolveSo
     return out;
 }
 
-bool GeometryActorSelectOp::resolveSolidOfSubshape(IVtk_IdType sub_id,
-    GeomSolidId& out_solid_id, std::vector<IVtk_IdType>& out_face_sub_ids) const
-{
-    if (!geometry_actor_)
-        return false;
-
-    const GeometrySubshapeIndex* geomIndex = geometry_actor_->geometry_index_;
-    if (!geomIndex)
-        return false;
-
-    return resolveSolidOfSubshapeImpl(geometry_actor_->occ_shape_, *geomIndex, sub_id,
-        out_solid_id, out_face_sub_ids);
-}
-
 vtkSmartPointer<IVtkTools_SubPolyDataFilter> GeometryActorSelectOp::buildHighlight(SelectMode mode)
 {
     vtkSmartPointer<IVtkTools_SubPolyDataFilter> filter;

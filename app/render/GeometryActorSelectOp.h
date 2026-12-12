@@ -76,14 +76,6 @@ public:
     std::map<GeomSolidId, std::vector<IVtk_IdType>> resolveSolidIdsOfSubshapes(
         const std::set<IVtk_IdType>& sub_ids) const;
 
-    /**
-     * @brief 由子形状 id 解析其所属 solid（非穿透框选用，不依赖 picker）
-     * @param sub_id 子形状 id——通常是硬件拾取给出的可见面
-     * @return 找到所属 solid 时返回 true，并回填 solid id 与其所有面的子形状 id
-     */
-    bool resolveSolidOfSubshape(IVtk_IdType sub_id,
-        GeomSolidId& out_solid_id, std::vector<IVtk_IdType>& out_face_sub_ids) const;
-
     vtkSmartPointer<IVtkTools_SubPolyDataFilter> buildHighlight(SelectMode mode);
 
     /**
