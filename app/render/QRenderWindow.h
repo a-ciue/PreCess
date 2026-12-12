@@ -309,7 +309,7 @@ private:
     /** @brief 查询 GUI 记录的有效网格与几何组件并集，供全场景元素隔离确定范围。 */
     std::vector<Index> getSceneComponentIds() const;
     /** @brief 发布当前组件结果，缓存用于场景图重建。 */
-    std::shared_ptr<const MeshDataSnapshot> prepareMeshSnapshot(Index component_id, bool defer_hidden_rebuild = false);
+    std::shared_ptr<const MeshDataSnapshot> prepareMeshSnapshot(Index component_id);
     /** @brief 将裁剪控件值排队交给 GUI，并丢弃停用前的旧交互。 */
     void publishClipPlane(const MeshClipPlane& plane, std::uint64_t revision);
     /** @brief 在 GUI 线程更新所有主网格的隐藏/裁剪数据。 */
@@ -326,17 +326,17 @@ private:
     void applyMeshVisibility(Index component_id, bool visibility);
     void applyGeometryVisibility(Index component_id, bool visibility);
 protected:
-    /** @brief 一组原始单元 ID 及其对应的源网格代次和拾取输出版本。 */
+    /** @brief 一组原始单元 ID 及其对应的源网格代次。 */
     struct ElementSelection {
         std::vector<vtkIdType> ids;
         std::uint64_t generation {};
-        std::uint64_t output_revision {};
     };
     using SelectedElements = std::unordered_map<Index, ElementSelection>;
-    /** @brief 将选择排队交给 GUI，校验选择器参数版本和整批网格输出身份。 */
+    /** @brief 将选择排队交给 GUI，校验选择器参数版本及整批网格的代次和可见性。 */
     void queueSelection(std::shared_ptr<const Selection> snapshot, SelectedElements faces, SelectedElements solids, int revision);
 private:
-    /** @brief 检查选择记录所对应的拾取输出是否仍在使用。 */
+    /** @brief 检查选择记录的源网格代次是否仍然匹配。 */
+    // TODO：另行处理同代网格更换过滤输出后迟到的选择。
     bool matchesElementSelection(Index component_id, const ElementSelection& selection) const;
     /** @brief 立即阻止已经缓存的面、体选择触发命令，等待渲染侧回传新选择。 */
     void invalidateElementSelection();

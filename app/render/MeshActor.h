@@ -48,8 +48,6 @@ public:
     void applyDataSnapshot(std::shared_ptr<const MeshDataSnapshot> snapshot);
     /** @brief 返回当前源数据代次，供选择消息校验原始面身份。 */
     std::uint64_t dataGeneration() const { return data_generation_; }
-    /** @brief 当前已安装的拾取几何版本，纯显隐开关和着色不改变它。 */
-    std::uint64_t outputRevision() const { return data_snapshot_ ? data_snapshot_->output_revision : 0; }
 
     void setVisibility(bool visibility);
     bool isVisible() const;

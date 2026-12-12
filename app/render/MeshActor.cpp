@@ -92,7 +92,9 @@ void MeshActor::applyDataSnapshot(std::shared_ptr<const MeshDataSnapshot> snapsh
     const bool reloaded = snapshot->generation != data_generation_;
     const bool display_changed = visibility_ != snapshot->visible;
     const bool isolation_changed = !data_snapshot_ || data_snapshot_->elements_isolated != snapshot->elements_isolated;
-    const bool outputs_changed = reloaded || outputRevision() != snapshot->output_revision;
+    const bool vector_input_changed = reloaded || isolation_changed
+        || data_snapshot_->visible_faces != snapshot->visible_faces
+        || data_snapshot_->clipped_solids != snapshot->clipped_solids;
     data_snapshot_ = std::move(snapshot);
     const auto& data = *data_snapshot_;
     data_generation_ = data.generation;
@@ -133,7 +135,7 @@ void MeshActor::applyDataSnapshot(std::shared_ptr<const MeshDataSnapshot> snapsh
     face_mapper_->Modified();
     // 裁剪可能让体表面从全三角面变为包含四边形，同步更新内部对角线的屏蔽逻辑。
     solid_mapper_->Modified();
-    if (outputs_changed) {
+    if (vector_input_changed) {
         if (auto* strategy = dynamic_cast<AttriRenderStrategyVector*>(render_strategy_.get()))
             strategy->refreshInput(AttributeOperator(this));
     }

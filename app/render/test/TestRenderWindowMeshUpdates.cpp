@@ -5,6 +5,7 @@
 #include "MakeMeshData.h"
 #include "MakeMeshDataVtk.h"
 #include "MeshActorManager.h"
+#include "MeshActorSelectOp.h"
 #include "QRenderWindow.h"
 #include "QRenderWindowStyle.h"
 #include "QSelection.h"
@@ -21,10 +22,15 @@
 #include <vtkActor.h>
 #include <vtkActorCollection.h>
 #include <vtkCamera.h>
+#include <vtkCellData.h>
 #include <vtkCompositePolyDataMapper.h>
+#include <vtkDisplaySizedImplicitPlaneRepresentation.h>
+#include <vtkDisplaySizedImplicitPlaneWidget.h>
+#include <vtkIdTypeArray.h>
 #include <vtkPartitionedDataSet.h>
 #include <vtkPolyDataMapper.h>
 #include <vtkTexture.h>
+#include <vtkUnstructuredGrid.h>
 
 namespace {
 /** @brief 启用真实 VTK 渲染队列，同时让测试窗口保持离屏。 */
@@ -227,7 +233,7 @@ TEST_CASE("Closing a mesh preserves selection on other meshes", "[visibility][no
     const auto actor_b = scene->mesh_actor_manager_->getComponentActor(b);
     REQUIRE(actor_a);
     REQUIRE(actor_b);
-    const InspectableRenderWindow::ElementSelection old_a { { 0 }, actor_a->dataGeneration(), actor_a->outputRevision() };
+    const InspectableRenderWindow::ElementSelection old_a { { 0 }, actor_a->dataGeneration() };
     if (preselect_b)
         box(6.5);
     CHECK(highlight_count() == (preselect_b ? 2 : 1));
@@ -238,7 +244,7 @@ TEST_CASE("Closing a mesh preserves selection on other meshes", "[visibility][no
     expect_selection(preselect_b ? 1 : 0, b);
     CHECK(highlight_count() == (preselect_b ? 1 : 0));
 
-    // 同代次、同输出版本的 A 仍因已关闭被拒绝，后续 B 的真实回传可以继续使用。
+    // 同代次的 A 仍因已关闭被拒绝，后续 B 的真实回传可以继续使用。
     auto stale = std::make_shared<Selection>();
     stale->type = faces ? ElementEnum::Face : ElementEnum::Solid;
     stale->component_id = a;
@@ -292,4 +298,76 @@ TEST_CASE("Closing a mesh preserves selection on other meshes", "[visibility][no
     }
 
     CHECK(highlight_count() == 0);
+}
+
+//! @brief 通过实际视口入口验证关闭的网格在隔离时跳过裁剪，重新显示后补算。
+TEST_CASE("Isolating a mesh leaves hidden meshes pending until shown", "[visibility][no-window]")
+{
+    ensureTestApplication();
+    constexpr Index a = 7;
+    constexpr Index b = 8;
+    auto mesh_a = MakeMeshData();
+    auto mesh_b = MakeMeshData();
+    for (auto& point : mesh_b.vertex_positions_)
+        point[0] += 6.0;
+    MeshUpdateViewport viewport;
+    auto& item = viewport.item;
+    item.loadMeshData(a, MakeMeshDataVtk(mesh_a));
+    item.loadMeshData(b, MakeMeshDataVtk(mesh_b));
+    item.setMeshVisibility(a, false);
+
+    QRenderWindow::Data* scene = nullptr;
+    item.dispatch_async([&](vtkRenderWindow*, QQuickVTKItem::vtkUserData data) {
+        scene = QRenderWindow::Data::SafeDownCast(data);
+    });
+    viewport.flush();
+    REQUIRE(scene);
+    const auto actor_a = scene->mesh_actor_manager_->getComponentActor(a);
+    const auto actor_b = scene->mesh_actor_manager_->getComponentActor(b);
+    REQUIRE(actor_a);
+    REQUIRE(actor_b);
+    CHECK_FALSE(actor_a->isVisibilityEnabled());
+    const MeshActorSelectOp select_a(actor_a);
+    const MeshActorSelectOp select_b(actor_b);
+    const vtkSmartPointer<vtkUnstructuredGrid> before_clip = select_a.getClippedSolidData();
+    REQUIRE(before_clip);
+    REQUIRE(before_clip->GetNumberOfCells() == 2);
+
+    // 保留 x >= 2 的体。渲染控件回传平面后，GUI 只为可见的 B 发布裁剪结果。
+    item.setMeshClip(true);
+    item.dispatch_async([&](vtkRenderWindow*, QQuickVTKItem::vtkUserData) {
+        auto* plane = scene->plane_widget_->GetDisplaySizedImplicitPlaneRepresentation();
+        plane->SetOrigin(2.0, 0.0, 0.0);
+        plane->SetNormal(-1.0, 0.0, 0.0);
+        scene->plane_widget_->InvokeEvent(vtkCommand::InteractionEvent);
+    });
+    viewport.flush();
+    QCoreApplication::processEvents();
+    viewport.flush();
+    QCoreApplication::processEvents();
+
+    auto selected = std::make_shared<Selection>();
+    selected->type = ElementEnum::Solid;
+    selected->component_id = b;
+    selected->ids = { 0 };
+    item.queueSelection(selected, {}, { { b, { { 0 }, actor_b->dataGeneration() } } }, item.selectionRevision());
+    QCoreApplication::processEvents();
+    item.setMeshVisibility(a, false);
+    item.isolateSelectedSolids();
+    viewport.flush();
+    CHECK_FALSE(actor_a->isVisibilityEnabled());
+    CHECK(select_a.getClippedSolidData() == before_clip.GetPointer());
+    CHECK(actor_b->isVisibilityEnabled());
+    CHECK(select_b.getClippedSolidData()->GetNumberOfCells() == 1);
+
+    item.setMeshVisibility(a, true);
+    viewport.flush();
+    CHECK(actor_a->isVisibilityEnabled());
+    auto* clipped = select_a.getClippedSolidData();
+    REQUIRE(clipped);
+    CHECK(clipped != before_clip.GetPointer());
+    REQUIRE(clipped->GetNumberOfCells() == 1);
+    auto* ids = vtkIdTypeArray::SafeDownCast(clipped->GetCellData()->GetArray("vtkOriginalCellIds"));
+    REQUIRE(ids);
+    CHECK(ids->GetValue(0) == 1);
 }

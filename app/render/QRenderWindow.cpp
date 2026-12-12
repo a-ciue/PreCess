@@ -560,9 +560,9 @@ void QRenderWindow::applyClipPlane(const MeshClipPlane& plane)
     });
 }
 
-std::shared_ptr<const MeshDataSnapshot> QRenderWindow::prepareMeshSnapshot(Index component_id, bool defer_hidden_rebuild)
+std::shared_ptr<const MeshDataSnapshot> QRenderWindow::prepareMeshSnapshot(Index component_id)
 {
-    auto snapshot = mesh_pipeline_data_.at(component_id)->createSnapshot(defer_hidden_rebuild);
+    auto snapshot = mesh_pipeline_data_.at(component_id)->createSnapshot();
     if (snapshot->mesh_outputs_rebuilt)
         invalidateElementSelection();
     mesh_snapshots_[component_id] = snapshot;
@@ -646,16 +646,17 @@ void QRenderWindow::applyElementOperation(ElementKind kind, ElementOperation ope
             const auto face = faces.find(id);
             const auto solid = solids.find(id);
             const bool keep = face != faces.end() || solid != solids.end();
+            // 已关闭的网格保持原快照，待处理的裁剪留到重新显示时计算。
             if (auto pipeline = mesh_pipeline_data_.find(id);
-                pipeline != mesh_pipeline_data_.end() && pipeline->second->generation() != 0) {
+                pipeline != mesh_pipeline_data_.end() && pipeline->second->generation() != 0
+                && pipeline->second->isVisibilityEnabled()) {
                 if (keep) {
                     pipeline->second->isolateElements(face != faces.end() ? face->second : empty_ids,
                         solid != solids.end() ? solid->second : empty_ids);
                 } else {
                     pipeline->second->setVisibility(false);
                 }
-                // 不可见组件只发布开关，已有的待重建工作留到下一次显示。
-                snapshots.emplace_back(id, prepareMeshSnapshot(id, !keep));
+                snapshots.emplace_back(id, prepareMeshSnapshot(id));
             }
             if (auto geometry = geometry_visibility_.find(id); geometry != geometry_visibility_.end()) {
                 geometry->second = false;
@@ -770,6 +771,8 @@ void QRenderWindow::applyMeshVisibility(Index component_id, bool visibility)
     auto& pipeline = mesh_pipeline_data_[component_id];
     if (!pipeline)
         pipeline = std::make_unique<MeshPipelineData>();
+    if (!visibility && !pipeline->isVisibilityEnabled())
+        return;
     pipeline->setVisibility(visibility);
     // 显示网格时恢复人工隐藏/隔离；仅关闭整体开关时不动面、体隐藏集合。
     if (visibility) {
@@ -778,7 +781,7 @@ void QRenderWindow::applyMeshVisibility(Index component_id, bool visibility)
 
     // 未加载时只保存 GUI 意图，由首次有效快照携带，避免旧的无版本命令覆盖新状态。
     if (pipeline->generation() != 0) {
-        const auto snapshot = prepareMeshSnapshot(component_id, !visibility);
+        const auto snapshot = prepareMeshSnapshot(component_id);
         const bool output_changed = snapshot->mesh_outputs_rebuilt;
         dispatch_async([component_id, visibility, snapshot, output_changed,
                            revision = selection_revision_, this](vtkRenderWindow*, vtkUserData user_data) {
@@ -843,24 +846,23 @@ void QRenderWindow::publishSelection()
     auto selection = select_manager_->getSelection();
     if (selection && selection->component_id < 0)
         selection->component_id = cur_component_id_;
-    // 记录渲染端已安装的版本，不能用 GUI 最新版本给旧拾取结果盖章。
-    const auto with_output_version = [this](auto ids_by_component) {
+    // 使用渲染端已安装的网格代次，供 GUI 拒绝重载前的迟到选择。
+    const auto with_generation = [this](auto ids_by_component) {
         SelectedElements result;
         for (auto& [id, ids] : ids_by_component) {
             if (auto actor = data_->mesh_actor_manager_->getComponentActor(id))
-                result.emplace(id, ElementSelection { std::move(ids), actor->dataGeneration(), actor->outputRevision() });
+                result.emplace(id, ElementSelection { std::move(ids), actor->dataGeneration() });
         }
         return result;
     };
-    queueSelection(std::move(selection), with_output_version(select_manager_->selectedFaceIdsByComponent()),
-        with_output_version(select_manager_->selectedSolidsByComponent()), render_selection_revision_);
+    queueSelection(std::move(selection), with_generation(select_manager_->selectedFaceIdsByComponent()),
+        with_generation(select_manager_->selectedSolidsByComponent()), render_selection_revision_);
 }
 
 bool QRenderWindow::matchesElementSelection(Index component_id, const ElementSelection& selection) const
 {
     const auto found = mesh_snapshots_.find(component_id);
-    return found != mesh_snapshots_.end() && found->second->generation == selection.generation
-        && found->second->output_revision == selection.output_revision;
+    return found != mesh_snapshots_.end() && found->second->generation == selection.generation;
 }
 
 void QRenderWindow::invalidateElementSelection()
@@ -876,7 +878,7 @@ void QRenderWindow::queueSelection(std::shared_ptr<const Selection> snapshot,
             faces = std::move(faces), solids = std::move(solids), revision]() mutable {
             if (revision != selection_revision_)
                 return;
-            // 任一组件输出过期即丢弃整批，让 QML 与内部命令看到同一份选择。
+            // 任一组件网格已换代或关闭即丢弃整批，让 QML 与内部命令看到同一份选择。
             const auto matches = [this](const SelectedElements& selected) {
                 return std::ranges::all_of(selected, [this](const auto& entry) {
                     return matchesElementSelection(entry.first, entry.second)

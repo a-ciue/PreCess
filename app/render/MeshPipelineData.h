@@ -46,11 +46,9 @@ struct MeshDataSnapshot {
     std::uint64_t revision { };
     /** @brief 本次生成快照时是否重建可见网格输出；缓存重放不依据此标记。 */
     bool mesh_outputs_rebuilt { false };
-    /** @brief 生成当前拾取输出时的快照版本，仅重建输出时更新。 */
-    std::uint64_t output_revision { };
     bool visible { true };
     /** @brief 全场景元素隔离时，只绘制并拾取保留单元。 */
-    bool elements_isolated { false };
+    bool elements_isolated { false }; // TODO：绘制和拾取改为依据最终显隐后，与管线中的隔离标记一并移除。
     MeshClipPlane clip;
     std::optional<ScalarDisplayConfig> scalar_config;
     std::shared_ptr<const MeshData> source;
@@ -110,8 +108,8 @@ public:
     std::optional<std::array<double, 2>> scalarRange(const std::string& attribute);
     /** @brief 校验并保存完整显示配置，空值取消着色和筛选；无效参数不改变当前结果。 */
     void setScalarConfig(std::optional<ScalarDisplayConfig> config);
-    /** @brief 按需生成可见网格输出，发布带重建标记和递增版本的快照。允许隐藏时推迟待处理的重建。 */
-    std::shared_ptr<const MeshDataSnapshot> createSnapshot(bool defer_hidden_rebuild = false);
+    /** @brief 按需生成可见网格输出，发布带重建标记和递增版本的快照。 */
+    std::shared_ptr<const MeshDataSnapshot> createSnapshot();
     /** @brief 返回原始网格代次，用于丢弃旧选择消息。 */
     std::uint64_t generation() const { return generation_; }
 
@@ -133,13 +131,14 @@ private:
     std::vector<vtkIdType> hidden_face_ids_;
     std::vector<vtkIdType> hidden_solid_ids_; //> 原始体 ID；因 solid_data_ 恒等，等同单元下标
     /** @brief 未裁剪的可见体缓存。体隐藏变化或网格重载时清空。 */
+    // TODO：持久化体范围提取和隐藏过滤器，隐藏集合变化时换入新 ID 数组。裁剪复用前两段输出，继续通过 publishSolids() 发布。
     vtkSmartPointer<vtkUnstructuredGrid> visible_solids_cache_;
     MeshClipPlane clip_;
     // 值域缓存属于本次源数据；筛选仅保存条件，不修改原始属性和连通性。
     std::map<std::string, std::optional<std::array<double, 2>>> scalar_ranges_;
     std::optional<ScalarDisplayConfig> scalar_config_;
     bool visible_ { true };
-    bool elements_isolated_ { false };
+    bool elements_isolated_ { false }; // TODO：隐藏和隔离统一写入最终显隐，独立边、箭头、诊断和线框按显隐输出后移除。
     bool dirty_ { true };
     std::uint64_t generation_ { };
     std::uint64_t revision_ { };

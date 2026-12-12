@@ -291,30 +291,3 @@ TEST_CASE("SolidHideFilter passes through empty grids with points intact")
     CHECK(filter->GetOutput()->GetNumberOfCells() == 0);
     CHECK(filter->GetOutput()->GetPoints() == input->GetPoints());
 }
-
-//! @brief 隔离关闭未选网格时复用既有输出，重新显示才补算待处理的裁剪。
-TEST_CASE("Hidden mesh snapshot defers pending clip rebuild until shown")
-{
-    auto mesh = MakeMeshData();
-    MeshPipelineData data;
-    data.loadModelData(MakeMeshDataVtk(mesh));
-    const auto original = data.createSnapshot();
-    data.setVisibility(false);
-    MeshClipPlane plane;
-    plane.enabled = true;
-    plane.origin = { 2.0, 0.0, 0.0 };
-    plane.normal = { -1.0, 0.0, 0.0 };
-    data.setClipPlane(plane);
-    const auto hidden = data.createSnapshot(true);
-    CHECK_FALSE(hidden->visible);
-    CHECK_FALSE(hidden->mesh_outputs_rebuilt);
-    CHECK(hidden->output_revision == original->output_revision);
-    CHECK(hidden->clipped_solids == original->clipped_solids);
-
-    data.setVisibility(true);
-    const auto shown = data.createSnapshot();
-    CHECK(shown->mesh_outputs_rebuilt);
-    CHECK(shown->output_revision > hidden->output_revision);
-    CHECK(visibleSolidIds(shown->solid_surface) == std::vector<vtkIdType> { 1 });
-    CHECK(shown->solid_internal_edges == original->solid_internal_edges);
-}

@@ -727,6 +727,7 @@ void MeshPipelineData::rebuildOutputs()
         face_clipper->SetImplicitFunction(plane);
         face_clipper->Update();
         faces = face_clipper->GetOutput();
+        // TODO：独立边有显隐输出后，按实际可见边决定是否裁剪。
         if (!elements_isolated_) {
             edge_clipper->SetInputData(edges);
             edge_clipper->SetImplicitFunction(plane);
@@ -755,7 +756,6 @@ void MeshPipelineData::rebuildOutputs()
 
     prepared_ = std::make_shared<MeshDataSnapshot>();
     prepared_->source = source_;
-    prepared_->output_revision = revision_ + 1;
     prepared_->elements_isolated = elements_isolated_;
     prepared_->clip = clip_;
     prepared_->model_data = model_data_;
@@ -785,14 +785,13 @@ void MeshPipelineData::rebuildOutputs()
     dirty_ = false;
 }
 
-std::shared_ptr<const MeshDataSnapshot> MeshPipelineData::createSnapshot(bool defer_hidden_rebuild)
+std::shared_ptr<const MeshDataSnapshot> MeshPipelineData::createSnapshot()
 {
     assertOwnerThread();
     if (!source_)
         throw std::logic_error("MeshPipelineData has no source mesh");
     // 重建会清除 dirty_，先记录本次计算情况，再写入新发布的快照。
-    const bool mesh_outputs_rebuilt = !prepared_ || prepared_->source != source_
-        || (dirty_ && (!defer_hidden_rebuild || visible_));
+    const bool mesh_outputs_rebuilt = dirty_ || !prepared_;
     if (mesh_outputs_rebuilt)
         rebuildOutputs();
     auto snapshot = std::make_shared<MeshDataSnapshot>(*prepared_);

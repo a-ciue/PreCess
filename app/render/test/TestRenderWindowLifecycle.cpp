@@ -722,7 +722,7 @@ TEST_CASE("QRenderWindow discards stale selection snapshots after mesh reload")
     stale->component_id = 7;
     stale->ids = { 5 };
     item.queueSelection(stale,
-        { { 7, { { 5 }, std::numeric_limits<std::uint64_t>::max(), 1 } } }, {},
+        { { 7, { { 5 }, std::numeric_limits<std::uint64_t>::max() } } }, {},
         item.selectionRevision());
     QCoreApplication::processEvents();
     CHECK(updates == baseline + 1);
@@ -733,7 +733,7 @@ TEST_CASE("QRenderWindow discards stale selection snapshots after mesh reload")
     CHECK(published->ids(1) == 1);
 
     // 组件已不在当前管线中同样整批拒绝，空快照也不能把已有选择清掉。
-    item.queueSelection(nullptr, { { 8, { { 6 }, 1, 1 } } }, {}, item.selectionRevision());
+    item.queueSelection(nullptr, { { 8, { { 6 }, 1 } } }, {}, item.selectionRevision());
     QCoreApplication::processEvents();
     CHECK(updates == baseline + 1);
     published = item.selectedIDs();
@@ -797,7 +797,7 @@ TEST_CASE("QRenderWindow isolates selected elements across the entire scene", "[
     bool stale = false;
     SECTION("selected faces") { faces = true; }
     SECTION("selected solids") {}
-    SECTION("stale solid selection after a same-generation range change") { stale = true; }
+    SECTION("range change immediately clears the cached solid selection") { stale = true; }
 
     int notifications = 0;
     const auto conn = QObject::connect(&item, &QRenderWindow::componentVisibilityChanged, &item,
@@ -815,36 +815,29 @@ TEST_CASE("QRenderWindow isolates selected elements across the entire scene", "[
             const auto actor = scene.mesh_actor_manager_->getComponentActor(ids[i]);
             REQUIRE(actor);
             selection.emplace(ids[i], InspectableRenderWindow::ElementSelection {
-                { 0 }, actor->dataGeneration(), actor->outputRevision() });
+                { 0 }, actor->dataGeneration() });
         }
         const auto unselected_actor = scene.mesh_actor_manager_->getComponentActor(ids[2]);
         REQUIRE(unselected_actor);
         const InspectableRenderWindow::ElementSelection unselected {
-            { 0 }, unselected_actor->dataGeneration(), unselected_actor->outputRevision() };
+            { 0 }, unselected_actor->dataGeneration() };
         auto packet = std::make_shared<Selection>();
         packet->type = faces ? ElementEnum::Face : ElementEnum::Solid;
         packet->ids = { 0 };
-        const auto submit = [&] {
-            item.queueSelection(packet, faces ? selection : decltype(selection) {},
-                faces ? decltype(selection) {} : selection, item.selectionRevision());
-        };
-        submit();
+        item.queueSelection(packet, faces ? selection : decltype(selection) {},
+            faces ? decltype(selection) {} : selection, item.selectionRevision());
         QCoreApplication::processEvents();
         if (stale) {
             REQUIRE(item.setAttriMode(ids[0], "solid_range", static_cast<int>(Mode::SCALAR),
                 { { "display_range", QVariantList { 1.0, 1.0 } } }));
             item.isolateSelectedSolids(); // 渲染队列尚未回传空选择。
             CHECK(notifications == 0);
-            submit(); // 同代次的旧输出迟到。
-            QCoreApplication::processEvents();
-            item.isolateSelectedSolids();
-            CHECK(notifications == 0);
         } else {
             if (faces)
                 item.isolateSelectedFaces();
             else
                 item.isolateSelectedSolids();
-            // 未选网格只改开关，旧输出版本仍相同，也不能接收其迟到选择。
+            // 未选网格只改开关，网格代次仍相同，也不能接收其迟到选择。
             item.queueSelection(packet, {}, { { ids[2], unselected } }, item.selectionRevision());
             QCoreApplication::processEvents();
             item.isolateSelectedSolids();

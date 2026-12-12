@@ -18,7 +18,6 @@
 #include <vtkPolyDataMapper.h>
 #include <vtkProperty.h>
 #include <vtkRenderer.h>
-#include <vtkUnstructuredGrid.h>
 
 #include <spdlog/spdlog.h>
 
@@ -114,7 +113,7 @@ void SolidSelectorHighlight::select(double posx, double posy,
         ? vtkIdTypeArray::SafeDownCast(picked_data->GetCellData()->GetArray("vtkOriginalCellIds")) : nullptr;
     const auto selected_solid_id = ids && picked_cell_id >= 0 && picked_cell_id < ids->GetNumberOfValues()
         ? ids->GetValue(picked_cell_id) : vtkIdType { -1 };
-    if (!select_op_.isSolidSelectable(selected_solid_id)) {
+    if (selected_solid_id < 0 || selected_solid_id >= select_op_.getOriginalSolidCount()) {
         if (op == SelectOp::Toggle)
             clear();
         return;
@@ -172,7 +171,7 @@ void SolidSelectorHighlight::selectArea(
     // 反查 render cell id -> 原 solid id（去重），再按 op 做集合运算（见下方 switch）
     std::unordered_set<vtkIdType> to_add;
 
-    // 1) 体表面：solid actor 的命中即体表面 render cell id
+    // 普通框选以体 Actor 实际绘制的数据为准，含原始内部线框。
     auto it = hits.find(&select_op_.getSolidActor());
     if (it != hits.end() && !it->second.empty()) {
         const auto& picked = it->second;
@@ -187,30 +186,15 @@ void SolidSelectorHighlight::selectArea(
             ? vtkIdTypeArray::SafeDownCast(poly->GetCellData()->GetArray("vtkOriginalCellIds"))
             : nullptr;
         if (orig_cell_ids) {
+            const auto solid_count = select_op_.getOriginalSolidCount();
             for (vtkIdType cid : picked) {
                 if (cid >= 0 && cid < orig_cell_ids->GetNumberOfValues()) {
                     const auto orig = orig_cell_ids->GetValue(cid);
-                    if (orig >= 0)
+                    if (orig >= 0 && orig < solid_count)
                         to_add.insert(orig);
                 }
             }
         }
-    }
-
-    // 原始内部线框可能命中已隐藏体。按最终可见体过滤候选，只扫描一次体输出。
-    auto* visible = select_op_.getClippedSolidData();
-    auto* visible_ids = visible
-        ? vtkIdTypeArray::SafeDownCast(visible->GetCellData()->GetArray("vtkOriginalCellIds")) : nullptr;
-    if (visible_ids && !to_add.empty()) {
-        std::unordered_set<vtkIdType> retained;
-        for (vtkIdType i = 0; i < visible_ids->GetNumberOfValues(); ++i) {
-            const auto id = visible_ids->GetValue(i);
-            if (to_add.contains(id))
-                retained.insert(id);
-        }
-        to_add = std::move(retained);
-    } else {
-        to_add.clear();
     }
 
     applySolidSelection(to_add, op);
