@@ -219,11 +219,8 @@ void GeometrySelectManager::selectArea(int xmin, int ymin, int xmax, int ymax, S
         if (select_mode_ == SelectMode::GeometrySolid) {
             auto solids = select_op->resolvePickedSolids(picker_.Get(), shapeId);
             auto& dst = solids_by_component[*component_id];
-            for (auto& [solidId, faceSubIds] : solids) {
-                auto [it, inserted] = dst.emplace(solidId, std::move(faceSubIds));
-                (void)inserted;
-                (void)it;
-            }
+            for (auto& [solidId, faceSubIds] : solids)
+                dst.emplace(solidId, std::move(faceSubIds));
             continue;
         }
 
