@@ -138,19 +138,15 @@ void GeometrySelectManager::selectAreaNonPenetrating(int xmin, int ymin, int xma
             continue;
 
         if (select_mode_ == SelectMode::GeometrySolid) {
-            std::set<GeomSolidId> applied;
+            std::set<IVtk_IdType> unique_sub_ids;
             for (vtkIdType cell_id : cell_ids) {
                 auto subId = select_op->subshapeIdOfCell(*picked, cell_id);
-                if (!subId)
-                    continue;
-                GeomSolidId solidId = kInvalidGeomSolidId;
-                std::vector<IVtk_IdType> faceSubIds;
-                if (!select_op->resolveSolidOfSubshape(*subId, solidId, faceSubIds))
-                    continue;
-                if (!applied.insert(solidId).second)
-                    continue;
-                static_cast<GeometrySolidSelectorHighlight*>(sel)->toggleSolid(solidId, faceSubIds, op);
+                if (subId)
+                    unique_sub_ids.insert(*subId);
             }
+            auto solids = select_op->resolveSolidIdsOfSubshapes(unique_sub_ids);
+            for (const auto& [solidId, faceSubIds] : solids)
+                static_cast<GeometrySolidSelectorHighlight*>(sel)->toggleSolid(solidId, faceSubIds, op);
             continue;
         }
 
