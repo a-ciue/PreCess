@@ -50,6 +50,17 @@ static bool firstId(const NCollection_List<IVtk_IdType>& list, IVtk_IdType& outI
     return true;
 }
 
+static std::optional<TopAbs_ShapeEnum> wantTypeOfMode(SelectMode mode)
+{
+    if (mode == SelectMode::GeometryFace)
+        return TopAbs_FACE;
+    if (mode == SelectMode::GeometryEdge)
+        return TopAbs_EDGE;
+    if (mode == SelectMode::GeometryVertex)
+        return TopAbs_VERTEX;
+    return std::nullopt;
+}
+
 static std::optional<Index> mapSubshapeToGeomId(const OccShapeHandle& occShape,
     const GeometrySubshapeIndex& geomIndex,
     TopAbs_ShapeEnum wantType,
@@ -165,26 +176,14 @@ std::optional<Index> GeometryActorSelectOp::resolvePickedSubshape(IVtkTools_Shap
     if (!picker)
         return std::nullopt;
 
-    TopAbs_ShapeEnum wantType;
-    if (mode == SelectMode::GeometryFace)
-        wantType = TopAbs_FACE;
-    else if (mode == SelectMode::GeometryEdge)
-        wantType = TopAbs_EDGE;
-    else if (mode == SelectMode::GeometryVertex)
-        wantType = TopAbs_VERTEX;
-    else
+    if (!wantTypeOfMode(mode))
         return std::nullopt;
 
     out_sub_id = -1;
     if (!firstId(picker->GetPickedSubShapesIds(shapeId, false), out_sub_id))
         return std::nullopt;
 
-    const GeometrySubshapeIndex* geomIndex = geometry_actor_->geometry_index_;
-    if (!geomIndex)
-        return std::nullopt;
-
-    ElementEnum::Type elemType = ElementEnum::None;
-    return mapSubshapeToGeomId(geometry_actor_->occ_shape_, *geomIndex, wantType, out_sub_id, elemType);
+    return resolveSubshapeGeomId(out_sub_id, mode);
 }
 
 std::vector<std::pair<IVtk_IdType, Index>> GeometryActorSelectOp::resolvePickedSubshapes(
@@ -194,28 +193,14 @@ std::vector<std::pair<IVtk_IdType, Index>> GeometryActorSelectOp::resolvePickedS
     if (!picker)
         return out;
 
-    TopAbs_ShapeEnum wantType;
-    if (mode == SelectMode::GeometryFace)
-        wantType = TopAbs_FACE;
-    else if (mode == SelectMode::GeometryEdge)
-        wantType = TopAbs_EDGE;
-    else if (mode == SelectMode::GeometryVertex)
-        wantType = TopAbs_VERTEX;
-    else
-        return out;
-
-    const GeometrySubshapeIndex* geomIndex = geometry_actor_->geometry_index_;
-    if (!geomIndex)
+    if (!wantTypeOfMode(mode))
         return out;
 
     const NCollection_List<IVtk_IdType> subs = picker->GetPickedSubShapesIds(shapeId, true);
     out.reserve(static_cast<size_t>(subs.Extent()));
     for (const IVtk_IdType subId : subs) {
-        ElementEnum::Type elemType = ElementEnum::None;
-        if (auto geomId = mapSubshapeToGeomId(
-                geometry_actor_->occ_shape_, *geomIndex, wantType, subId, elemType)) {
+        if (auto geomId = resolveSubshapeGeomId(subId, mode))
             out.emplace_back(subId, *geomId);
-        }
     }
     return out;
 }
@@ -245,14 +230,8 @@ std::optional<Index> GeometryActorSelectOp::resolveSubshapeGeomId(IVtk_IdType su
     if (!geometry_actor_)
         return std::nullopt;
 
-    TopAbs_ShapeEnum wantType;
-    if (mode == SelectMode::GeometryFace)
-        wantType = TopAbs_FACE;
-    else if (mode == SelectMode::GeometryEdge)
-        wantType = TopAbs_EDGE;
-    else if (mode == SelectMode::GeometryVertex)
-        wantType = TopAbs_VERTEX;
-    else
+    const auto wantType = wantTypeOfMode(mode);
+    if (!wantType)
         return std::nullopt;
 
     const GeometrySubshapeIndex* geomIndex = geometry_actor_->geometry_index_;
@@ -260,7 +239,7 @@ std::optional<Index> GeometryActorSelectOp::resolveSubshapeGeomId(IVtk_IdType su
         return std::nullopt;
 
     ElementEnum::Type elemType = ElementEnum::None;
-    return mapSubshapeToGeomId(geometry_actor_->occ_shape_, *geomIndex, wantType, sub_id, elemType);
+    return mapSubshapeToGeomId(geometry_actor_->occ_shape_, *geomIndex, *wantType, sub_id, elemType);
 }
 
 std::optional<std::array<double, 3>> GeometryActorSelectOp::vertexPoint(IVtk_IdType sub_id) const
