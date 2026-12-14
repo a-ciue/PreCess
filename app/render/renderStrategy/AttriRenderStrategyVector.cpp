@@ -1,5 +1,6 @@
 #include "AttriRenderStrategyVector.h"
 #include <vtkActor.h>
+#include <vtkAlgorithmOutput.h>
 #include <vtkArrowSource.h>
 #include <vtkCellData.h>
 #include <vtkDataArray.h>
@@ -34,6 +35,7 @@ void AttriRenderStrategyVector::render(
     std::map<std::string, std::any> args)
 {
     this->cancelActiveAttribute(op);
+    attribute_.clear();
     // 提取glyphScale参数
     double glyph_scale = op.getMeshScale() * 0.5;
     auto it = args.find("glyph_scale");
@@ -53,8 +55,9 @@ void AttriRenderStrategyVector::render(
     if (array) {
         if (!isValidVectorArray(array, attr_name))
             return;
-        vtkSmartPointer<vtkPolyData> point_data = op.getPointGlyphInput(attr_name);
-        createGlyph3D(op, point_data, { 1.0, 0.0, 0.0 }, glyph_scale);
+        attribute_ = attr_name;
+        domain_ = ElementType::VERTEX;
+        createGlyph3D(op, { 1.0, 0.0, 0.0 }, glyph_scale);
         return;
     }
     // 判断是否是边属性
@@ -62,8 +65,9 @@ void AttriRenderStrategyVector::render(
     if (array) {
         if (!isValidVectorArray(array, attr_name))
             return;
-        vtkSmartPointer<vtkPolyData> glyph_input = op.getEdgeGlyphInput(attr_name);
-        createGlyph3D(op, glyph_input, { 1.0, 0.6, 0.0 }, glyph_scale);
+        attribute_ = attr_name;
+        domain_ = ElementType::EDGE;
+        createGlyph3D(op, { 1.0, 0.6, 0.0 }, glyph_scale);
         return;
     }
     // 判断是否是面属性
@@ -71,8 +75,9 @@ void AttriRenderStrategyVector::render(
     if (array) {
         if (!isValidVectorArray(array, attr_name))
             return;
-        vtkSmartPointer<vtkPolyData> glyphInput = op.getFaceGlyphInput(attr_name);
-        createGlyph3D(op, glyphInput, { 0.0, 0.0, 1.0 }, glyph_scale);
+        attribute_ = attr_name;
+        domain_ = ElementType::FACE;
+        createGlyph3D(op, { 0.0, 0.0, 1.0 }, glyph_scale);
         return;
     }
     // 判断是否是体属性
@@ -80,19 +85,39 @@ void AttriRenderStrategyVector::render(
     if (array) {
         if (!isValidVectorArray(array, attr_name))
             return;
-        vtkSmartPointer<vtkPolyData> glyphInput = op.getSolidGlyphInput(attr_name);
-        createGlyph3D(op, glyphInput, { 0.0, 0.6, 0.0 }, glyph_scale);
+        attribute_ = attr_name;
+        domain_ = ElementType::SOLID;
+        createGlyph3D(op, { 0.0, 0.6, 0.0 }, glyph_scale);
         return;
     }
 
     spdlog::error("Attribute {} not found in point, edge, face or solid data.", attr_name);
 }
 
-void AttriRenderStrategyVector::createGlyph3D(AttributeOperator& op, vtkDataSet* input, const std::array<double, 3>& color, double scale)
+void AttriRenderStrategyVector::refreshInput(AttributeOperator op)
 {
-    if (!input)
+    auto* connection = op.getGlyph3DMapper()->GetInputConnection(0, 0);
+    auto* glyph = connection ? vtkGlyph3D::SafeDownCast(connection->GetProducer()) : nullptr;
+    if (!glyph || attribute_.empty())
         return;
 
+    // 保留既有箭头设置，只替换当前域的单元输入。
+    vtkSmartPointer<vtkPolyData> input;
+    switch (domain_) {
+    case ElementType::VERTEX: input = op.getPointGlyphInput(attribute_); break;
+    case ElementType::EDGE: input = op.getEdgeGlyphInput(attribute_); break;
+    case ElementType::FACE: input = op.getFaceGlyphInput(attribute_); break;
+    case ElementType::SOLID: input = op.getSolidGlyphInput(attribute_); break;
+    }
+    if (input && input->GetNumberOfPoints() > 0 && !isValidVectorArray(input->GetPointData()->GetVectors(), attribute_))
+        input = nullptr;
+    if (!input)
+        input = vtkSmartPointer<vtkPolyData>::New();
+    glyph->SetInputData(input);
+}
+
+void AttriRenderStrategyVector::createGlyph3D(AttributeOperator& op, const std::array<double, 3>& color, double scale)
+{
     vtkNew<vtkArrowSource> arrow_source; // 箭头源
     arrow_source->SetTipResolution(16);
     arrow_source->SetTipLength(0.3);
@@ -100,11 +125,9 @@ void AttriRenderStrategyVector::createGlyph3D(AttributeOperator& op, vtkDataSet*
 
     vtkNew<vtkGlyph3D> glyph3D; // 过滤器
     glyph3D->SetSourceConnection(arrow_source->GetOutputPort());
-    glyph3D->SetInputData(input);
     glyph3D->SetScaleModeToScaleByVector();
     glyph3D->SetScaleFactor(scale);
     glyph3D->OrientOn();
-    glyph3D->Update();
 
     vtkPolyDataMapper* mapper = op.getGlyph3DMapper();
     mapper->SetInputConnection(glyph3D->GetOutputPort());
@@ -113,5 +136,6 @@ void AttriRenderStrategyVector::createGlyph3D(AttributeOperator& op, vtkDataSet*
     vtkActor* glyph_actor = op.getGlyph3DActor();
     glyph_actor->SetMapper(mapper);
     glyph_actor->GetProperty()->SetColor(const_cast<double*>(color.data()));
-    glyph_actor->SetVisibility(1);
+    glyph_actor->SetVisibility(op.isMeshVisible());
+    refreshInput(op);
 }

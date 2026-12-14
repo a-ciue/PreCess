@@ -248,6 +248,19 @@ void MeshSelectManager::clearSelection()
     this->component_selectors_.clear();
 }
 
+bool MeshSelectManager::clearElementSelection(Index component_id)
+{
+    if (select_mode_ != SelectMode::Face && select_mode_ != SelectMode::Solid)
+        return false;
+    const auto found = component_selectors_.find(component_id);
+    if (found == component_selectors_.end())
+        return false;
+
+    // 清空选择与高亮，保留分区占位，避免后续按容器大小分配时撞上其他组件。
+    found->second->clear();
+    return true;
+}
+
 void MeshSelectManager::setMeshIdQuery(const IMeshIdQuery* id_query)
 {
     id_query_ = id_query;
@@ -320,6 +333,29 @@ std::unordered_map<Index, std::vector<vtkIdType>> MeshSelectManager::selectedFac
         face_ids.reserve(selection.ids.size());
         for (Index id : selection.ids)
             face_ids.push_back(static_cast<vtkIdType>(id));
+    }
+    return result;
+}
+
+std::unordered_map<Index, std::vector<vtkIdType>> MeshSelectManager::selectedSolidsByComponent()
+{
+    std::unordered_map<Index, std::vector<vtkIdType>> result;
+    if (select_mode_ != SelectMode::Solid)
+        return result;
+
+    for (auto& [comp_id, selector] : component_selectors_) {
+        auto* solid_selector = dynamic_cast<SolidSelectorHighlight*>(selector.get());
+        if (!solid_selector)
+            continue;
+
+        SelectionVtk selection = solid_selector->get();
+        if (selection.ids.empty())
+            continue;
+
+        auto& solid_ids = result[comp_id];
+        solid_ids.reserve(selection.ids.size());
+        for (Index id : selection.ids)
+            solid_ids.push_back(static_cast<vtkIdType>(id));
     }
     return result;
 }

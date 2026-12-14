@@ -120,6 +120,13 @@ precess_test_link_libraries(TestScalarRenderRange vtkPart TestDeps
 )
 vtk_module_autoinit(TARGETS TestScalarRenderRange MODULES VTK::FiltersGeometry VTK::FiltersExtraction)
 
+# TestMeshSolidHiding（体隐藏/隔离：SolidHideFilter 过滤链、裁剪后体身份、快照与线框缓存复用）
+precess_add_test(TestMeshSolidHiding TestMeshSolidHiding.cpp)
+precess_test_link_libraries(TestMeshSolidHiding vtkPart TestDeps
+    VTK::FiltersGeometry VTK::FiltersExtraction
+)
+vtk_module_autoinit(TARGETS TestMeshSolidHiding MODULES VTK::FiltersGeometry VTK::FiltersExtraction)
+
 # TestSelectorHighlightDeselect（回归：取消最后一个选中后，partition 高亮必须清空而不是残留）
 precess_add_test(TestSelectorHighlightDeselect TestSelectorHighlightDeselect.cpp)
 precess_test_link_libraries(TestSelectorHighlightDeselect vtkPart TestDeps spdlog::spdlog

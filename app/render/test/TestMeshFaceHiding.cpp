@@ -2,21 +2,26 @@
 #include "MakeMeshData.h"
 
 #include "FaceHideFilter.h"
-#include "TestMeshActorWithData.h"
 #include "MeshActorManager.h"
 #include "MeshActorSelectOp.h"
 #include "MeshPipelineData.h"
-#include "renderStrategy/AttributeOperator.h"
+#include "TestMeshActorWithData.h"
 #include "renderStrategy/AttriRenderStrategyScalar.h"
 #include "renderStrategy/AttriRenderStrategyVector.h"
+#include "renderStrategy/AttributeOperator.h"
+
 #include <catch2/catch_test_macros.hpp>
 #include <vtkActor.h>
+#include <vtkGlyph3D.h>
+#include <vtkAlgorithmOutput.h>
 #include <vtkAlgorithmOutput.h>
 #include <vtkCamera.h>
 #include <vtkCellArray.h>
 #include <vtkCellData.h>
+#include <vtkCellType.h>
 #include <vtkDoubleArray.h>
 #include <vtkHardwareSelector.h>
+#include <vtkIdList.h>
 #include <vtkIdTypeArray.h>
 #include <vtkImageData.h>
 #include <vtkNew.h>
@@ -25,8 +30,8 @@
 #include <vtkPoints.h>
 #include <vtkPolyData.h>
 #include <vtkPolyDataMapper.h>
-#include <vtkProperty.h>
 #include <vtkPropCollection.h>
+#include <vtkProperty.h>
 #include <vtkRenderWindow.h>
 #include <vtkRenderer.h>
 #include <vtkScalarBarActor.h>
@@ -293,18 +298,8 @@ TEST_CASE("MeshPipelineData preserves original typed IDs and published snapshots
     data.loadModelData(MakeMeshDataVtk(mesh));
     const auto original_snapshot = data.createSnapshot();
     REQUIRE(original_snapshot->visible_faces != nullptr);
-    REQUIRE(original_snapshot->original_solids != nullptr);
     const auto original_ids = faceIdValues(original_snapshot->visible_faces);
     REQUIRE(original_ids.size() > 2);
-
-    // 体身份与面身份都必须保持 vtkIdTypeArray，避免拾取侧按原类型读取失败。
-    auto* solid_ids = vtkIdTypeArray::SafeDownCast(
-        original_snapshot->original_solids->GetCellData()->GetArray("vtkOriginalCellIds"));
-    REQUIRE(solid_ids != nullptr);
-    REQUIRE(solid_ids->GetNumberOfTuples() == original_snapshot->original_solids->GetNumberOfCells());
-    REQUIRE(solid_ids->GetNumberOfTuples() > 0);
-    for (vtkIdType i = 0; i < solid_ids->GetNumberOfTuples(); ++i)
-        CHECK(solid_ids->GetValue(i) == i);
 
     // 模型缓冲可以释放；GUI 源快照必须独立保活已发布坐标、拓扑和属性。
     mesh.clear();
@@ -547,41 +542,6 @@ TEST_CASE("hideFaces ignores duplicate and invalid IDs and showAllFaces restores
     REQUIRE(faceIdValues(output) == expected);
 }
 
-TEST_CASE("reverseVisibility complements hidden faces and preserves clipping")
-{
-    FaceHidingEnv env;
-    const auto original_ids = faceIdValues(env.faceOutput());
-    REQUIRE(original_ids.size() > 2);
-    vtkNew<vtkPlane> keep_all_plane;
-    keep_all_plane->SetOrigin(1.0e6, 0.0, 0.0);
-    keep_all_plane->SetNormal(1.0, 0.0, 0.0);
-    env.actor->setClipPlane(keep_all_plane);
-    env.actor->hideFaces({ 0, 2 });
-    const auto partially_visible = faceIdValues(env.faceOutput());
-
-    REQUIRE(env.actor->reverseVisibility());
-    CHECK(faceIdValues(env.faceOutput()) == std::vector<vtkIdType>({ 0, 2 }));
-    REQUIRE(env.actor->reverseVisibility());
-    CHECK(faceIdValues(env.faceOutput()) == partially_visible);
-    env.actor->setClipPlane(nullptr);
-    CHECK(faceIdValues(env.faceOutput()) == partially_visible);
-
-    // 整体隐藏必须按实际不可见状态反转，不能只恢复之前剩余的面。
-    env.actor->setVisibility(false);
-    REQUIRE(env.actor->reverseVisibility());
-    CHECK(env.actor->isVisible());
-    CHECK(faceIdValues(env.faceOutput()) == original_ids);
-    CHECK_FALSE(env.actor->reverseVisibility());
-    CHECK_FALSE(env.actor->isVisible());
-    REQUIRE(env.actor->reverseVisibility());
-    CHECK(faceIdValues(env.faceOutput()) == original_ids);
-
-    env.actor->hideFaces(original_ids);
-    CHECK(env.faceOutput()->GetNumberOfCells() == 0);
-    REQUIRE(env.actor->reverseVisibility());
-    CHECK(faceIdValues(env.faceOutput()) == original_ids);
-}
-
 TEST_CASE("showFaces restores requested faces while preserving other hidden faces")
 {
     FaceHidingEnv env;
@@ -769,12 +729,6 @@ TEST_CASE("showAllFaces restores triangular surface wireframe after extensive hi
         selection.TakeReference(selector->Select());
         REQUIRE(selection != nullptr);
         countInteriorEdgePixels(*window);
-        // 反转也会切换面连通性，必须保留实际线框绘制能力。
-        REQUIRE(env.actor->reverseVisibility());
-        REQUIRE(env.faceOutput()->GetNumberOfCells() == original_count - 128);
-        REQUIRE(countInteriorEdgePixels(*window) > 1000);
-        REQUIRE(env.actor->reverseVisibility());
-        REQUIRE(env.faceOutput()->GetNumberOfCells() == 128);
         env.actor->isolateFaces(hidden_ids);
         REQUIRE(env.faceOutput()->GetNumberOfCells() == original_count - 128);
         REQUIRE(countInteriorEdgePixels(*window) > 1000);
@@ -888,4 +842,64 @@ TEST_CASE("MeshPipelineData reuses immutable internal edges until source reload"
     edges->GetPoint(0, retained_point);
     CHECK(retained_point[0] == first_point[0]);
     CHECK(edges->GetNumberOfCells() == original_edge_count);
+}
+
+//! @brief 体箭头跟随可见体更新，保留已应用的比例与内部线框样式。
+TEST_CASE("Solid vectors and isolated wireframe follow retained cells", "[visibility]")
+{
+    auto mesh = makeAttributeMesh();
+    MeshPipelineData data;
+    data.loadModelData(MakeMeshDataVtk(mesh));
+    vtkNew<vtkRenderer> renderer;
+    auto actor = std::make_shared<MeshActor>(renderer);
+    actor->applyDataSnapshot(data.createSnapshot());
+    MeshActorSelectOp select_op(actor);
+    AttributeOperator attributes(actor.get());
+    actor->setRenderStyle(MeshRenderStyle::WireframeInternal);
+    actor->setRenderStrategy(std::make_unique<AttriRenderStrategyVector>());
+    actor->renderAttribute("s_isolation_vector_3", { { "glyph_scale", 0.125 } });
+    auto* connection = attributes.getGlyph3DMapper()->GetInputConnection(0, 0);
+    REQUIRE(connection);
+    auto* glyph = vtkGlyph3D::SafeDownCast(connection->GetProducer());
+    REQUIRE(glyph);
+    const auto glyph_input = [&] {
+        auto* input = vtkPolyData::SafeDownCast(glyph->GetInput());
+        REQUIRE(input);
+        return input;
+    };
+    REQUIRE(glyph_input()->GetNumberOfPoints() == 2);
+    double retained_center[3];
+    glyph_input()->GetPoint(1, retained_center);
+
+    data.hideSolids({ 0 });
+    actor->applyDataSnapshot(data.createSnapshot());
+    CHECK(glyph_input()->GetNumberOfPoints() == 1);
+    CHECK(glyph->GetScaleFactor() == 0.125);
+    for (int axis = 0; axis < 3; ++axis)
+        CHECK(glyph_input()->GetPoint(0)[axis] == retained_center[axis]);
+
+    data.isolateElements({}, { 1 });
+    const auto isolated = data.createSnapshot();
+    actor->applyDataSnapshot(isolated);
+    REQUIRE(isolated->solid_surface->GetNumberOfCells() > 0);
+    CHECK(glyph_input()->GetNumberOfPoints() == 1);
+    CHECK_FALSE(select_op.getEdgeActor().GetVisibility());
+    CHECK(attributes.getSolidMapper()->GetInput()->GetNumberOfCells() == isolated->solid_surface->GetNumberOfCells());
+
+    data.isolateElements({ 0 }, {});
+    actor->applyDataSnapshot(data.createSnapshot());
+    attributes.getGlyph3DMapper()->Update();
+    CHECK(glyph_input()->GetNumberOfPoints() == 0);
+    CHECK(attributes.getGlyph3DMapper()->GetInput()->GetNumberOfCells() == 0);
+
+    data.restoreElements();
+    actor->applyDataSnapshot(data.createSnapshot());
+    CHECK(glyph_input()->GetNumberOfPoints() == 2);
+    CHECK(select_op.getEdgeActor().GetVisibility());
+    CHECK(attributes.getSolidMapper()->GetInput()->GetNumberOfCells() == isolated->solid_internal_edges->GetNumberOfCells());
+
+    actor->setRenderStyle(MeshRenderStyle::Hidden);
+    CHECK_FALSE(attributes.getGlyph3DActor()->GetVisibility());
+    actor->setRenderStyle(MeshRenderStyle::WireframeInternal);
+    CHECK(attributes.getGlyph3DActor()->GetVisibility());
 }

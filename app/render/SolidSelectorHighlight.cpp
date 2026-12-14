@@ -107,30 +107,17 @@ void SolidSelectorHighlight::select(double posx, double posy,
     vtkHardwarePicker* picker, vtkActor* picked_actor,
     vtkIdType picked_cell_id, vtkIdType /*picked_point_id*/, SelectOp op)
 {
-    if (!picked_actor || picked_cell_id < 0) {
-        if (op == SelectOp::Toggle) {
-            clear();
-            spdlog::debug("No cell picked, selection cleared.");
-        }
-        return;
-    }
-    vtkDataSet* picked_data_set = picker ? picker->GetDataSet() : nullptr;
-    if (!picked_data_set) {
+    // 边和体都有 vtkOriginalCellIds，先确认 actor，再检查局部和原始下标。
+    auto* picked_data = picked_actor == &select_op_.getSolidActor() && picker ? picker->GetDataSet() : nullptr;
+    auto* ids = picked_data
+        ? vtkIdTypeArray::SafeDownCast(picked_data->GetCellData()->GetArray("vtkOriginalCellIds")) : nullptr;
+    const auto selected_solid_id = ids && picked_cell_id >= 0 && picked_cell_id < ids->GetNumberOfValues()
+        ? ids->GetValue(picked_cell_id) : vtkIdType { -1 };
+    if (selected_solid_id < 0 || selected_solid_id >= select_op_.getOriginalSolidCount()) {
         if (op == SelectOp::Toggle)
             clear();
         return;
     }
-
-    // 获取对应的体id selected_solid_id
-    auto solid_id_array = vtkIdTypeArray::SafeDownCast(picked_data_set->GetCellData()->GetArray("vtkOriginalCellIds"));
-    if (!solid_id_array) {
-        if (op == SelectOp::Toggle) {
-            clear();
-            spdlog::debug("Picked cell id: {}, no solid id array found.", picked_cell_id);
-        }
-        return;
-    }
-    vtkIdType selected_solid_id = solid_id_array->GetValue(picked_cell_id);
 
     // 检查该体是否已经被选中
     vtkIdType id_idx = _is_selected(selected_solid_id, *this->selected_ids_);
@@ -184,7 +171,7 @@ void SolidSelectorHighlight::selectArea(
     // 反查 render cell id -> 原 solid id（去重），再按 op 做集合运算（见下方 switch）
     std::unordered_set<vtkIdType> to_add;
 
-    // 1) 体表面：solid actor 的命中即体表面 render cell id
+    // 普通框选以体 Actor 实际绘制的数据为准，含原始内部线框。
     auto it = hits.find(&select_op_.getSolidActor());
     if (it != hits.end() && !it->second.empty()) {
         const auto& picked = it->second;
@@ -199,10 +186,13 @@ void SolidSelectorHighlight::selectArea(
             ? vtkIdTypeArray::SafeDownCast(poly->GetCellData()->GetArray("vtkOriginalCellIds"))
             : nullptr;
         if (orig_cell_ids) {
+            const auto solid_count = select_op_.getOriginalSolidCount();
             for (vtkIdType cid : picked) {
-                vtkIdType orig = orig_cell_ids->GetValue(cid);
-                if (orig >= 0)
-                    to_add.insert(orig);
+                if (cid >= 0 && cid < orig_cell_ids->GetNumberOfValues()) {
+                    const auto orig = orig_cell_ids->GetValue(cid);
+                    if (orig >= 0 && orig < solid_count)
+                        to_add.insert(orig);
+                }
             }
         }
     }

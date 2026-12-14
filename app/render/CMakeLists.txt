@@ -5,6 +5,7 @@ add_library(vtkPart STATIC
     MeshActorSelectOp.cpp
     MeshAreaPick.cpp
     FaceHideFilter.cpp
+    SolidHideFilter.cpp
     GeometryActorSelectOp.cpp
     GeometrySelectorHighlight.cpp
     QRenderWindowStyle.cpp
@@ -69,5 +70,5 @@ vtk_module_autoinit(TARGETS renderQml MODULES
     VTK::GUISupportQtQuick VTK::CommonColor VTK::RenderingAnnotation
 )
 if(BUILD_TESTING)
-add_subdirectory(test)
+    add_subdirectory(test)
 endif()

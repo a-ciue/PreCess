@@ -56,11 +56,18 @@ public:
     //! @brief 吸附网格顶点：命中返回组件 id、局部点 id 与世界坐标（转发给网格选择管理器）
     std::optional<MeshVertexSnap> snapMeshVertex(double posx, double posy);
     void clearSelection();
+    /** @brief 仅清理指定网格的面或体选择，保留其他组件的选择。 */
+    bool clearMeshElementSelection(Index component_id);
     /**
      * @brief 导出各组件保留的原始模型面 ID，包含已隐藏的选择（仅面选择模式有效）
      * @return component_id → 原模型面 id 列表；非面选择模式返回空表
      */
     std::unordered_map<Index, std::vector<vtkIdType>> selectedFaceIdsByComponent();
+    /**
+     * @brief 导出各组件保留的原始体 ID（仅体选择模式有效）
+     * @return component_id → 原始体 id 列表；非体选择模式返回空表
+     */
+    std::unordered_map<Index, std::vector<vtkIdType>> selectedSolidsByComponent();
     //! @brief 注入模型层 id 查询接口，供选择器解析单元 id（如边端点对 -> 边 id）
     void setMeshIdQuery(const IMeshIdQuery* id_query);
     void refreshComponentHighlight();

@@ -138,7 +138,7 @@ public:
      */
     Q_INVOKABLE void setVisibility(Index model_id, bool visibility);
     Q_INVOKABLE void setComponentVisibility(Index component_id, bool visibility);
-    /** @brief 设置网格显隐；显示时恢复人工隐藏面和面隔离，保留几何及裁剪。 */
+    /** @brief 设置网格显隐；显示时恢复人工隐藏面和面隔离、人工隐藏体和体隔离，保留几何及裁剪。 */
     Q_INVOKABLE void setMeshVisibility(Index component_id, bool visibility);
     Q_INVOKABLE void setGeometryVisibility(Index component_id, bool visibility);
 
@@ -204,19 +204,22 @@ public:
 
     /** @brief 显示面选择器选中的原始面，保留其余面和几何的显隐。 */
     Q_INVOKABLE void showSelectedFaces();
-    /** @brief 仅在所选面所属组件内隐藏其他面，保留其他组件、几何及同组件其他对象的显示。 */
+    /** @brief 在整个场景中只保留所选网格面。 */
     Q_INVOKABLE void isolateSelectedFaces();
 
-    /** @brief 恢复全部组件的网格和几何，清除人工隐藏并结束面隔离，保留裁剪。 */
-    Q_INVOKABLE void showAll();
+    /**
+     * @brief 隐藏体选择器当前高亮选中的体（右键菜单"隐藏"）
+     *
+     * 仅体选择模式有效，其余模式为空操作；隐藏为渲染层单元过滤，
+     * 不修改模型数据，被隐藏体不渲染也不可拾取，选择随之清除。
+     * 恢复入口为对象树显示网格、组件、模型或全部显示。
+     */
+    Q_INVOKABLE void hideSelectedSolids();
 
     /**
-     * @brief 反转目标组件；几何沿用组件整体开关，网格兼容局部隐藏面
-     * @param component_id 目标组件，局部隐藏面的反转规则与场景反转一致
+     * @brief 在整个场景中只保留选中的体（右键菜单"隔离"）
      */
-    Q_INVOKABLE void reverseComponentVisibility(Index component_id);
-    /** @brief 反转 GUI 记录的整个网格和几何场景，不依赖对象树提供组件列表。 */
-    Q_INVOKABLE void reverseSceneVisibility();
+    Q_INVOKABLE void isolateSelectedSolids();
 
     Q_SLOT void setClick();
 
@@ -289,18 +292,21 @@ private:
     qreal overlay_device_pixel_ratio_ { 1.0 };
     bool dark_background_ { true }; //> 场景图重建时恢复 GUI 请求的配色
 
-    /** @brief GUI 根据已发布选择执行面显隐，结果经渲染队列单向安装。 */
-    enum class FaceOperation { Hide,
+    /** @brief 元素级命令的操作对象种类；面、体共享同一套隐藏/显示/隔离语义。 */
+    enum class ElementKind {
+        Face,
+        Solid
+    };
+    /** @brief 元素级命令：作用于选中元素，必须有有效选择。 */
+    enum class ElementOperation {
+        Hide,
         Show,
-        Isolate,
-        ShowScene,
-        Reverse };
-    using SelectedFaces = std::unordered_map<Index, std::vector<vtkIdType>>;
-    using MeshGenerations = std::unordered_map<Index, std::uint64_t>;
+        Isolate
+    };
     using GeometryVisibility = std::unordered_map<Index, bool>;
-    /** @brief 直接使用 GUI 缓存的选择和网格代次计算显隐结果。 */
-    void applyFaceOperation(FaceOperation operation, const std::vector<Index>& ids = { });
-    /** @brief 查询 GUI 记录的有效网格与几何组件并集，供场景反转确定范围。 */
+    /** @brief 对选中面或选中体执行隐藏、显示或隔离，结果经渲染队列单向安装。 */
+    void applyElementOperation(ElementKind kind, ElementOperation operation);
+    /** @brief 查询 GUI 记录的有效网格与几何组件并集，供全场景元素隔离确定范围。 */
     std::vector<Index> getSceneComponentIds() const;
     /** @brief 发布当前组件结果，缓存用于场景图重建。 */
     std::shared_ptr<const MeshDataSnapshot> prepareMeshSnapshot(Index component_id);
@@ -319,6 +325,21 @@ private:
     //! @brief 只应用网格/几何显隐，不触发回传；由组件级操作合并后统一通知。
     void applyMeshVisibility(Index component_id, bool visibility);
     void applyGeometryVisibility(Index component_id, bool visibility);
+protected:
+    /** @brief 一组原始单元 ID 及其对应的源网格代次。 */
+    struct ElementSelection {
+        std::vector<vtkIdType> ids;
+        std::uint64_t generation {};
+    };
+    using SelectedElements = std::unordered_map<Index, ElementSelection>;
+    /** @brief 将选择排队交给 GUI，校验选择器参数版本及整批网格的代次和可见性。 */
+    void queueSelection(std::shared_ptr<const Selection> snapshot, SelectedElements faces, SelectedElements solids, int revision);
+private:
+    /** @brief 检查选择记录的源网格代次是否仍然匹配。 */
+    // TODO：另行处理同代网格更换过滤输出后迟到的选择。
+    bool matchesElementSelection(Index component_id, const ElementSelection& selection) const;
+    /** @brief 立即阻止已经缓存的面、体选择触发命令，等待渲染侧回传新选择。 */
+    void invalidateElementSelection();
     /** @brief 在 GUI 线程发布当前显隐结果，对象树只接收最新状态。 */
     void publishComponentVisibility(Index component_id);
     // QQuickVTKItem 会接管事件分发，GUI 排队通知交给独立 QObject。
@@ -326,8 +347,8 @@ private:
     std::shared_ptr<const Selection> selection_snapshot_; //> 仅 GUI 线程访问
     int selection_revision_ { }; //> GUI 侧版本
     int render_selection_revision_ { }; //> 渲染侧已应用版本
-    SelectedFaces selected_faces_; //> 与 QML 选择同批回传的原始面 ID，仅 GUI 访问
-    MeshGenerations selected_face_generations_; //> 各选中组件的源网格代次，仅 GUI 访问
+    SelectedElements selected_faces_; //> 与 QML 选择同批回传的原始面 ID，仅 GUI 访问
+    SelectedElements selected_solids_; //> 与 QML 选择同批回传的原始体 ID，仅 GUI 访问
 
     GeometryRenderStyle geometry_style_ { GeometryRenderStyle::SurfaceWithEdges };
     int surface_precision_ { surface_precision::kDefault }; //> GUI 侧请求档位，场景重建时恢复

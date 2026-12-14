@@ -9,9 +9,8 @@
 #include <vtkSelection.h>
 #include <vtkSelectionNode.h>
 #include <vtkUnstructuredGrid.h>
-#include <vtkCellData.h>       
 #include <vtkImplicitFunction.h>
-#include <vtkPlane.h>          
+#include <vtkPlane.h>
 
 MeshActorSelectOpFactory::MeshActorSelectOpFactory() = default;
 MeshActorSelectOpFactory::MeshActorSelectOpFactory(std::weak_ptr<MeshActor> mesh_actor)
@@ -66,6 +65,11 @@ vtkUnstructuredGrid* MeshActorSelectOp::getClippedSolidData() const
     if (auto* snap = mesh_actor_->data_snapshot_.get())
         return snap->clipped_solids.Get();
     return nullptr;
+}
+
+vtkIdType MeshActorSelectOp::getOriginalSolidCount() const
+{
+    return mesh_actor_->solid_data_->GetNumberOfCells();
 }
 
 bool MeshActorSelectOp::isVisible() const

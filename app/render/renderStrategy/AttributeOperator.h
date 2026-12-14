@@ -19,6 +19,8 @@ public:
 
     vtkActor* getGlyph3DActor();
     vtkActor* getFaceActor();
+    /** @brief 当前网格整体开关和显示样式是否允许绘制属性。 */
+    bool isMeshVisible() const { return mesh_actor_->isVisible(); }
 
     vtkCellData* getFaceCellData();
     vtkPointData* getFacePointData();

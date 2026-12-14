@@ -68,6 +68,9 @@ public:
      */
     vtkUnstructuredGrid* getClippedSolidData() const;
 
+    /** @brief 返回原始体数，用于校验拾取还原的原始体 ID。 */
+    vtkIdType getOriginalSolidCount() const;
+
     bool isVisible() const;
 
     /**

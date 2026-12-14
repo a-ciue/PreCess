@@ -1,6 +1,7 @@
 #include "MeshPipelineData.h"
 #include "FaceHideFilter.h"
 #include "MeshData.h"
+#include "SolidHideFilter.h"
 
 #include <algorithm>
 #include <atomic>
@@ -260,7 +261,10 @@ void MeshPipelineData::loadModelData(const MeshDataVtk& data)
     vtkNew<vtkIdTypeArray> original_point_ids_;
     generation_ = ++next_mesh_generation;
     hidden_face_ids_.clear();
+    hidden_solid_ids_.clear();
     scalar_ranges_.clear();
+    visible_solids_cache_ = nullptr;
+    elements_isolated_ = false;
     dirty_ = true;
     // 本方法所有 SetArray 均使用 save=1：VTK 借用 vector 缓冲，不负责释放。
     // source_ 与已发布快照共同保活这些缓冲，不能把 save 改为 0。
@@ -428,7 +432,7 @@ void MeshPipelineData::isolateFaces(const std::vector<vtkIdType>& face_ids)
     assertOwnerThread();
     if (!face_data_)
         return;
-    std::vector<bool> shown(static_cast<std::size_t>(face_data_->GetNumberOfCells()), false);
+    std::vector<bool> shown(static_cast<std::size_t>(std::max<vtkIdType>(0, face_data_->GetNumberOfCells())), false);
     for (auto id : face_ids) {
         if (id >= 0 && id < static_cast<vtkIdType>(shown.size()))
             shown[static_cast<std::size_t>(id)] = true;
@@ -451,24 +455,84 @@ void MeshPipelineData::showAllFaces()
     }
 }
 
-bool MeshPipelineData::reverseVisibility()
+void MeshPipelineData::hideSolids(const std::vector<vtkIdType>& solid_ids)
 {
     assertOwnerThread();
-    if (!visible_) {
-        showAllFaces();
-        visible_ = true;
-    } else if (hidden_face_ids_.empty()) {
-        visible_ = false;
-    } else if (face_data_) {
-        std::vector<vtkIdType> reversed;
-        for (vtkIdType id = 0; id < face_data_->GetNumberOfCells(); ++id) {
-            if (!std::binary_search(hidden_face_ids_.begin(), hidden_face_ids_.end(), id))
-                reversed.push_back(id);
-        }
-        hidden_face_ids_ = std::move(reversed);
+    if (!solid_data_)
+        return;
+    const auto count = solid_data_->GetNumberOfCells();
+    // 隐藏集只增不减，且始终按升序去重（本方法末尾与 isolateSolids/清空处均维持此不变量），
+    // 因此“集合是否变化”等价于“元素个数是否增加”。用 size 比较替代整份旧集合拷贝，
+    // 避免每次隐藏都做一次 O(h) 分配与复制。
+    const auto previous_size = hidden_solid_ids_.size();
+    for (auto id : solid_ids) {
+        if (id >= 0 && id < count)
+            hidden_solid_ids_.push_back(id);
+    }
+    std::sort(hidden_solid_ids_.begin(), hidden_solid_ids_.end());
+    hidden_solid_ids_.erase(std::unique(hidden_solid_ids_.begin(), hidden_solid_ids_.end()), hidden_solid_ids_.end());
+    // 集合未增长（重复隐藏同一批或全部越界）时不置脏，避免重复重建可见体。
+    if (previous_size != hidden_solid_ids_.size()) {
+        dirty_ = true;
+        visible_solids_cache_ = nullptr;
+    }
+}
+
+void MeshPipelineData::showAllSolids()
+{
+    assertOwnerThread();
+    if (!hidden_solid_ids_.empty()) {
+        hidden_solid_ids_.clear();
+        dirty_ = true;
+        visible_solids_cache_ = nullptr;
+    }
+}
+
+void MeshPipelineData::isolateSolids(const std::vector<vtkIdType>& solid_ids)
+{
+    assertOwnerThread();
+    if (!solid_data_)
+        return;
+    std::vector<bool> shown(static_cast<std::size_t>(std::max<vtkIdType>(0, solid_data_->GetNumberOfCells())), false);
+    for (auto id : solid_ids) {
+        if (id >= 0 && id < static_cast<vtkIdType>(shown.size()))
+            shown[static_cast<std::size_t>(id)] = true;
+    }
+    // 仅保留选中体：隐藏集取反为所有未选中体，由 SolidHideFilter 完成过滤。
+    const std::vector<vtkIdType> previous = hidden_solid_ids_;
+    hidden_solid_ids_.clear();
+    for (vtkIdType id = 0; id < static_cast<vtkIdType>(shown.size()); ++id) {
+        if (!shown[static_cast<std::size_t>(id)])
+            hidden_solid_ids_.push_back(id);
+    }
+    // 体隔离需要渲染实体，确保整体可见。
+    setVisibility(true);
+    // 与 hideSolids 一致：隐藏集未变化时复用可见体缓存。
+    if (previous != hidden_solid_ids_) {
+        dirty_ = true;
+        visible_solids_cache_ = nullptr;
+    }
+}
+
+void MeshPipelineData::isolateElements(const std::vector<vtkIdType>& face_ids, const std::vector<vtkIdType>& solid_ids)
+{
+    assertOwnerThread();
+    // 面、体各自保留选中项，未选中的类型传空集合。
+    isolateFaces(face_ids);
+    isolateSolids(solid_ids);
+    elements_isolated_ = true;
+    dirty_ = true;
+}
+
+void MeshPipelineData::restoreElements()
+{
+    assertOwnerThread();
+    showAllFaces();
+    showAllSolids();
+    if (elements_isolated_) {
+        elements_isolated_ = false;
         dirty_ = true;
     }
-    return visible_;
 }
 
 void MeshPipelineData::setClipPlane(vtkPlane* plane)
@@ -606,24 +670,70 @@ void MeshPipelineData::rebuildOutputs()
     hider->SetHiddenCellIds(hidden_ids);
     hider->Update();
 
+    // 有体范围时只过滤范围结果。无体范围时才更新未裁剪的可见体缓存。
+    vtkSmartPointer<vtkUnstructuredGrid> visible_solids = range_solids;
+    if (range_solids == solid_data_ && visible_solids_cache_) {
+        visible_solids = visible_solids_cache_;
+    } else if (!hidden_solid_ids_.empty() && range_solids->GetNumberOfCells() > 0) {
+        vtkNew<vtkIdTypeArray> hidden_solids;
+        if (range_solids == solid_data_) {
+            for (auto id : hidden_solid_ids_)
+                hidden_solids->InsertNextValue(id);
+        } else {
+            auto* ids = vtkIdTypeArray::SafeDownCast(range_solids->GetCellData()->GetArray("vtkOriginalCellIds"));
+            const auto source_count = solid_data_->GetNumberOfCells();
+            if (ids && ids->GetNumberOfTuples() == range_solids->GetNumberOfCells()) {
+                for (vtkIdType id = 0; id < ids->GetNumberOfTuples(); ++id) {
+                    const auto original_id = ids->GetValue(id);
+                    if (original_id < 0 || original_id >= source_count) {
+                        ids = nullptr;
+                        break;
+                    }
+                    if (std::binary_search(hidden_solid_ids_.begin(), hidden_solid_ids_.end(), original_id))
+                        hidden_solids->InsertNextValue(id);
+                }
+            } else {
+                ids = nullptr;
+            }
+            if (!ids) {
+                spdlog::error("体范围筛选结果缺少有效的原始体 ID，无法应用隐藏");
+                visible_solids = vtkSmartPointer<vtkUnstructuredGrid>::New();
+                hidden_solids->Reset();
+            }
+        }
+        if (hidden_solids->GetNumberOfValues() > 0) {
+            vtkNew<SolidHideFilter> solid_hider;
+            solid_hider->SetInputData(range_solids);
+            solid_hider->SetHiddenCellIds(hidden_solids);
+            solid_hider->Update();
+            visible_solids = solid_hider->GetOutput();
+            if (range_solids == solid_data_)
+                visible_solids_cache_ = visible_solids;
+        }
+    }
+
     vtkNew<vtkPlane> plane;
     plane->SetOrigin(clip_.origin.data());
     plane->SetNormal(clip_.normal.data());
     vtkNew<vtkExtractPolyDataGeometry> face_clipper;
     vtkNew<vtkExtractPolyDataGeometry> edge_clipper;
     vtkNew<vtkExtractGeometry> solid_clipper;
+    vtkNew<vtkPolyData> empty_edges;
     vtkPolyData* faces = hider->GetOutput();
-    vtkPolyData* edges = range_edges;
-    vtkUnstructuredGrid* solids = range_solids;
+    vtkPolyData* edges = elements_isolated_ ? empty_edges.GetPointer() : range_edges.GetPointer();
+    vtkUnstructuredGrid* solids = visible_solids;
     if (clip_.enabled) {
         face_clipper->SetInputData(faces);
         face_clipper->SetImplicitFunction(plane);
         face_clipper->Update();
         faces = face_clipper->GetOutput();
-        edge_clipper->SetInputData(edges);
-        edge_clipper->SetImplicitFunction(plane);
-        edge_clipper->Update();
-        edges = edge_clipper->GetOutput();
+        // TODO：独立边有显隐输出后，按实际可见边决定是否裁剪。
+        if (!elements_isolated_) {
+            edge_clipper->SetInputData(edges);
+            edge_clipper->SetImplicitFunction(plane);
+            edge_clipper->Update();
+            edges = edge_clipper->GetOutput();
+        }
         solid_clipper->SetInputData(solids);
         solid_clipper->SetImplicitFunction(plane);
         solid_clipper->Update();
@@ -632,15 +742,13 @@ void MeshPipelineData::rebuildOutputs()
     vtkNew<vtkGeometryFilter> surface;
     surface->SetInputData(solids);
     surface->Update();
-    // 内部线框始终来自完整原始体，与裁剪及面隐藏无关；同一源数据只提取一次。
-    // 复用已发布的只读输出，源网格重新加载（含坐标/属性更新）后才重新提边。
+    // 内部线框沿用 develop：只在原始体网格换代时重新提边。
     vtkSmartPointer<vtkPolyData> internal_edges;
     if (prepared_ && prepared_->source == source_) {
         internal_edges = prepared_->solid_internal_edges;
     } else {
         vtkNew<vtkExtractEdges> extractor;
         extractor->SetInputData(solid_data_);
-        // 线框沿用组件点身份，无需按坐标合并；保留原点编号也能避免大体网格的空间查找瓶颈。
         extractor->UseAllPointsOn();
         extractor->Update();
         internal_edges = publishPolyData(extractor->GetOutput());
@@ -648,6 +756,8 @@ void MeshPipelineData::rebuildOutputs()
 
     prepared_ = std::make_shared<MeshDataSnapshot>();
     prepared_->source = source_;
+    prepared_->elements_isolated = elements_isolated_;
+    prepared_->clip = clip_;
     prepared_->model_data = model_data_;
     prepared_->original_faces = publishPolyData(face_data_);
     prepared_->original_edges = publishPolyData(edge_data_);
@@ -668,7 +778,7 @@ void MeshPipelineData::rebuildOutputs()
         prepared_->selectable_points = std::move(mask);
     }
 
-    // 穿透选体输入：发布管线最终体数据，始终非空（getter 不再回退原始体）。
+    // 穿透选体使用应用范围筛选、体隐藏和裁剪后的最终体数据。
     prepared_->clipped_solids = (solids == solid_data_)
         ? prepared_->original_solids
         : publishSolids(solids);
@@ -689,7 +799,6 @@ std::shared_ptr<const MeshDataSnapshot> MeshPipelineData::createSnapshot()
     snapshot->generation = generation_;
     snapshot->revision = ++revision_;
     snapshot->visible = visible_;
-    snapshot->clip = clip_;
     snapshot->scalar_config = scalar_config_;
     return snapshot;
 }

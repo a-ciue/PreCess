@@ -59,14 +59,6 @@ public:
         publishData();
     }
 
-    /** @brief 反转手动显隐，并返回更新后的整体显隐开关。 */
-    bool reverseVisibility()
-    {
-        const bool visibility = data_.reverseVisibility();
-        publishData();
-        return visibility;
-    }
-
     /** @brief 在测试所属线程更新整单元裁剪，并发布其输出。 */
     void setClipPlane(vtkPlane* plane)
     {

@@ -8,6 +8,7 @@
 #include "MeshPipelineData.h"
 #include "MeshSelectManager.h"
 #include "Selection.h"
+#include "SelectorHighlight.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -15,6 +16,9 @@
 #include <vtkCamera.h>
 #include <vtkCellData.h>
 #include <vtkIdTypeArray.h>
+#include <vtkHardwarePicker.h>
+#include <vtkDataSet.h>
+#include <vtkPartitionedDataSet.h>
 #include <vtkPlane.h>
 #include <vtkRenderWindow.h>
 #include <vtkRenderer.h>
@@ -70,10 +74,13 @@ struct PickEnv {
         select_manager.setMeshIdQuery(nullptr);
     }
 
-    void loadComponent(Index id, vtkPlane* clip = nullptr)
+    //! @brief 按指定隐藏集和裁剪面重新发布网格，供真实框选路径读取。
+    void loadComponent(Index id, vtkPlane* clip = nullptr, const std::vector<vtkIdType>& hidden_ids = {})
     {
         MeshPipelineData pipeline;
         pipeline.loadModelData(model);
+        if (!hidden_ids.empty())
+            pipeline.hideSolids(hidden_ids);
         if (clip)
             pipeline.setClipPlane(clip);
         manager.loadMesh(id, pipeline.createSnapshot(), renderer);
@@ -125,6 +132,21 @@ TEST_CASE("Penetrating selection: solid interior via real path")
     auto sel = env.box(SelectMode::Solid, kInsideX0, kInsideY0, kInsideX1, kInsideY1);
     REQUIRE(sel->ids.size() == 1);
     REQUIRE(sel->ids[0] == 0);
+}
+
+//! @brief 隐藏体仍存在于原始网格中，但不能进入穿透选体候选。
+TEST_CASE("Penetrating selection excludes manually hidden solids")
+{
+    PickEnv env(makeCubeMesh());
+    env.loadComponent(0, nullptr, { 0 });
+    auto hidden = env.box(SelectMode::Solid, kInsideX0, kInsideY0, kInsideX1, kInsideY1);
+    REQUIRE(hidden);
+    CHECK(hidden->ids.empty());
+
+    env.loadComponent(0);
+    auto restored = env.box(SelectMode::Solid, kInsideX0, kInsideY0, kInsideX1, kInsideY1);
+    REQUIRE(restored);
+    CHECK(restored->ids == std::vector<Index> { 0 });
 }
 
 TEST_CASE("Penetrating selection: append idempotent, empty box preserves, remove clears")
@@ -184,4 +206,50 @@ TEST_CASE("Penetrating selection: original solid id preserved through snapshot")
     auto sel = env.box(SelectMode::Solid, kInsideX0, kInsideY0, kInsideX1, kInsideY1);
     REQUIRE(sel->ids.size() == 1);
     REQUIRE(sel->ids[0] == 0);
+}
+
+//! @brief 独立边和体的数据均含原始 ID 0，点中边时不能解释为体命中。
+TEST_CASE("Solid click ignores a standalone edge with the same original ID")
+{
+    auto mesh = makeCubeMesh();
+    mesh.vertex_positions_.insert(mesh.vertex_positions_.end(), { { 1.2, 0.5, 1.0 }, { 1.7, 0.5, 1.0 } });
+    mesh.edge_vertices_ = { 8, 9 };
+    MeshPipelineData pipeline;
+    pipeline.loadModelData(MakeMeshDataVtk(mesh));
+    vtkNew<vtkRenderer> renderer;
+    vtkNew<vtkRenderWindow> window;
+    window->SetOffScreenRendering(1);
+    window->SetSize(400, 400);
+    window->AddRenderer(renderer);
+    auto actor = std::make_shared<MeshActor>(renderer);
+    actor->applyDataSnapshot(pipeline.createSnapshot());
+    MeshActorSelectOp op(actor);
+    auto* edge = vtkActor::SafeDownCast(&op.getEdgeActor());
+    REQUIRE(edge);
+    auto* camera = renderer->GetActiveCamera();
+    camera->SetPosition(0.8, 0.5, 10);
+    camera->SetFocalPoint(0.8, 0.5, 0);
+    camera->ParallelProjectionOn();
+    camera->SetParallelScale(1.0);
+    renderer->ResetCameraClippingRange();
+    window->Render();
+
+    vtkNew<vtkHardwarePicker> picker;
+    picker->PickFromListOn();
+    picker->AddPickList(edge);
+    renderer->SetWorldPoint(1.4, 0.5, 1.0, 1.0);
+    renderer->WorldToDisplay();
+    const double* pixel = renderer->GetDisplayPoint();
+    REQUIRE(picker->Pick(pixel[0], pixel[1], 0, renderer));
+    REQUIRE(picker->GetActor() == edge);
+    auto* ids = vtkIdTypeArray::SafeDownCast(picker->GetDataSet()->GetCellData()->GetArray("vtkOriginalCellIds"));
+    REQUIRE(ids);
+    REQUIRE(picker->GetCellId() >= 0);
+    REQUIRE(picker->GetCellId() < ids->GetNumberOfValues());
+    REQUIRE(ids->GetValue(picker->GetCellId()) == 0);
+
+    vtkNew<vtkPartitionedDataSet> highlight;
+    SolidSelectorHighlight selector(*renderer, *highlight, 0, op);
+    selector.select(pixel[0], pixel[1], picker, edge, picker->GetCellId(), -1, SelectOp::Toggle);
+    CHECK(selector.get().ids.empty());
 }

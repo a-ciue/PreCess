@@ -4,6 +4,7 @@
 #include <vtkCellData.h>
 #include <vtkDataSet.h>
 #include <vtkDoubleArray.h>
+#include <vtkIdTypeArray.h>
 #include <vtkMapper.h>
 #include <vtkNew.h>
 #include <vtkSmartPointer.h>
@@ -233,6 +234,33 @@ double AttributeOperator::getMeshScale() const noexcept
     return 1.0;
 }
 
+namespace {
+/// @brief 按保留单元的原始 ID 取向量与中心，避免过滤后的局部下标串到其他单元。
+vtkSmartPointer<vtkPolyData> filterGlyphInput(vtkPolyData& centers, vtkDataArray& array,
+    vtkDataSet& visible, const char* id_name)
+{
+    auto input = vtkSmartPointer<vtkPolyData>::New();
+    auto* ids = vtkIdTypeArray::SafeDownCast(visible.GetCellData()->GetArray(id_name));
+    if (!ids || ids->GetNumberOfValues() != visible.GetNumberOfCells())
+        return input;
+    vtkNew<vtkPoints> points;
+    points->SetDataType(centers.GetPoints()->GetDataType());
+    vtkNew<vtkDoubleArray> vectors;
+    vectors->SetName(array.GetName());
+    vectors->SetNumberOfComponents(3);
+    for (vtkIdType i = 0; i < ids->GetNumberOfValues(); ++i) {
+        const auto id = ids->GetValue(i);
+        if (id < 0 || id >= centers.GetNumberOfPoints() || id >= array.GetNumberOfTuples())
+            continue;
+        points->InsertNextPoint(centers.GetPoint(id));
+        vectors->InsertNextTuple(array.GetTuple(id));
+    }
+    input->SetPoints(points);
+    input->GetPointData()->SetVectors(vectors);
+    return input;
+}
+} // namespace
+
 vtkSmartPointer<vtkPolyData> AttributeOperator::getFaceGlyphInput(const std::string& attr_name)
 {
     vtkPolyData* face_data = mesh_actor_->face_data_;
@@ -247,6 +275,9 @@ vtkSmartPointer<vtkPolyData> AttributeOperator::getFaceGlyphInput(const std::str
     if (!centers || !centers->GetPoints())
         return nullptr;
 
+    if (mesh_actor_->data_snapshot_ && mesh_actor_->data_snapshot_->elements_isolated)
+        return filterGlyphInput(*centers, *array, *mesh_actor_->visible_faces_, "PrecessFaceIds");
+
     // 合并缓存的单元中心点与向量数据，作为 glyph 输入。
     vtkSmartPointer<vtkPolyData> glyphInput = vtkSmartPointer<vtkPolyData>::New();
     glyphInput->SetPoints(centers->GetPoints());
@@ -257,6 +288,8 @@ vtkSmartPointer<vtkPolyData> AttributeOperator::getFaceGlyphInput(const std::str
 
 vtkSmartPointer<vtkPolyData> AttributeOperator::getEdgeGlyphInput(const std::string& attr_name)
 {
+    if (mesh_actor_->data_snapshot_ && mesh_actor_->data_snapshot_->elements_isolated)
+        return nullptr;
     vtkPolyData* edge_data = mesh_actor_->edge_data_;
     if (!edge_data)
         return nullptr;
@@ -278,6 +311,8 @@ vtkSmartPointer<vtkPolyData> AttributeOperator::getEdgeGlyphInput(const std::str
 
 vtkSmartPointer<vtkPolyData> AttributeOperator::getPointGlyphInput(const std::string& attr_name)
 {
+    if (mesh_actor_->data_snapshot_ && mesh_actor_->data_snapshot_->elements_isolated)
+        return nullptr;
     vtkPolyData* face_data = mesh_actor_->face_data_;
     if (!face_data)
         return nullptr;
@@ -330,6 +365,10 @@ vtkSmartPointer<vtkPolyData> AttributeOperator::getSolidGlyphInput(const std::st
     vtkPolyData* centers = ensureCellCenters(*solid_data, mesh_actor_->solid_cell_centers_);
     if (!centers || !centers->GetPoints())
         return nullptr;
+
+    const auto& snapshot = mesh_actor_->data_snapshot_;
+    if (snapshot && snapshot->clipped_solids != snapshot->original_solids)
+        return filterGlyphInput(*centers, *array, *snapshot->clipped_solids, "vtkOriginalCellIds");
 
     vtkSmartPointer<vtkPolyData> glyphInput = vtkSmartPointer<vtkPolyData>::New();
     glyphInput->SetPoints(centers->GetPoints());
