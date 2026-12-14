@@ -95,10 +95,14 @@ RowLayout {
             || App.selection.selectMode === "Edge"
             || App.selection.selectMode === "Face"
             || App.selection.selectMode === "Solid"
+            || App.selection.selectMode === "GeometryVertex"
+            || App.selection.selectMode === "GeometryEdge"
+            || App.selection.selectMode === "GeometryFace"
+            || App.selection.selectMode === "GeometrySolid"
         checked: App.selection.penetrating
         onToggled: App.selection.penetrating = checked
         ToolTip.visible: hovered
-        ToolTip.text: qsTr("开启后框选可选中被遮挡的背面单元；点可选内部节点、体可选内部体单元；边、面只来自已有显式网格。关闭则只选可见最前一层。单选始终为非穿透。")
+        ToolTip.text: qsTr("开启后框选可选中被遮挡的背面元素；关闭则只选可见最前一层。单选始终为非穿透。")
     }
     CheckBox {
         id: angleSpreadCheckBox

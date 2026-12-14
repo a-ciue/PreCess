@@ -100,6 +100,13 @@ precess_test_link_libraries(TestMeshFaceHiding vtkPart TestDeps
 )
 vtk_module_autoinit(TARGETS TestMeshFaceHiding MODULES VTK::RenderingOpenGL2 VTK::InteractionStyle VTK::CommonColor VTK::RenderingCore VTK::RenderingUI VTK::FiltersGeometry VTK::FiltersExtraction)
 
+# TestGeometrySolidBoxSelection（回归：穿透体框选同组件多实体归并去重）
+precess_add_test(TestGeometrySolidBoxSelection TestGeometrySolidBoxSelection.cpp)
+precess_test_link_libraries(TestGeometrySolidBoxSelection vtkPart TestDeps spdlog::spdlog
+    VTK::RenderingCore VTK::RenderingUI VTK::RenderingOpenGL2
+)
+vtk_module_autoinit(TARGETS TestGeometrySolidBoxSelection MODULES VTK::RenderingCore VTK::RenderingUI VTK::RenderingOpenGL2)
+
 # TestPenetratingSelection（回归：穿透框选经过真实数据路径的命中与编号还原）
 precess_add_test(TestPenetratingSelection TestPenetratingSelection.cpp)
 precess_test_link_libraries(TestPenetratingSelection vtkPart TestDeps spdlog::spdlog

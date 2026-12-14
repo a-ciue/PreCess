@@ -31,16 +31,16 @@ public:
     /**
      * @brief 矩形框选入口（Ctrl+左键拖拽）：按当前选择模式转发给网格、几何或组件选择管理器。
      *        网格、几何、组件三种模式均按 op（Append/Remove/Toggle）做集合运算。
-     *        网格模式的穿透与否由 setPenetrating() 控制（UI 开关）。
+     *        网格、几何模式的穿透与否由 setPenetrating() 控制（UI 开关）。
      */
     void selectArea(int xmin, int ymin, int xmax, int ymax, SelectOp op = SelectOp::Toggle);
 
     /**
-     * @brief 设置网格框选是否穿透（穿透与非穿透并存，由 UI 开关决定走哪条）
-     * @param enabled true  穿透：视锥几何求交，框内前层与背面单元一并命中；点/体可穿透选中
+     * @brief 设置框选是否穿透（穿透与非穿透并存，由 UI 开关决定走哪条）
+     * @param enabled true  穿透：走穿透拾取，可选中被遮挡的背面元素；网格模式还可选中
      *                      内部节点/内部体单元，边/面来自已有显式网格；
      *                false 非穿透：硬件拾取，受深度遮挡只命中可见最前一层
-     * @note 仅对网格模式生效；单选恒为非穿透。
+     * @note 对网格、几何两种模式的框选生效；单选恒为非穿透。
      */
     void setPenetrating(bool enabled);
 
