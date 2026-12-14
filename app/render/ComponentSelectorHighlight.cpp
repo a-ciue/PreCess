@@ -3,6 +3,7 @@
 #include "GeometryActorManagerSelectOp.h"
 #include "GeometryActorSelectOp.h"
 #include "MeshActorManagerSelectOp.h"
+#include "MeshAreaPick.h"
 
 #include <algorithm>
 #include <vtkActor.h>
@@ -146,8 +147,16 @@ void ComponentSelectorHighlight::selectArea(int xmin, int ymin, int xmax, int ym
     if (targets.empty())
         return;
 
-    auto hits = area_pick::executeAreaPicks(renderer_, targets,
-        xmin, ymin, xmax, ymax, vtkDataObject::FIELD_ASSOCIATION_CELLS);
+    std::unordered_map<vtkProp*, std::unordered_set<vtkIdType>> hits;
+    if (penetrating_) {
+        auto frustum = area_pick::buildSelectionFrustum(renderer_, xmin, ymin, xmax, ymax);
+        if (!frustum)
+            return;
+        hits = area_pick::executePenetratingAreaPicks(targets, frustum);
+    } else {
+        hits = area_pick::executeAreaPicks(renderer_, targets,
+            xmin, ymin, xmax, ymax, vtkDataObject::FIELD_ASSOCIATION_CELLS);
+    }
 
     std::set<Index> hit_components;
     for (const auto& [prop, ids] : hits) {
@@ -178,6 +187,11 @@ void ComponentSelectorHighlight::selectArea(int xmin, int ymin, int xmax, int ym
     }
 
     updateHighlight();
+}
+
+void ComponentSelectorHighlight::setPenetrating(bool enabled)
+{
+    penetrating_ = enabled;
 }
 
 void ComponentSelectorHighlight::updateHighlight()
