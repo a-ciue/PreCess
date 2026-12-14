@@ -156,8 +156,17 @@ Public 成员函数</h2></td></tr>
 <tr class="memitem:a000cce0569d797a6c6c84cd884151579" id="r_a000cce0569d797a6c6c84cd884151579"><td class="memItemLeft" align="right" valign="top">std::optional&lt; std::array&lt; double, 3 &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a000cce0569d797a6c6c84cd884151579">vertexPoint</a> (IVtk_IdType sub_id) const</td></tr>
 <tr class="memdesc:a000cce0569d797a6c6c84cd884151579"><td class="mdescLeft">&#160;</td><td class="mdescRight">取几何顶点子形状的世界坐标  <br /></td></tr>
 <tr class="memitem:a369060c025e32dc66d8ebd43746a575d" id="r_a369060c025e32dc66d8ebd43746a575d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a369060c025e32dc66d8ebd43746a575d">resolvePickedSolid</a> (IVtkTools_ShapePicker *picker, IVtk_IdType shapeId, <a class="el" href="Core_8h.html#a09b977d80717477b28230209e7cc183f">GeomSolidId</a> &amp;out_solid_id, std::vector&lt; IVtk_IdType &gt; &amp;out_face_sub_ids) const</td></tr>
+<tr class="memitem:a280ea433dba69a17e2b4e0b8736d6558" id="r_a280ea433dba69a17e2b4e0b8736d6558"><td class="memItemLeft" align="right" valign="top">std::map&lt; <a class="el" href="Core_8h.html#a09b977d80717477b28230209e7cc183f">GeomSolidId</a>, std::vector&lt; IVtk_IdType &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a280ea433dba69a17e2b4e0b8736d6558">resolvePickedSolids</a> (IVtkTools_ShapePicker *picker, IVtk_IdType shapeId) const</td></tr>
+<tr class="memdesc:a280ea433dba69a17e2b4e0b8736d6558"><td class="mdescLeft">&#160;</td><td class="mdescRight">解析一个 shapeId 下全部命中子形状所属的 solid（穿透框选用）  <br /></td></tr>
+<tr class="memitem:abf98ffd66b3afe7a0555a863649314d3" id="r_abf98ffd66b3afe7a0555a863649314d3"><td class="memItemLeft" align="right" valign="top">std::map&lt; <a class="el" href="Core_8h.html#a09b977d80717477b28230209e7cc183f">GeomSolidId</a>, std::vector&lt; IVtk_IdType &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abf98ffd66b3afe7a0555a863649314d3">resolveSolidIdsOfSubshapes</a> (const std::set&lt; IVtk_IdType &gt; &amp;sub_ids) const</td></tr>
+<tr class="memdesc:abf98ffd66b3afe7a0555a863649314d3"><td class="mdescLeft">&#160;</td><td class="mdescRight">一组子形状 id → 所属实体（去重），纯逻辑便于确定性回归测试  <br /></td></tr>
 <tr class="memitem:a1b944073d9d1cb680389fa7b0a5d6645" id="r_a1b944073d9d1cb680389fa7b0a5d6645"><td class="memItemLeft" align="right" valign="top">vtkSmartPointer&lt; IVtkTools_SubPolyDataFilter &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1b944073d9d1cb680389fa7b0a5d6645">buildHighlight</a> (<a class="el" href="Core_8h.html#a33798f6bed937e1f849ed0cf46ebe5a6">SelectMode</a> mode)</td></tr>
+<tr class="memitem:ab427ab68206ceaa8df117da25af604fb" id="r_ab427ab68206ceaa8df117da25af604fb"><td class="memItemLeft" align="right" valign="top">std::optional&lt; IVtk_IdType &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab427ab68206ceaa8df117da25af604fb">subshapeIdOfCell</a> (vtkActor &amp;picked_actor, vtkIdType cell_id)</td></tr>
+<tr class="memdesc:ab427ab68206ceaa8df117da25af604fb"><td class="mdescLeft">&#160;</td><td class="mdescRight">渲染 cell id → IVtk 子形状 id（非穿透框选用）  <br /></td></tr>
+<tr class="memitem:aa88ec0080d291122754dff6e623d2bee" id="r_aa88ec0080d291122754dff6e623d2bee"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="Core_8h.html#a1673229bf7fec9388ac2a829a52d69b3">Index</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa88ec0080d291122754dff6e623d2bee">resolveSubshapeGeomId</a> (IVtk_IdType sub_id, <a class="el" href="Core_8h.html#a33798f6bed937e1f849ed0cf46ebe5a6">SelectMode</a> mode) const</td></tr>
+<tr class="memdesc:aa88ec0080d291122754dff6e623d2bee"><td class="mdescLeft">&#160;</td><td class="mdescRight">子形状 id → 几何元素 id（非穿透框选用）  <br /></td></tr>
 <tr class="memitem:a859953f8fa63667adb77dde08d12b567" id="r_a859953f8fa63667adb77dde08d12b567"><td class="memItemLeft" align="right" valign="top">vtkActor &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a859953f8fa63667adb77dde08d12b567">getPolyActor</a> ()</td></tr>
+<tr class="memitem:a0e7d59012f1385f88db43d988b2bd9f6" id="r_a0e7d59012f1385f88db43d988b2bd9f6"><td class="memItemLeft" align="right" valign="top">vtkActor &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0e7d59012f1385f88db43d988b2bd9f6">getLineActor</a> ()</td></tr>
 <tr class="memitem:a265e3b2255dac5ef6b2052373d3952b6" id="r_a265e3b2255dac5ef6b2052373d3952b6"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a265e3b2255dac5ef6b2052373d3952b6">isVisible</a> () const</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
@@ -237,6 +246,23 @@ Private 属性</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype"><a class="el" href="Core_8h.html#a33798f6bed937e1f849ed0cf46ebe5a6">SelectMode</a></td>          <td class="paramname"><span class="paramname"><em>mode</em></span>&#160;) const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a0e7d59012f1385f88db43d988b2bd9f6" name="a0e7d59012f1385f88db43d988b2bd9f6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0e7d59012f1385f88db43d988b2bd9f6">&#9670;&#160;</a></span>getLineActor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">vtkActor &amp; GeometryActorSelectOp::getLineActor </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -325,6 +351,31 @@ Private 属性</h2></td></tr>
 
 </div>
 </div>
+<a id="a280ea433dba69a17e2b4e0b8736d6558" name="a280ea433dba69a17e2b4e0b8736d6558"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a280ea433dba69a17e2b4e0b8736d6558">&#9670;&#160;</a></span>resolvePickedSolids()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::map&lt; <a class="el" href="Core_8h.html#a09b977d80717477b28230209e7cc183f">GeomSolidId</a>, std::vector&lt; IVtk_IdType &gt; &gt; GeometryActorSelectOp::resolvePickedSolids </td>
+          <td>(</td>
+          <td class="paramtype">IVtkTools_ShapePicker *</td>          <td class="paramname"><span class="paramname"><em>picker</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">IVtk_IdType</td>          <td class="paramname"><span class="paramname"><em>shapeId</em></span>&#160;) const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>解析一个 shapeId 下全部命中子形状所属的 solid（穿透框选用） </p>
+<dl class="section note"><dt>注解</dt><dd>单击用 resolvePickedSolid 取首项；框选时同一 shapeId 可能包含多个实体， 需取全部子形状并按 <a class="el" href="Core_8h.html#a09b977d80717477b28230209e7cc183f">GeomSolidId</a> 去重。去重在拓扑查询前先按 subId 做一次， 避免同一拓扑面的多个三角面重复枚举实体面。 </dd></dl>
+<dl class="section return"><dt>返回</dt><dd>solid id → 该实体所有面的子形状 id（按 <a class="el" href="Core_8h.html#a09b977d80717477b28230209e7cc183f">GeomSolidId</a> 去重） </dd></dl>
+
+</div>
+</div>
 <a id="a90f6b6edfcbc1bae86fc960740ad6815" name="a90f6b6edfcbc1bae86fc960740ad6815"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a90f6b6edfcbc1bae86fc960740ad6815">&#9670;&#160;</a></span>resolvePickedSubshape()</h2>
 
@@ -379,6 +430,89 @@ Private 属性</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="abf98ffd66b3afe7a0555a863649314d3" name="abf98ffd66b3afe7a0555a863649314d3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abf98ffd66b3afe7a0555a863649314d3">&#9670;&#160;</a></span>resolveSolidIdsOfSubshapes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::map&lt; <a class="el" href="Core_8h.html#a09b977d80717477b28230209e7cc183f">GeomSolidId</a>, std::vector&lt; IVtk_IdType &gt; &gt; GeometryActorSelectOp::resolveSolidIdsOfSubshapes </td>
+          <td>(</td>
+          <td class="paramtype">const std::set&lt; IVtk_IdType &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>sub_ids</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>一组子形状 id → 所属实体（去重），纯逻辑便于确定性回归测试 </p>
+<dl class="section note"><dt>注解</dt><dd>先按 subId 去重，再按 <a class="el" href="Core_8h.html#a09b977d80717477b28230209e7cc183f">GeomSolidId</a> 归并，保证每个实体只出现一次。 </dd></dl>
+
+</div>
+</div>
+<a id="aa88ec0080d291122754dff6e623d2bee" name="aa88ec0080d291122754dff6e623d2bee"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa88ec0080d291122754dff6e623d2bee">&#9670;&#160;</a></span>resolveSubshapeGeomId()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; <a class="el" href="Core_8h.html#a1673229bf7fec9388ac2a829a52d69b3">Index</a> &gt; GeometryActorSelectOp::resolveSubshapeGeomId </td>
+          <td>(</td>
+          <td class="paramtype">IVtk_IdType</td>          <td class="paramname"><span class="paramname"><em>sub_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="Core_8h.html#a33798f6bed937e1f849ed0cf46ebe5a6">SelectMode</a></td>          <td class="paramname"><span class="paramname"><em>mode</em></span>&#160;) const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>子形状 id → 几何元素 id（非穿透框选用） </p>
+<dl class="params"><dt>参数</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sub_id</td><td>IVtk 子形状 id </td></tr>
+    <tr><td class="paramname">mode</td><td>当前选择模式，决定按面 / 边 / 顶点解析 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>返回</dt><dd>几何元素 id；该子形状不属于当前模式对应的类型时返回 std::nullopt </dd></dl>
+
+</div>
+</div>
+<a id="ab427ab68206ceaa8df117da25af604fb" name="ab427ab68206ceaa8df117da25af604fb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab427ab68206ceaa8df117da25af604fb">&#9670;&#160;</a></span>subshapeIdOfCell()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; IVtk_IdType &gt; GeometryActorSelectOp::subshapeIdOfCell </td>
+          <td>(</td>
+          <td class="paramtype">vtkActor &amp;</td>          <td class="paramname"><span class="paramname"><em>picked_actor</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">vtkIdType</td>          <td class="paramname"><span class="paramname"><em>cell_id</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>渲染 cell id → IVtk 子形状 id（非穿透框选用） </p>
+<dl class="params"><dt>参数</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">picked_actor</td><td>与拾取时一致的 actor（面/体模式传 poly actor，边/顶点模式传 line actor） </td></tr>
+    <tr><td class="paramname">cell_id</td><td>该 actor 所渲染 polydata 的 cell 下标 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>返回</dt><dd>子形状 id；cell 越界或缺少 SUBSHAPE_IDS 数组时返回 std::nullopt </dd></dl>
+<dl class="section note"><dt>注解</dt><dd>该数组由 OCC IVtk 写入（IVtkVTK_ShapeData::ARRNAME_SUBSHAPE_IDS），与渲染数据一一对应，因此无需另行建立映射。 </dd></dl>
 
 </div>
 </div>

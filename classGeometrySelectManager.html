@@ -174,8 +174,10 @@ Public 成员函数</h2></td></tr>
 <tr class="memitem:a73666339e686d57050f9fd01c86cb16f" id="r_a73666339e686d57050f9fd01c86cb16f"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73666339e686d57050f9fd01c86cb16f">GeometrySelectManager</a> (vtkRenderer &amp;renderer, vtkActor &amp;highlight_actor, <a class="el" href="classGeometryActorManagerSelectOp.html">GeometryActorManagerSelectOp</a> &amp;op)</td></tr>
 <tr class="memitem:a88791858225889581f3dddffc6aeac8e" id="r_a88791858225889581f3dddffc6aeac8e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88791858225889581f3dddffc6aeac8e">select</a> (double posx, double posy, <a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657a">SelectOp</a> op=<a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657aaa8875bbe4272c0bdd786cfaaedf77921">SelectOp::Toggle</a>)</td></tr>
 <tr class="memitem:ac1550c3266b5387aa8f976cd2374a46e" id="r_ac1550c3266b5387aa8f976cd2374a46e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac1550c3266b5387aa8f976cd2374a46e">selectArea</a> (int xmin, int ymin, int xmax, int ymax, <a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657a">SelectOp</a> op=<a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657aaa8875bbe4272c0bdd786cfaaedf77921">SelectOp::Toggle</a>)</td></tr>
-<tr class="memdesc:ac1550c3266b5387aa8f976cd2374a46e"><td class="mdescLeft">&#160;</td><td class="mdescRight">几何框选：矩形区域内的几何元素（面/边/顶点/体）  <br /></td></tr>
+<tr class="memdesc:ac1550c3266b5387aa8f976cd2374a46e"><td class="mdescLeft">&#160;</td><td class="mdescRight">几何框选：矩形区域内的几何元素（面/边/顶点/体） 框选是否穿透由 penetrating_ 成员决定。  <br /></td></tr>
 <tr class="memitem:accd6412ae019d8e33710f21e12e0a5a4" id="r_accd6412ae019d8e33710f21e12e0a5a4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#accd6412ae019d8e33710f21e12e0a5a4">setSelectMode</a> (<a class="el" href="Core_8h.html#a33798f6bed937e1f849ed0cf46ebe5a6">SelectMode</a> select_mode)</td></tr>
+<tr class="memitem:a0143f77388a5d060a8ce60452c926891" id="r_a0143f77388a5d060a8ce60452c926891"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0143f77388a5d060a8ce60452c926891">setPenetrating</a> (bool enabled)</td></tr>
+<tr class="memdesc:a0143f77388a5d060a8ce60452c926891"><td class="mdescLeft">&#160;</td><td class="mdescRight">设置框选是否穿透  <br /></td></tr>
 <tr class="memitem:aa6fb352ba1bf242a7de34ee69232f3c9" id="r_aa6fb352ba1bf242a7de34ee69232f3c9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa6fb352ba1bf242a7de34ee69232f3c9">clearSelection</a> ()</td></tr>
 <tr class="memitem:ac72461b0c47ec15d7a4c0efa56ea13e5" id="r_ac72461b0c47ec15d7a4c0efa56ea13e5"><td class="memItemLeft" align="right" valign="top">std::unique_ptr&lt; <a class="el" href="structSelection.html">Selection</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac72461b0c47ec15d7a4c0efa56ea13e5">getSelection</a> ()</td></tr>
 <tr class="memitem:acaaef69c6b6e45bf180b74239624d928" id="r_acaaef69c6b6e45bf180b74239624d928"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acaaef69c6b6e45bf180b74239624d928">setHighlightVisible</a> (bool visible)</td></tr>
@@ -186,6 +188,8 @@ Public 成员函数</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private 成员函数</h2></td></tr>
 <tr class="memitem:a0c105660c6f50658437d2a0a9d3fc5cd" id="r_a0c105660c6f50658437d2a0a9d3fc5cd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classGeometrySelectorHighlight.html">GeometrySelectorHighlight</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0c105660c6f50658437d2a0a9d3fc5cd">getOrCreateSelector</a> (<a class="el" href="Core_8h.html#a1673229bf7fec9388ac2a829a52d69b3">Index</a> component_id)</td></tr>
+<tr class="memitem:aae5d0338d9f18a9b9f65b7f2dad0923e" id="r_aae5d0338d9f18a9b9f65b7f2dad0923e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aae5d0338d9f18a9b9f65b7f2dad0923e">selectAreaNonPenetrating</a> (int xmin, int ymin, int xmax, int ymax, <a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657a">SelectOp</a> op)</td></tr>
+<tr class="memdesc:aae5d0338d9f18a9b9f65b7f2dad0923e"><td class="mdescLeft">&#160;</td><td class="mdescRight">非穿透框选：用 VTK 硬件拾取只取可见 cell，再把 cell 换算成几何子形状。  <br /></td></tr>
 <tr class="memitem:a3d2895048eedbff5fb982e270e92732f" id="r_a3d2895048eedbff5fb982e270e92732f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3d2895048eedbff5fb982e270e92732f">applyHighlightStyle</a> (<a class="el" href="Core_8h.html#a33798f6bed937e1f849ed0cf46ebe5a6">SelectMode</a> mode)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
@@ -198,6 +202,7 @@ Private 属性</h2></td></tr>
 <tr class="memitem:a1bd8208c014a9b5738ca50dddaf085ed" id="r_a1bd8208c014a9b5738ca50dddaf085ed"><td class="memItemLeft" align="right" valign="top">vtkSmartPointer&lt; vtkPartitionedDataSet &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1bd8208c014a9b5738ca50dddaf085ed">highlight_data_</a></td></tr>
 <tr class="memitem:af2ef95451c4d1096590af5183c1138b2" id="r_af2ef95451c4d1096590af5183c1138b2"><td class="memItemLeft" align="right" valign="top">vtkSmartPointer&lt; vtkCompositePolyDataMapper &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af2ef95451c4d1096590af5183c1138b2">highlight_mapper_</a></td></tr>
 <tr class="memitem:a3225e0ce522cd834bfb1a4291453524e" id="r_a3225e0ce522cd834bfb1a4291453524e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3225e0ce522cd834bfb1a4291453524e">highlight_visible_</a> { true }</td></tr>
+<tr class="memitem:a2cb0d946828a053affd4a8e62903153f" id="r_a2cb0d946828a053affd4a8e62903153f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2cb0d946828a053affd4a8e62903153f">penetrating_</a> { false }</td></tr>
 <tr class="memitem:a243a0353be7f380b6c936f907b720243" id="r_a243a0353be7f380b6c936f907b720243"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; <a class="el" href="Core_8h.html#a1673229bf7fec9388ac2a829a52d69b3">Index</a>, std::unique_ptr&lt; <a class="el" href="classGeometrySelectorHighlight.html">GeometrySelectorHighlight</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a243a0353be7f380b6c936f907b720243">component_selectors_</a></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">构造及析构函数说明</h2>
@@ -372,8 +377,56 @@ Private 属性</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>几何框选：矩形区域内的几何元素（面/边/顶点/体） </p>
-<dl class="section note"><dt>注解</dt><dd>框选永不清空——由各 selector 按 op 做集合运算（Append-&gt;并集 / Remove-&gt;差集 / Toggle-&gt;对称差）。 </dd></dl>
+<p>几何框选：矩形区域内的几何元素（面/边/顶点/体） 框选是否穿透由 penetrating_ 成员决定。 </p>
+<dl class="section note"><dt>注解</dt><dd>框选永不清空——由各 selector 按 op 做集合运算（Append-&gt;并集 / Remove-&gt;差集 / Toggle-&gt;对称差）。 </dd>
+<dd>
+OCC 的 IVtkTools_ShapePicker 在框选时忽略 theIsAll 参数，故非穿透不能靠切换该参数实现，必须另走 VTK 硬件拾取。 </dd></dl>
+
+</div>
+</div>
+<a id="aae5d0338d9f18a9b9f65b7f2dad0923e" name="aae5d0338d9f18a9b9f65b7f2dad0923e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aae5d0338d9f18a9b9f65b7f2dad0923e">&#9670;&#160;</a></span>selectAreaNonPenetrating()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void GeometrySelectManager::selectAreaNonPenetrating </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>xmin</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>ymin</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>xmax</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>ymax</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="Core_8h.html#a7b4340f86a469a9549b19713fc7c657a">SelectOp</a></td>          <td class="paramname"><span class="paramname"><em>op</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>非穿透框选：用 VTK 硬件拾取只取可见 cell，再把 cell 换算成几何子形状。 </p>
 
 </div>
 </div>
@@ -412,6 +465,25 @@ Private 属性</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a0143f77388a5d060a8ce60452c926891" name="a0143f77388a5d060a8ce60452c926891"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0143f77388a5d060a8ce60452c926891">&#9670;&#160;</a></span>setPenetrating()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void GeometrySelectManager::setPenetrating </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>enabled</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>设置框选是否穿透 </p>
 
 </div>
 </div>
@@ -578,6 +650,28 @@ Private 属性</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="classGeometryActorManagerSelectOp.html">GeometryActorManagerSelectOp</a>* GeometrySelectManager::op_</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2cb0d946828a053affd4a8e62903153f" name="a2cb0d946828a053affd4a8e62903153f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2cb0d946828a053affd4a8e62903153f">&#9670;&#160;</a></span>penetrating_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool GeometrySelectManager::penetrating_ { false }</td>
         </tr>
       </table>
   </td>

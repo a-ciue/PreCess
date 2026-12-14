@@ -32,8 +32,8 @@
 <area shape="poly" id="edge96_Node000001_Node000056" title=" " alt="" coords="2566,33,2521,54,2502,67,2484,83,2473,100,2462,126,2443,191,2415,320,2412,316,2437,190,2457,124,2468,98,2480,79,2498,63,2519,49,2561,34"/>
 <area shape="rect" id="Node000094" href="$GeometryActorManager_8h.html" title=" " alt="" coords="598,249,786,277"/>
 <area shape="poly" id="edge39_Node000001_Node000094" title=" " alt="" coords="2510,20,2070,23,1484,29,1202,37,962,48,789,63,736,73,711,83,698,99,689,117,681,158,682,199,687,236,682,233,676,199,675,157,684,115,693,96,707,79,735,68,789,58,962,43,1202,32,1484,24,2070,18,2515,20"/>
-<area shape="rect" id="Node000098" href="$GeometryDataVtk_8h.html" title=" " alt="" coords="2691,90,2842,117"/>
-<area shape="poly" id="edge46_Node000001_Node000098" title=" " alt="" coords="2651,31,2734,82,2728,81,2649,36"/>
+<area shape="rect" id="Node000099" href="$GeometryDataVtk_8h.html" title=" " alt="" coords="2691,90,2842,117"/>
+<area shape="poly" id="edge46_Node000001_Node000099" title=" " alt="" coords="2651,31,2734,82,2728,81,2649,36"/>
 <area shape="rect" id="Node000108" href="$InteractionService_8h.html" title="通用视口交互服务：拾取解析 + 标注绘制 + 事件路由，与具体插件解耦" alt="" coords="2507,334,2658,361"/>
 <area shape="poly" id="edge47_Node000001_Node000108" title=" " alt="" coords="2617,32,2600,56,2586,82,2573,146,2570,212,2573,271,2579,319,2575,316,2568,272,2564,212,2567,146,2581,80,2595,53,2612,35"/>
 <area shape="rect" id="Node000109" href="$MeshActorManager_8h.html" title=" " alt="" coords="911,249,1070,277"/>
