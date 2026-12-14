@@ -11,5 +11,6 @@ var searchData=
   ['editsystemregister_8',['EditSystemRegister',['../classsystems_1_1edit_1_1EditSystemRegister.html',1,'systems::edit']]],
   ['element_9',['Element',['../classElement.html',1,'']]],
   ['elementenum_10',['ElementEnum',['../classElementEnum.html',1,'']]],
-  ['eventbus_11',['EventBus',['../classcore_1_1EventBus.html',1,'core::EventBus'],['../classEventBus.html',1,'EventBus']]]
+  ['elementselection_11',['ElementSelection',['../structQRenderWindow_1_1ElementSelection.html',1,'QRenderWindow']]],
+  ['eventbus_12',['EventBus',['../classcore_1_1EventBus.html',1,'core::EventBus'],['../classEventBus.html',1,'EventBus']]]
 ];

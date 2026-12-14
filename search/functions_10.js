@@ -19,6 +19,7 @@ var searchData=
   ['qtaskstatus_16',['QTaskStatus',['../classQTaskStatus.html#afb8a77c350ca5d52dab1474e140747e4',1,'QTaskStatus']]],
   ['query_17',['query',['../classsession_1_1Session.html#a4f59a80d06e76a55e96783b1c96570fa',1,'session::Session']]],
   ['querymodel_18',['queryModel',['../classTreeModel.html#a16f618138ee9de1c745ffa9747672ab7',1,'TreeModel']]],
-  ['qundostackadaptor_19',['QUndoStackAdaptor',['../classQUndoStackAdaptor.html#a06067baaa5944d16d6bf80439f59a03b',1,'QUndoStackAdaptor']]],
-  ['qwasmbridge_20',['QWasmBridge',['../classQWasmBridge.html#a777a95b186baf4db42e8f295edaa83de',1,'QWasmBridge']]]
+  ['queueselection_19',['queueSelection',['../structQRenderWindow.html#aa6aee3e2a002affaa7c26ff685302839',1,'QRenderWindow']]],
+  ['qundostackadaptor_20',['QUndoStackAdaptor',['../classQUndoStackAdaptor.html#a06067baaa5944d16d6bf80439f59a03b',1,'QUndoStackAdaptor']]],
+  ['qwasmbridge_21',['QWasmBridge',['../classQWasmBridge.html#a777a95b186baf4db42e8f295edaa83de',1,'QWasmBridge']]]
 ];

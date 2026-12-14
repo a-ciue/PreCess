@@ -39,12 +39,13 @@ var searchData=
   ['divider_5fviews_5f_36',['divider_views_',['../classdock_1_1ui_1_1DockAreaItem.html#a622e83e6316f890135f1d8fb0646218b',1,'dock::ui::DockAreaItem']]],
   ['dividers_5f_37',['dividers_',['../classdock_1_1BoxNode.html#ad75a444890b0a4fc1d1ea98c86a34221',1,'dock::BoxNode']]],
   ['dock_5fobject_5f_38',['dock_object_',['../classdocktest_1_1StubView.html#ac13f744f0490edc5d2b663371eadb65f',1,'docktest::StubView::dock_object_'],['../classdock_1_1ui_1_1PanelContentView.html#ab93589187b7c3ae1a6c233542d8d7609',1,'dock::ui::PanelContentView::dock_object_']]],
-  ['drag_5f_39',['drag_',['../classdock_1_1ui_1_1PanelGroupItem.html#a3fd872164409be5f7a8515a14d0ea990',1,'dock::ui::PanelGroupItem']]],
-  ['drag_5fgroup_5f_40',['drag_group_',['../classdock_1_1DragSession.html#a9fde070a12bd367b52eb7c3e25bc1845',1,'dock::DragSession']]],
-  ['drag_5fproxy_5f_41',['drag_proxy_',['../classdock_1_1DragSession.html#a0d3efdfdcae2fe8248d9272311917888',1,'dock::DragSession']]],
-  ['dragged_5fpanel_5f_42',['dragged_panel_',['../classdock_1_1DragSession.html#ada7ed21328743a20de0c187672a0f2c0',1,'dock::DragSession']]],
-  ['dragging_5f_43',['dragging_',['../classdock_1_1ui_1_1DividerItem.html#a46af178d1deb4c9a4f6ae70335c5a916',1,'dock::ui::DividerItem']]],
-  ['dummy_44',['dummy',['../structtinyobj_1_1material__t.html#a6b1814d1066609178c81d2a4f7b34bd8',1,'tinyobj::material_t']]],
-  ['duplicate_5fface_5fgroups_45',['duplicate_face_groups',['../structGeometryTopologyDiagnosticResult.html#a8c0ea3d0133dd88777ece754cc359029',1,'GeometryTopologyDiagnosticResult']]],
-  ['duplicate_5ffaces_46',['duplicate_faces',['../structGeometryTopologyDiagnosticOptions.html#ac3e9d50d1c939056ecc5f481cc8c1fdf',1,'GeometryTopologyDiagnosticOptions']]]
+  ['domain_5f_39',['domain_',['../classAttriRenderStrategyVector.html#a1b6e8d187e4fbe875567427adcc621cb',1,'AttriRenderStrategyVector']]],
+  ['drag_5f_40',['drag_',['../classdock_1_1ui_1_1PanelGroupItem.html#a3fd872164409be5f7a8515a14d0ea990',1,'dock::ui::PanelGroupItem']]],
+  ['drag_5fgroup_5f_41',['drag_group_',['../classdock_1_1DragSession.html#a9fde070a12bd367b52eb7c3e25bc1845',1,'dock::DragSession']]],
+  ['drag_5fproxy_5f_42',['drag_proxy_',['../classdock_1_1DragSession.html#a0d3efdfdcae2fe8248d9272311917888',1,'dock::DragSession']]],
+  ['dragged_5fpanel_5f_43',['dragged_panel_',['../classdock_1_1DragSession.html#ada7ed21328743a20de0c187672a0f2c0',1,'dock::DragSession']]],
+  ['dragging_5f_44',['dragging_',['../classdock_1_1ui_1_1DividerItem.html#a46af178d1deb4c9a4f6ae70335c5a916',1,'dock::ui::DividerItem']]],
+  ['dummy_45',['dummy',['../structtinyobj_1_1material__t.html#a6b1814d1066609178c81d2a4f7b34bd8',1,'tinyobj::material_t']]],
+  ['duplicate_5fface_5fgroups_46',['duplicate_face_groups',['../structGeometryTopologyDiagnosticResult.html#a8c0ea3d0133dd88777ece754cc359029',1,'GeometryTopologyDiagnosticResult']]],
+  ['duplicate_5ffaces_47',['duplicate_faces',['../structGeometryTopologyDiagnosticOptions.html#ac3e9d50d1c939056ecc5f481cc8c1fdf',1,'GeometryTopologyDiagnosticOptions']]]
 ];

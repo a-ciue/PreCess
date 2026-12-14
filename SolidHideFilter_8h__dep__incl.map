@@ -1,0 +1,9 @@
+<map id="app/render/SolidHideFilter.h" name="app/render/SolidHideFilter.h">
+<area shape="rect" id="Node000001" title="类型保真的 vtkUnstructuredGrid 整单元移除过滤器（右键隐藏体功能使用）" alt="" coords="277,5,478,33"/>
+<area shape="rect" id="Node000002" href="$MeshPipelineData_8cpp.html" title=" " alt="" coords="5,90,246,117"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="325,40,167,91,165,86,320,37"/>
+<area shape="rect" id="Node000003" href="$SolidHideFilter_8cpp.html" title=" " alt="" coords="269,90,486,117"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="379,47,380,91,375,88,376,51"/>
+<area shape="rect" id="Node000004" href="$TestMeshSolidHiding_8cpp.html" title="体隐藏与隔离：SolidHideFilter 过滤链及 MeshPipelineData 体显隐管线的回归测试。" alt="" coords="510,81,696,126"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="428,36,546,80,540,80,428,41"/>
+</map>

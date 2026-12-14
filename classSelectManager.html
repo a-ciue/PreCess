@@ -216,8 +216,12 @@ Public 成员函数</h2></td></tr>
 <tr class="memitem:af569319154edd46f9fc6befb7e49b544" id="r_af569319154edd46f9fc6befb7e49b544"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="structMeshVertexSnap.html">MeshVertexSnap</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af569319154edd46f9fc6befb7e49b544">snapMeshVertex</a> (double posx, double posy)</td></tr>
 <tr class="memdesc:af569319154edd46f9fc6befb7e49b544"><td class="mdescLeft">&#160;</td><td class="mdescRight">吸附网格顶点：命中返回组件 id、局部点 id 与世界坐标（转发给网格选择管理器）  <br /></td></tr>
 <tr class="memitem:add78e91313321159a48aab6d2bc74341" id="r_add78e91313321159a48aab6d2bc74341"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#add78e91313321159a48aab6d2bc74341">clearSelection</a> ()</td></tr>
+<tr class="memitem:a4cab1b3cc117e0d65406545fda02a290" id="r_a4cab1b3cc117e0d65406545fda02a290"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4cab1b3cc117e0d65406545fda02a290">clearMeshElementSelection</a> (<a class="el" href="Core_8h.html#a1673229bf7fec9388ac2a829a52d69b3">Index</a> component_id)</td></tr>
+<tr class="memdesc:a4cab1b3cc117e0d65406545fda02a290"><td class="mdescLeft">&#160;</td><td class="mdescRight">仅清理指定网格的面或体选择，保留其他组件的选择。  <br /></td></tr>
 <tr class="memitem:afe683f154f2c0e3c1ec5006015a49657" id="r_afe683f154f2c0e3c1ec5006015a49657"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; <a class="el" href="Core_8h.html#a1673229bf7fec9388ac2a829a52d69b3">Index</a>, std::vector&lt; vtkIdType &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afe683f154f2c0e3c1ec5006015a49657">selectedFaceIdsByComponent</a> ()</td></tr>
 <tr class="memdesc:afe683f154f2c0e3c1ec5006015a49657"><td class="mdescLeft">&#160;</td><td class="mdescRight">导出各组件保留的原始模型面 ID，包含已隐藏的选择（仅面选择模式有效）  <br /></td></tr>
+<tr class="memitem:a32500e707d73e89348cb00564c56741d" id="r_a32500e707d73e89348cb00564c56741d"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; <a class="el" href="Core_8h.html#a1673229bf7fec9388ac2a829a52d69b3">Index</a>, std::vector&lt; vtkIdType &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a32500e707d73e89348cb00564c56741d">selectedSolidsByComponent</a> ()</td></tr>
+<tr class="memdesc:a32500e707d73e89348cb00564c56741d"><td class="mdescLeft">&#160;</td><td class="mdescRight">导出各组件保留的原始体 ID（仅体选择模式有效）  <br /></td></tr>
 <tr class="memitem:afdf7283a61ca0a18494019a2b322c1bc" id="r_afdf7283a61ca0a18494019a2b322c1bc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afdf7283a61ca0a18494019a2b322c1bc">setMeshIdQuery</a> (const <a class="el" href="classIMeshIdQuery.html">IMeshIdQuery</a> *id_query)</td></tr>
 <tr class="memdesc:afdf7283a61ca0a18494019a2b322c1bc"><td class="mdescLeft">&#160;</td><td class="mdescRight">注入模型层 id 查询接口，供选择器解析单元 id（如边端点对 -&gt; 边 id）  <br /></td></tr>
 <tr class="memitem:a318d3c468ba00ddd1bafa1f9aa510511" id="r_a318d3c468ba00ddd1bafa1f9aa510511"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a318d3c468ba00ddd1bafa1f9aa510511">refreshComponentHighlight</a> ()</td></tr>
@@ -289,6 +293,25 @@ Private 属性</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">成员函数说明</h2>
+<a id="a4cab1b3cc117e0d65406545fda02a290" name="a4cab1b3cc117e0d65406545fda02a290"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4cab1b3cc117e0d65406545fda02a290">&#9670;&#160;</a></span>clearMeshElementSelection()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool SelectManager::clearMeshElementSelection </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="Core_8h.html#a1673229bf7fec9388ac2a829a52d69b3">Index</a></td>          <td class="paramname"><span class="paramname"><em>component_id</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>仅清理指定网格的面或体选择，保留其他组件的选择。 </p>
+
+</div>
+</div>
 <a id="add78e91313321159a48aab6d2bc74341" name="add78e91313321159a48aab6d2bc74341"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#add78e91313321159a48aab6d2bc74341">&#9670;&#160;</a></span>clearSelection()</h2>
 
@@ -421,6 +444,26 @@ Private 属性</h2></td></tr>
 
 <p>导出各组件保留的原始模型面 ID，包含已隐藏的选择（仅面选择模式有效） </p>
 <dl class="section return"><dt>返回</dt><dd>component_id → 原模型面 id 列表；非面选择模式返回空表 </dd></dl>
+
+</div>
+</div>
+<a id="a32500e707d73e89348cb00564c56741d" name="a32500e707d73e89348cb00564c56741d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a32500e707d73e89348cb00564c56741d">&#9670;&#160;</a></span>selectedSolidsByComponent()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::unordered_map&lt; <a class="el" href="Core_8h.html#a1673229bf7fec9388ac2a829a52d69b3">Index</a>, std::vector&lt; vtkIdType &gt; &gt; SelectManager::selectedSolidsByComponent </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>导出各组件保留的原始体 ID（仅体选择模式有效） </p>
+<dl class="section return"><dt>返回</dt><dd>component_id → 原始体 id 列表；非体选择模式返回空表 </dd></dl>
 
 </div>
 </div>

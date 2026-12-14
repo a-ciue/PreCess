@@ -1,5 +1,9 @@
 <map id="AttriRenderStrategyVector" name="AttriRenderStrategyVector">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,81,197,109"/>
-<area shape="rect" id="Node000002" href="$classIAttributeRenderStrategy.html" title="属性渲染策略接口" alt="" coords="9,5,193,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="103,47,103,82,99,80,99,51"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="52,200,243,228"/>
+<area shape="rect" id="Node000002" href="$classIAttributeRenderStrategy.html" title="属性渲染策略接口" alt="" coords="5,99,189,127"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="112,138,144,199,138,199,109,143"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="212,99,299,127"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="233,137,164,202,161,197,228,138"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="186,5,325,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="257,63,258,100,253,98,254,68"/>
 </map>

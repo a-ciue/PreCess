@@ -15,10 +15,12 @@ var searchData=
   ['shadowcomponent_2ecpp_12',['ShadowComponent.cpp',['../ShadowComponent_8cpp.html',1,'']]],
   ['shadowcomponent_2eh_13',['ShadowComponent.h',['../ShadowComponent_8h.html',1,'']]],
   ['sidebar_2eqml_14',['SideBar.qml',['../SideBar_8qml.html',1,'']]],
-  ['solidselectorhighlight_2ecpp_15',['SolidSelectorHighlight.cpp',['../SolidSelectorHighlight_8cpp.html',1,'']]],
-  ['surfaceprecision_2eh_16',['SurfacePrecision.h',['../SurfacePrecision_8h.html',1,'']]],
-  ['systemhandlerptr_2eh_17',['SystemHandlerPtr.h',['../SystemHandlerPtr_8h.html',1,'']]],
-  ['systempluginmanager_2ecpp_18',['SystemPluginManager.cpp',['../SystemPluginManager_8cpp.html',1,'']]],
-  ['systempluginmanager_2eh_19',['SystemPluginManager.h',['../SystemPluginManager_8h.html',1,'']]],
-  ['systemregisterbase_2eh_20',['SystemRegisterBase.h',['../SystemRegisterBase_8h.html',1,'']]]
+  ['solidhidefilter_2ecpp_15',['SolidHideFilter.cpp',['../SolidHideFilter_8cpp.html',1,'']]],
+  ['solidhidefilter_2eh_16',['SolidHideFilter.h',['../SolidHideFilter_8h.html',1,'']]],
+  ['solidselectorhighlight_2ecpp_17',['SolidSelectorHighlight.cpp',['../SolidSelectorHighlight_8cpp.html',1,'']]],
+  ['surfaceprecision_2eh_18',['SurfacePrecision.h',['../SurfacePrecision_8h.html',1,'']]],
+  ['systemhandlerptr_2eh_19',['SystemHandlerPtr.h',['../SystemHandlerPtr_8h.html',1,'']]],
+  ['systempluginmanager_2ecpp_20',['SystemPluginManager.cpp',['../SystemPluginManager_8cpp.html',1,'']]],
+  ['systempluginmanager_2eh_21',['SystemPluginManager.h',['../SystemPluginManager_8h.html',1,'']]],
+  ['systemregisterbase_2eh_22',['SystemRegisterBase.h',['../SystemRegisterBase_8h.html',1,'']]]
 ];

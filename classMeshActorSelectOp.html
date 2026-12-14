@@ -187,6 +187,8 @@ Public 成员函数</h2></td></tr>
 <tr class="memdesc:ab6a40583af48dc36153809b89788a38d"><td class="mdescLeft">&#160;</td><td class="mdescRight">穿透选点的可选点身份图（按组件原始点下标索引，1 表示仍被保留单元引用）  <br /></td></tr>
 <tr class="memitem:a59a8f505487d0cf6aac4fec00adcc397" id="r_a59a8f505487d0cf6aac4fec00adcc397"><td class="memItemLeft" align="right" valign="top">vtkUnstructuredGrid *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a59a8f505487d0cf6aac4fec00adcc397">getClippedSolidData</a> () const</td></tr>
 <tr class="memdesc:a59a8f505487d0cf6aac4fec00adcc397"><td class="mdescLeft">&#160;</td><td class="mdescRight">遵守裁剪条件的体网格（体单元）数据集，供穿透框选内部体单元使用  <br /></td></tr>
+<tr class="memitem:af4f9ce2f357bc96af0456c2d76ff3024" id="r_af4f9ce2f357bc96af0456c2d76ff3024"><td class="memItemLeft" align="right" valign="top">vtkIdType&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4f9ce2f357bc96af0456c2d76ff3024">getOriginalSolidCount</a> () const</td></tr>
+<tr class="memdesc:af4f9ce2f357bc96af0456c2d76ff3024"><td class="mdescLeft">&#160;</td><td class="mdescRight">返回原始体数，用于校验拾取还原的原始体 ID。  <br /></td></tr>
 <tr class="memitem:aa8b745bea4e35603b91fbaa658c0d0b1" id="r_aa8b745bea4e35603b91fbaa658c0d0b1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa8b745bea4e35603b91fbaa658c0d0b1">isVisible</a> () const</td></tr>
 <tr class="memitem:a12c411069e01248f62cf937c1da798cf" id="r_a12c411069e01248f62cf937c1da798cf"><td class="memItemLeft" align="right" valign="top">vtkSmartPointer&lt; vtkExtractSelection &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12c411069e01248f62cf937c1da798cf">extractSolid</a> (vtkIdTypeArray *<a class="el" href="TestComponentModel_8cpp.html#a5b425756f8f086f69cb81301d88866ca">ids</a>)</td></tr>
 <tr class="memdesc:a12c411069e01248f62cf937c1da798cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">根据体id，提取体数据  <br /></td></tr>
@@ -350,6 +352,25 @@ Private 属性</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="af4f9ce2f357bc96af0456c2d76ff3024" name="af4f9ce2f357bc96af0456c2d76ff3024"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af4f9ce2f357bc96af0456c2d76ff3024">&#9670;&#160;</a></span>getOriginalSolidCount()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">vtkIdType MeshActorSelectOp::getOriginalSolidCount </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>返回原始体数，用于校验拾取还原的原始体 ID。 </p>
 
 </div>
 </div>

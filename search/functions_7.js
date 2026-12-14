@@ -25,11 +25,13 @@ var searchData=
   ['hidepanel_22',['hidePanel',['../classdock_1_1DockPanel.html#a8f6141d6b9578bc77e40d7a874d2f310',1,'dock::DockPanel::hidePanel()'],['../classdock_1_1ui_1_1DockPanelItem.html#a8295b7a100de53c2ca82061c833eb57a',1,'dock::ui::DockPanelItem::hidePanel()']]],
   ['hidepanelat_23',['hidePanelAt',['../classdock_1_1ui_1_1PanelGroupItem.html#af5d381f53d241edbf4c1ddb4f3b3f6f0',1,'dock::ui::PanelGroupItem']]],
   ['hideselectedfaces_24',['hideSelectedFaces',['../structQRenderWindow.html#aff8f5be4dc2124572802b85d1d4114a6',1,'QRenderWindow']]],
-  ['highlighthandle_25',['HighlightHandle',['../classViewportOrientationRepresentation.html#affd151ee7cc10b821d874cc76735e663',1,'ViewportOrientationRepresentation']]],
-  ['host_26',['host',['../classdock_1_1DockCatalog.html#a8119aba32a2ca482007ee4848fa150dc',1,'dock::DockCatalog']]],
-  ['hover_27',['hover',['../classInteractionService.html#ad2cdcf33577308c30832d6a08b416750',1,'InteractionService']]],
-  ['hoveredgroup_28',['hoveredGroup',['../classdock_1_1DragSession.html#ae230875642af1988f676d05d71785d5a',1,'dock::DragSession']]],
-  ['hoveredregion_29',['hoveredRegion',['../classdock_1_1DragSession.html#ad7b2fe74cb1af854a2be86cd057539f1',1,'dock::DragSession']]],
-  ['hoveredtabindex_30',['hoveredTabIndex',['../classdock_1_1DragSession.html#a332721bbf3a65caa2a070a94a9ee999c',1,'dock::DragSession']]],
-  ['hoveredzone_31',['hoveredZone',['../classdock_1_1DragSession.html#a96e1ad04b7ab13d520759da98c1af271',1,'dock::DragSession']]]
+  ['hideselectedsolids_25',['hideSelectedSolids',['../structQRenderWindow.html#a3febf6511bed8aa1e7296305e2762de9',1,'QRenderWindow']]],
+  ['hidesolids_26',['hideSolids',['../classMeshPipelineData.html#a857b1c7ffd53e27e53cd8d71998e830d',1,'MeshPipelineData']]],
+  ['highlighthandle_27',['HighlightHandle',['../classViewportOrientationRepresentation.html#affd151ee7cc10b821d874cc76735e663',1,'ViewportOrientationRepresentation']]],
+  ['host_28',['host',['../classdock_1_1DockCatalog.html#a8119aba32a2ca482007ee4848fa150dc',1,'dock::DockCatalog']]],
+  ['hover_29',['hover',['../classInteractionService.html#ad2cdcf33577308c30832d6a08b416750',1,'InteractionService']]],
+  ['hoveredgroup_30',['hoveredGroup',['../classdock_1_1DragSession.html#ae230875642af1988f676d05d71785d5a',1,'dock::DragSession']]],
+  ['hoveredregion_31',['hoveredRegion',['../classdock_1_1DragSession.html#ad7b2fe74cb1af854a2be86cd057539f1',1,'dock::DragSession']]],
+  ['hoveredtabindex_32',['hoveredTabIndex',['../classdock_1_1DragSession.html#a332721bbf3a65caa2a070a94a9ee999c',1,'dock::DragSession']]],
+  ['hoveredzone_33',['hoveredZone',['../classdock_1_1DragSession.html#a96e1ad04b7ab13d520759da98c1af271',1,'dock::DragSession']]]
 ];

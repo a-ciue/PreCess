@@ -87,7 +87,10 @@ $(function() {
 <div class="textblock"><code>#include &quot;<a class="el" href="MakeMeshData_8h_source.html">MakeMeshData.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="MakeMeshDataVtk_8h_source.html">MakeMeshDataVtk.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="MeshActorManager_8h_source.html">MeshActorManager.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="MeshActorSelectOp_8h_source.html">MeshActorSelectOp.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="QRenderWindow_8h_source.html">QRenderWindow.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="QRenderWindowStyle_8h_source.html">QRenderWindowStyle.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="QSelection_8h_source.html">QSelection.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="AttributeOperator_8h_source.html">renderStrategy/AttributeOperator.h</a>&quot;</code><br />
 <code>#include &lt;QGuiApplication&gt;</code><br />
 <code>#include &lt;QImage&gt;</code><br />
@@ -95,166 +98,230 @@ $(function() {
 <code>#include &lt;QQuickRenderControl&gt;</code><br />
 <code>#include &lt;QQuickWindow&gt;</code><br />
 <code>#include &lt;QTemporaryDir&gt;</code><br />
+<code>#include &lt;catch2/generators/catch_generators.hpp&gt;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
 <code>#include &lt;vtkActor.h&gt;</code><br />
+<code>#include &lt;vtkActorCollection.h&gt;</code><br />
+<code>#include &lt;vtkCamera.h&gt;</code><br />
+<code>#include &lt;vtkCellData.h&gt;</code><br />
+<code>#include &lt;vtkCompositePolyDataMapper.h&gt;</code><br />
+<code>#include &lt;vtkDisplaySizedImplicitPlaneRepresentation.h&gt;</code><br />
+<code>#include &lt;vtkDisplaySizedImplicitPlaneWidget.h&gt;</code><br />
+<code>#include &lt;vtkIdTypeArray.h&gt;</code><br />
+<code>#include &lt;vtkPartitionedDataSet.h&gt;</code><br />
 <code>#include &lt;vtkPolyDataMapper.h&gt;</code><br />
 <code>#include &lt;vtkTexture.h&gt;</code><br />
+<code>#include &lt;vtkUnstructuredGrid.h&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 TestRenderWindowMeshUpdates.cpp 的引用(Include)关系图:</div>
 <div class="dyncontent">
 <div class="center"><img src="TestRenderWindowMeshUpdates_8cpp__incl.png" border="0" usemap="#aapp_2render_2test_2TestRenderWindowMeshUpdates_8cpp" loading="lazy" alt=""/></div>
 <map name="aapp_2render_2test_2TestRenderWindowMeshUpdates_8cpp" id="aapp_2render_2test_2TestRenderWindowMeshUpdates_8cpp">
-<area shape="rect" title="不显示窗口地验证网格更新与属性渲染取消之间的边界，需要可用的 OpenGL 上下文。" alt="" coords="2419,5,2616,50"/>
-<area shape="rect" href="MakeMeshData_8h.html" title=" " alt="" coords="226,191,361,218"/>
-<area shape="poly" title=" " alt="" coords="2416,32,1857,53,1480,72,1098,101,894,122,692,147,376,193,375,188,692,142,893,116,1097,95,1480,67,1857,47,2421,31"/>
-<area shape="rect" href="MakeMeshDataVtk_8h.html" title=" " alt="" coords="111,106,268,134"/>
-<area shape="poly" title=" " alt="" coords="2419,35,692,101,284,118,283,112,692,95,2419,30"/>
-<area shape="rect" title=" " alt="" coords="1662,266,1749,294"/>
-<area shape="poly" title=" " alt="" coords="2422,42,2294,68,2158,101,2039,140,1924,185,1747,262,1746,257,1922,180,2037,135,2157,95,2293,62,2416,43"/>
-<area shape="rect" href="MeshActorManager_8h.html" title=" " alt="" coords="1109,106,1267,134"/>
-<area shape="poly" title=" " alt="" coords="2416,37,1283,115,1283,110,2421,34"/>
-<area shape="rect" href="QRenderWindow_8h.html" title=" " alt="" coords="2073,191,2213,218"/>
-<area shape="poly" title=" " alt="" coords="2421,40,2290,66,2234,82,2196,100,2180,116,2168,136,2151,177,2148,173,2163,134,2176,113,2193,96,2232,77,2289,61,2416,41"/>
-<area shape="rect" title=" " alt="" coords="4196,266,4357,294"/>
-<area shape="poly" title=" " alt="" coords="2421,40,2311,65,2268,81,2241,100,2231,116,2226,132,2226,147,2229,162,2248,191,2277,216,2311,225,2378,234,2592,246,2881,254,3209,258,3829,261,4154,264,4183,268,4177,268,4153,269,3829,267,3209,264,2881,259,2592,251,2378,239,2310,231,2275,221,2244,195,2224,164,2220,148,2221,131,2226,113,2237,96,2265,76,2310,60,2416,41"/>
-<area shape="rect" href="AttributeOperator_8h.html" title=" " alt="" coords="2250,98,2430,143"/>
-<area shape="poly" title=" " alt="" coords="2478,50,2396,93,2395,88,2472,51"/>
-<area shape="rect" title=" " alt="" coords="2454,106,2581,134"/>
-<area shape="poly" title=" " alt="" coords="2519,48,2520,93,2515,89,2516,52"/>
-<area shape="rect" title=" " alt="" coords="2605,106,2678,134"/>
-<area shape="poly" title=" " alt="" coords="2548,48,2614,98,2609,97,2546,53"/>
-<area shape="rect" title=" " alt="" coords="2701,106,2814,134"/>
-<area shape="poly" title=" " alt="" coords="2575,48,2711,101,2706,100,2575,53"/>
-<area shape="rect" title=" " alt="" coords="2838,106,3000,134"/>
-<area shape="poly" title=" " alt="" coords="2614,48,2826,95,2848,103,2843,102,2825,101,2614,53"/>
-<area shape="rect" title=" " alt="" coords="3024,106,3144,134"/>
-<area shape="poly" title=" " alt="" coords="2616,36,2801,59,2908,75,3013,95,3031,102,3026,102,3012,101,2907,81,2801,64,2616,41"/>
-<area shape="rect" title=" " alt="" coords="3168,106,3288,134"/>
-<area shape="poly" title=" " alt="" coords="2616,32,2863,52,3010,71,3157,95,3176,102,3170,102,3156,101,3009,76,2862,58,2616,37"/>
-<area shape="rect" title=" " alt="" coords="3312,106,3531,134"/>
-<area shape="poly" title=" " alt="" coords="2616,32,2922,56,3111,73,3301,95,3340,103,3334,103,3300,101,3110,79,2922,61,2616,38"/>
-<area shape="rect" title=" " alt="" coords="3554,106,3657,134"/>
-<area shape="poly" title=" " alt="" coords="2616,30,3097,53,3355,72,3462,83,3543,95,3560,102,3555,101,3542,101,3461,88,3355,77,3096,58,2616,35"/>
-<area shape="rect" href="MeshData_8h.html" title=" " alt="" coords="581,266,680,294"/>
-<area shape="poly" title=" " alt="" coords="354,216,568,264,563,266,354,222"/>
-<area shape="rect" title=" " alt="" coords="1457,435,1533,462"/>
-<area shape="poly" title=" " alt="" coords="649,292,722,339,771,364,822,384,922,399,1097,415,1443,444,1438,444,1097,421,922,404,821,389,769,369,720,344,647,297"/>
-<area shape="rect" title=" " alt="" coords="332,350,455,378"/>
-<area shape="poly" title=" " alt="" coords="595,294,447,348,445,342,590,295"/>
-<area shape="rect" title=" " alt="" coords="479,350,593,378"/>
-<area shape="poly" title=" " alt="" coords="618,293,564,343,561,338,613,296"/>
-<area shape="rect" title=" " alt="" coords="1606,435,1661,462"/>
-<area shape="poly" title=" " alt="" coords="674,292,732,312,793,340,813,352,826,364,840,375,860,384,924,400,1006,410,1199,421,1394,425,1546,432,1593,441,1588,440,1545,437,1394,430,1199,426,1006,415,923,405,858,389,837,379,823,368,810,356,791,344,730,317,674,297"/>
-<area shape="rect" href="Core_8h.html" title=" " alt="" coords="1532,350,1596,378"/>
-<area shape="poly" title=" " alt="" coords="681,290,693,291,882,312,1030,321,1178,326,1368,339,1520,357,1515,357,1368,345,1178,332,1029,326,881,318,692,297,681,295"/>
-<area shape="rect" title=" " alt="" coords="1238,435,1296,462"/>
-<area shape="poly" title=" " alt="" coords="632,293,639,340,648,364,664,385,695,397,750,407,909,425,1085,436,1224,446,1219,445,1084,442,908,430,749,413,693,402,661,389,644,367,634,341,629,297"/>
-<area shape="rect" title=" " alt="" coords="871,350,945,378"/>
-<area shape="poly" title=" " alt="" coords="681,291,853,339,863,345,858,344,851,345,681,296"/>
-<area shape="poly" title=" " alt="" coords="1555,378,1517,425,1514,420,1551,380"/>
-<area shape="poly" title=" " alt="" coords="1576,376,1615,424,1610,422,1574,381"/>
-<area shape="poly" title=" " alt="" coords="1535,374,1312,438,1311,432,1530,375"/>
-<area shape="rect" title=" " alt="" coords="482,435,545,462"/>
-<area shape="poly" title=" " alt="" coords="1535,371,1412,389,1161,412,914,429,560,448,560,443,914,424,1160,406,1412,384,1530,371"/>
-<area shape="poly" title=" " alt="" coords="190,132,195,176,203,198,217,216,241,231,277,244,370,261,474,271,568,277,563,278,474,276,370,267,276,249,239,236,213,220,198,200,190,177,188,137"/>
-<area shape="poly" title=" " alt="" coords="188,132,182,182,179,250,183,286,191,322,206,356,227,385,244,396,268,406,332,423,404,434,470,444,464,444,403,439,331,428,266,411,241,401,224,389,201,359,186,324,177,287,174,250,176,182,186,137"/>
-<area shape="rect" href="MeshActor_8h.html" title=" " alt="" coords="1094,191,1195,218"/>
-<area shape="poly" title=" " alt="" coords="268,122,615,142,843,161,1080,190,1075,191,843,167,615,147,268,127"/>
-<area shape="rect" title=" " alt="" coords="5,191,102,218"/>
-<area shape="poly" title=" " alt="" coords="166,137,90,184,86,180,169,132"/>
-<area shape="poly" title=" " alt="" coords="1090,217,1081,221,996,229,923,231,798,225,738,225,676,230,606,243,526,269,495,284,466,302,418,342,416,337,463,298,493,279,525,264,605,238,675,224,738,219,798,220,923,225,995,224,1080,216,1096,216"/>
-<area shape="poly" title=" " alt="" coords="1190,216,1257,237,1331,264,1388,292,1521,347,1516,346,1386,296,1328,269,1256,242,1190,222"/>
-<area shape="poly" title=" " alt="" coords="1090,217,1081,221,987,231,908,234,772,231,707,231,638,236,560,247,470,269,384,290,352,308,322,343,315,365,316,374,322,385,336,400,352,413,390,430,430,440,469,447,464,447,429,446,388,435,349,417,332,404,318,388,311,376,309,364,318,341,348,304,382,285,469,264,559,242,637,230,707,226,772,226,908,228,987,225,1080,216,1096,216"/>
-<area shape="poly" title=" " alt="" coords="1127,218,942,344,939,339,1122,220"/>
-<area shape="rect" href="MeshPipelineData_8h.html" title="GUI 线程持有的网格基础数据、面隐藏及裁剪管线。" alt="" coords="1166,266,1317,294"/>
-<area shape="poly" title=" " alt="" coords="1162,216,1215,258,1210,257,1161,221"/>
-<area shape="rect" href="AttributeCommon_8h.html" title="属性渲染模式和统一的标量属性查找规则。" alt="" coords="1177,342,1356,387"/>
-<area shape="poly" title=" " alt="" coords="1144,217,1144,254,1148,274,1156,293,1175,315,1200,335,1195,334,1171,319,1151,295,1143,276,1139,255,1140,221"/>
-<area shape="rect" href="IAttributeRenderStrategy_8h.html" title=" " alt="" coords="970,342,1153,387"/>
-<area shape="poly" title=" " alt="" coords="1139,217,1112,268,1080,330,1077,326,1107,265,1134,220"/>
-<area shape="poly" title=" " alt="" coords="1196,210,1649,271,1643,271,1195,215"/>
-<area shape="rect" title=" " alt="" coords="1493,266,1587,294"/>
-<area shape="poly" title=" " alt="" coords="1195,213,1480,267,1475,267,1195,218"/>
-<area shape="poly" title=" " alt="" coords="1318,289,1379,307,1409,322,1437,340,1454,358,1469,378,1488,421,1483,418,1464,381,1450,361,1433,344,1406,326,1377,312,1317,294"/>
-<area shape="poly" title=" " alt="" coords="1318,282,1397,288,1483,298,1560,315,1589,326,1610,340,1623,358,1632,378,1637,421,1633,418,1627,380,1619,360,1606,344,1587,331,1558,320,1483,303,1397,293,1318,287"/>
-<area shape="poly" title=" " alt="" coords="1317,292,1412,312,1514,339,1524,345,1518,344,1513,345,1411,317,1317,297"/>
-<area shape="poly" title=" " alt="" coords="1300,292,1368,313,1397,326,1414,340,1423,364,1414,388,1393,411,1367,427,1339,438,1311,444,1311,439,1337,433,1365,422,1390,406,1410,385,1418,364,1410,344,1394,330,1367,318,1300,297"/>
-<area shape="poly" title=" " alt="" coords="1301,292,1339,310,1357,324,1370,341,1380,365,1378,377,1370,389,1353,400,1325,409,1243,424,1133,435,1008,442,751,449,560,450,560,445,751,444,1007,437,1133,430,1242,419,1324,404,1351,395,1366,385,1373,375,1375,365,1366,343,1353,328,1337,315,1300,297"/>
-<area shape="poly" title=" " alt="" coords="1168,293,1066,316,958,345,951,347,950,342,957,339,1065,311,1163,294"/>
-<area shape="poly" title=" " alt="" coords="1247,292,1258,328,1253,325,1244,297"/>
-<area shape="rect" title=" " alt="" coords="1671,350,1756,378"/>
-<area shape="poly" title=" " alt="" coords="1318,286,1473,305,1564,320,1653,339,1667,346,1662,345,1652,345,1563,326,1473,311,1318,291"/>
-<area shape="poly" title=" " alt="" coords="1269,385,1269,421,1265,417,1265,389"/>
-<area shape="poly" title=" " alt="" coords="1116,385,1226,430,1221,430,1115,390"/>
-<area shape="poly" title=" " alt="" coords="1106,131,955,153,768,183,676,202,592,222,522,245,471,269,452,283,435,301,409,339,405,335,431,298,448,280,468,264,520,240,591,217,675,197,767,178,954,148,1111,130"/>
-<area shape="poly" title=" " alt="" coords="1259,132,1356,155,1460,188,1501,206,1532,223,1600,264,1651,292,1686,303,1717,307,1745,316,1758,325,1770,341,1779,364,1770,388,1751,409,1728,425,1677,443,1676,438,1725,420,1748,405,1766,385,1774,364,1766,343,1754,329,1742,320,1716,312,1685,308,1648,296,1598,269,1529,228,1499,211,1458,193,1354,160,1259,137"/>
-<area shape="poly" title=" " alt="" coords="1196,132,1221,174,1238,196,1259,216,1289,235,1315,244,1343,251,1377,264,1530,343,1525,343,1375,269,1341,256,1313,249,1286,240,1256,220,1235,200,1216,177,1193,137"/>
-<area shape="poly" title=" " alt="" coords="1106,128,834,156,694,173,593,193,546,209,512,225,435,269,395,286,362,297,334,313,309,343,301,365,303,375,309,385,334,402,374,417,470,440,464,440,373,422,331,407,305,388,298,376,296,365,305,341,330,308,360,292,393,281,432,264,509,220,544,204,591,188,693,168,834,150,1111,127"/>
-<area shape="poly" title=" " alt="" coords="1183,133,1160,179,1157,175,1179,136"/>
-<area shape="poly" title=" " alt="" coords="1267,125,1309,133,1352,145,1394,163,1433,189,1445,202,1452,215,1459,242,1465,268,1472,280,1483,292,1548,313,1659,348,1654,347,1546,318,1480,296,1468,283,1460,269,1454,243,1447,217,1441,205,1429,193,1392,168,1350,150,1308,138,1268,130"/>
-<area shape="rect" href="MeshActorManagerSelectOp_8h.html" title=" " alt="" coords="705,266,922,294"/>
-<area shape="poly" title=" " alt="" coords="1106,128,1034,139,955,152,885,170,859,181,841,193,830,205,824,220,816,253,812,249,818,218,826,202,837,189,857,176,884,165,954,147,1033,134,1111,127"/>
-<area shape="rect" href="TopologyDiagnosticCategory_8h.html" title="定义拓扑诊断可视化类别" alt="" coords="852,191,1069,218"/>
-<area shape="poly" title=" " alt="" coords="1154,134,1012,188,1010,182,1149,136"/>
-<area shape="rect" title=" " alt="" coords="1270,191,1419,218"/>
-<area shape="poly" title=" " alt="" coords="1214,132,1309,183,1303,183,1213,137"/>
-<area shape="poly" title=" " alt="" coords="816,292,829,340,842,365,860,384,885,391,939,399,1103,415,1444,444,1438,444,1103,420,938,404,884,396,857,389,837,368,824,342,813,297"/>
-<area shape="poly" title=" " alt="" coords="720,295,601,318,467,345,452,348,450,343,466,339,600,312,725,294"/>
-<area shape="poly" title=" " alt="" coords="923,291,1520,357,1515,359,923,296"/>
-<area shape="poly" title=" " alt="" coords="793,294,551,429,549,424,787,295"/>
-<area shape="poly" title=" " alt="" coords="830,292,884,341,879,340,828,297"/>
-<area shape="poly" title=" " alt="" coords="2115,218,2008,269,1955,296,1864,347,1823,368,1769,389,1652,422,1548,442,1548,437,1651,417,1767,384,1821,363,1861,342,1952,292,2006,264,2110,219"/>
-<area shape="poly" title=" " alt="" coords="2070,208,1237,235,794,252,643,261,570,269,432,345,429,340,569,264,643,256,793,247,1237,230,2075,207"/>
-<area shape="poly" title=" " alt="" coords="2101,218,1964,269,1936,283,1906,297,1838,316,1784,325,1729,332,1659,345,1611,355,1610,350,1658,339,1728,327,1783,320,1837,311,1905,291,1933,278,1962,264,2096,220"/>
-<area shape="poly" title=" " alt="" coords="2069,212,1333,274,1333,269,2075,211"/>
-<area shape="poly" title=" " alt="" coords="2075,215,1934,239,1765,269,1764,263,1934,234,2070,216"/>
-<area shape="poly" title=" " alt="" coords="2075,214,1603,274,1602,269,2070,215"/>
-<area shape="rect" href="QModelQuery_8h.html" title="模型层查询的 QML 适配器" alt="" coords="1773,266,1894,294"/>
-<area shape="poly" title=" " alt="" coords="2090,219,1904,265,1903,260,2085,219"/>
-<area shape="rect" href="QSelection_8h.html" title=" " alt="" coords="2019,266,2122,294"/>
-<area shape="poly" title=" " alt="" coords="2132,218,2095,258,2093,253,2128,220"/>
-<area shape="rect" href="SurfacePrecision_8h.html" title="曲面显示精细度的统一配置与校验。" alt="" coords="3052,350,3194,378"/>
-<area shape="poly" title=" " alt="" coords="2213,214,2232,216,3188,227,3827,241,4042,251,4106,257,4134,264,4141,280,4134,296,4115,308,4085,319,3995,336,3874,348,3735,357,3443,365,3209,366,3209,361,3443,360,3734,352,3874,343,3994,331,4083,314,4113,303,4130,292,4136,280,4130,268,4105,262,4042,256,3827,246,3188,232,2232,221,2213,219"/>
-<area shape="rect" title=" " alt="" coords="2147,266,2283,294"/>
-<area shape="poly" title=" " alt="" coords="2157,216,2194,256,2189,254,2155,221"/>
-<area shape="rect" title=" " alt="" coords="2308,266,2525,294"/>
-<area shape="poly" title=" " alt="" coords="2192,216,2355,262,2350,262,2191,222"/>
-<area shape="rect" title=" " alt="" coords="2550,266,2771,294"/>
-<area shape="poly" title=" " alt="" coords="2213,213,2555,264,2550,264,2213,218"/>
-<area shape="rect" title=" " alt="" coords="2794,266,2950,294"/>
-<area shape="poly" title=" " alt="" coords="2214,213,2232,216,2385,231,2504,240,2625,248,2782,266,2776,266,2625,254,2504,245,2384,236,2232,221,2213,219"/>
-<area shape="rect" title=" " alt="" coords="2974,266,3162,294"/>
-<area shape="poly" title=" " alt="" coords="2213,214,2232,216,2435,233,2594,241,2754,248,2962,266,2956,266,2753,254,2593,246,2434,238,2232,221,2213,219"/>
-<area shape="rect" title=" " alt="" coords="3186,266,3321,294"/>
-<area shape="poly" title=" " alt="" coords="2213,214,2232,216,2374,227,2494,234,2700,239,2907,244,3028,251,3174,266,3168,266,3028,256,2906,249,2700,244,2494,239,2374,233,2232,221,2213,219"/>
-<area shape="rect" title=" " alt="" coords="3345,266,3570,294"/>
-<area shape="poly" title=" " alt="" coords="2213,214,2232,216,2539,237,2779,243,3020,248,3332,266,3327,266,3020,253,2779,249,2538,242,2232,221,2213,219"/>
-<area shape="poly" title=" " alt="" coords="2213,214,2232,216,2528,235,2778,244,2999,245,3204,242,3409,239,3630,239,3881,246,4176,264,4183,267,4178,267,4176,269,3880,251,3630,244,3409,244,3204,247,2999,250,2778,249,2528,241,2232,221,2213,219"/>
-<area shape="rect" title=" " alt="" coords="3594,266,3745,294"/>
-<area shape="poly" title=" " alt="" coords="2213,214,2232,216,2436,230,2609,238,2904,240,3199,241,3373,249,3581,266,3575,266,3373,254,3199,247,2904,245,2609,243,2436,236,2232,221,2213,219"/>
-<area shape="rect" title=" " alt="" coords="3769,266,3983,294"/>
-<area shape="poly" title=" " alt="" coords="2213,214,2232,216,2463,232,2658,241,2991,244,3325,245,3522,251,3756,266,3751,266,3522,256,3325,250,2991,249,2658,246,2462,238,2232,221,2213,219"/>
-<area shape="rect" title=" " alt="" coords="4008,266,4120,294"/>
-<area shape="poly" title=" " alt="" coords="2213,214,2232,216,2499,233,2725,239,2925,238,3111,234,3297,231,3498,232,3725,242,3995,266,3990,266,3725,247,3498,237,3297,236,3111,240,2925,244,2725,245,2499,238,2232,221,2213,219"/>
-<area shape="poly" title=" " alt="" coords="1793,294,1612,351,1610,346,1788,295"/>
-<area shape="poly" title=" " alt="" coords="3054,370,1676,447,1676,442,3049,369"/>
-<area shape="poly" title=" " alt="" coords="2247,126,1822,152,1542,171,1258,193,1211,198,1210,193,1257,188,1541,166,1822,147,2253,126"/>
-<area shape="rect" title=" " alt="" coords="2288,191,2406,218"/>
-<area shape="poly" title=" " alt="" coords="2344,141,2347,177,2342,173,2340,145"/>
-<area shape="rect" title=" " alt="" coords="2430,191,2541,218"/>
-<area shape="poly" title=" " alt="" coords="2379,141,2452,183,2446,182,2378,146"/>
+<area shape="rect" title="不显示窗口地验证网格更新与属性渲染取消之间的边界，需要可用的 OpenGL 上下文。" alt="" coords="2497,5,2693,50"/>
+<area shape="rect" href="MakeMeshData_8h.html" title=" " alt="" coords="727,106,861,134"/>
+<area shape="poly" title=" " alt="" coords="2494,31,1859,52,1424,72,981,101,877,111,876,106,980,95,1424,67,1859,47,2499,30"/>
+<area shape="rect" href="MakeMeshDataVtk_8h.html" title=" " alt="" coords="496,106,652,134"/>
+<area shape="poly" title=" " alt="" coords="2494,29,2196,34,1756,43,1241,63,976,80,716,101,668,106,666,101,715,95,975,74,1241,58,1756,37,2196,28,2499,28"/>
+<area shape="rect" title=" " alt="" coords="1808,266,1895,294"/>
+<area shape="poly" title=" " alt="" coords="2494,37,2302,63,2211,80,2147,100,2125,113,2109,127,2085,157,2062,189,2046,205,2025,221,1968,249,1911,268,1909,262,1966,244,2022,216,2043,201,2058,186,2081,154,2105,124,2122,109,2145,96,2209,75,2301,58,2499,37"/>
+<area shape="rect" title=" " alt="" coords="1122,266,1354,294"/>
+<area shape="poly" title=" " alt="" coords="2494,33,2377,43,2243,55,2120,74,2071,86,2035,100,2016,113,2002,128,1984,160,1965,192,1950,207,1930,221,1880,238,1816,250,1742,258,1663,262,1502,265,1369,269,1369,264,1502,260,1662,256,1742,252,1816,245,1879,233,1927,216,1947,203,1961,189,1979,157,1998,125,2012,109,2033,96,2070,81,2119,69,2242,50,2377,37,2499,32"/>
+<area shape="rect" title=" " alt="" coords="1377,266,1507,294"/>
+<area shape="poly" title=" " alt="" coords="2494,35,2389,46,2271,59,2163,77,2120,88,2088,100,2068,114,2053,128,2032,160,2011,192,1995,207,1974,221,1934,235,1882,245,1759,256,1630,262,1522,269,1522,263,1630,257,1759,251,1882,240,1932,230,1971,216,1992,203,2007,189,2028,157,2049,125,2064,109,2086,96,2119,83,2162,72,2270,54,2389,41,2499,34"/>
+<area shape="rect" href="MeshActorManager_8h.html" title=" " alt="" coords="992,106,1150,134"/>
+<area shape="poly" title=" " alt="" coords="2495,37,1166,116,1166,111,2498,32"/>
+<area shape="rect" href="MeshActorSelectOp_8h.html" title=" " alt="" coords="183,266,343,294"/>
+<area shape="poly" title=" " alt="" coords="2494,30,2086,37,1504,49,915,69,669,83,483,101,417,105,356,105,251,101,204,106,159,120,115,148,72,192,64,206,65,218,71,228,83,238,121,254,170,266,165,268,120,259,81,243,67,232,59,219,59,205,68,189,112,143,157,115,203,100,251,95,356,99,417,100,483,95,669,78,914,64,1503,43,2086,32,2500,29"/>
+<area shape="rect" href="QRenderWindow_8h.html" title=" " alt="" coords="2093,191,2233,218"/>
+<area shape="poly" title=" " alt="" coords="2494,31,2403,39,2305,51,2220,70,2189,84,2168,100,2158,117,2154,136,2157,177,2153,174,2149,136,2153,115,2164,96,2186,79,2219,65,2304,45,2403,34,2499,30"/>
+<area shape="rect" href="QSelection_8h.html" title=" " alt="" coords="3042,266,3146,294"/>
+<area shape="poly" title=" " alt="" coords="2494,33,2416,43,2333,55,2262,74,2236,86,2219,100,2213,110,2211,119,2219,142,2235,170,2252,189,2274,202,2304,216,2369,234,2452,246,2548,252,2652,255,2858,257,2950,259,3029,266,3024,266,2949,264,2858,262,2652,260,2548,258,2452,251,2368,239,2302,221,2271,207,2248,193,2230,173,2214,144,2206,120,2208,108,2215,96,2233,81,2260,69,2332,50,2415,37,2499,33"/>
+<area shape="rect" title=" " alt="" coords="3169,266,3331,294"/>
+<area shape="poly" title=" " alt="" coords="2494,32,2399,43,2350,51,2307,62,2273,76,2252,93,2248,103,2248,114,2253,127,2262,140,3156,265,3151,266,2259,145,2248,129,2243,115,2243,102,2248,90,2270,71,2305,56,2349,45,2398,38,2499,31"/>
+<area shape="rect" href="QRenderWindowStyle_8h.html" title=" " alt="" coords="2272,106,2446,134"/>
+<area shape="poly" title=" " alt="" coords="2541,50,2409,103,2407,98,2536,51"/>
+<area shape="rect" href="AttributeOperator_8h.html" title=" " alt="" coords="1687,98,1866,143"/>
+<area shape="poly" title=" " alt="" coords="2494,36,2221,61,2053,79,1885,101,1882,101,1881,96,1884,95,2052,74,2220,56,2499,35"/>
+<area shape="rect" title=" " alt="" coords="1807,191,1917,218"/>
+<area shape="poly" title=" " alt="" coords="2494,30,2355,36,2191,47,2112,56,2040,67,1980,82,1937,100,1916,116,1899,136,1874,178,1871,174,1895,133,1913,112,1934,96,1979,77,2039,62,2111,50,2190,41,2354,31,2499,29"/>
+<area shape="rect" title=" " alt="" coords="2471,106,2597,134"/>
+<area shape="poly" title=" " alt="" coords="2583,49,2553,96,2550,91,2578,52"/>
+<area shape="rect" title=" " alt="" coords="2622,106,2694,134"/>
+<area shape="poly" title=" " alt="" coords="2611,48,2643,95,2638,92,2609,53"/>
+<area shape="rect" title=" " alt="" coords="2718,106,2830,134"/>
+<area shape="poly" title=" " alt="" coords="2639,48,2737,100,2732,99,2638,53"/>
+<area shape="rect" title=" " alt="" coords="2855,106,3016,134"/>
+<area shape="poly" title=" " alt="" coords="2677,48,2874,102,2868,102,2676,53"/>
+<area shape="rect" title=" " alt="" coords="3040,106,3161,134"/>
+<area shape="poly" title=" " alt="" coords="2694,38,2852,62,3029,95,3047,102,3042,102,3028,101,2851,67,2694,44"/>
+<area shape="rect" title=" " alt="" coords="3185,106,3304,134"/>
+<area shape="poly" title=" " alt="" coords="2694,33,2914,55,3044,73,3173,95,3192,102,3187,102,3172,101,3043,78,2914,60,2694,38"/>
+<area shape="rect" title=" " alt="" coords="3328,98,3505,143"/>
+<area shape="poly" title=" " alt="" coords="2694,32,2969,54,3139,72,3315,97,3310,97,3138,77,2968,59,2694,38"/>
+<area shape="rect" title=" " alt="" coords="3529,106,3747,134"/>
+<area shape="poly" title=" " alt="" coords="2694,31,3057,52,3287,71,3518,95,3557,103,3552,103,3518,101,3287,76,3057,57,2694,36"/>
+<area shape="rect" title=" " alt="" coords="3771,106,3924,134"/>
+<area shape="poly" title=" " alt="" coords="2694,26,2890,30,3155,40,3456,60,3610,76,3760,95,3787,103,3782,102,3759,101,3609,81,3456,66,3155,45,2890,35,2694,32"/>
+<area shape="rect" title=" " alt="" coords="3948,106,4053,134"/>
+<area shape="poly" title=" " alt="" coords="2694,28,2968,34,3326,47,3680,67,3826,80,3937,95,3954,102,3949,101,3936,101,3825,85,3679,72,3326,52,2967,40,2694,33"/>
+<area shape="rect" title=" " alt="" coords="4078,98,4289,143"/>
+<area shape="poly" title=" " alt="" coords="2694,27,2933,30,3270,40,3661,60,3863,76,4065,98,4059,98,3863,81,3661,66,3270,45,2933,35,2694,32"/>
+<area shape="rect" title=" " alt="" coords="4314,98,4525,143"/>
+<area shape="poly" title=" " alt="" coords="2693,26,2967,27,3362,36,3824,57,4063,73,4301,98,4296,98,4062,79,3823,62,3362,41,2967,32,2694,31"/>
+<area shape="rect" title=" " alt="" coords="4548,106,4725,134"/>
+<area shape="poly" title=" " alt="" coords="2694,28,3075,34,3608,47,4144,67,4368,80,4537,95,4570,103,4565,103,4536,101,4367,85,4144,72,3608,52,3075,39,2694,33"/>
+<area shape="rect" title=" " alt="" coords="4749,106,4852,134"/>
+<area shape="poly" title=" " alt="" coords="2694,26,3111,26,3702,34,4011,42,4300,54,4549,72,4737,95,4755,102,4750,101,4736,101,4549,77,4300,60,4011,47,3702,39,3111,31,2694,31"/>
+<area shape="rect" title=" " alt="" coords="4875,106,5041,134"/>
+<area shape="poly" title=" " alt="" coords="2693,27,3132,31,3759,42,4396,62,4662,77,4864,95,4895,103,4890,103,4863,101,4662,82,4396,68,3759,47,3132,36,2694,32"/>
+<area shape="rect" href="MeshData_8h.html" title=" " alt="" coords="524,191,624,218"/>
+<area shape="poly" title=" " alt="" coords="756,136,624,187,623,182,761,134"/>
+<area shape="rect" title=" " alt="" coords="938,418,1015,445"/>
+<area shape="poly" title=" " alt="" coords="571,217,565,253,564,274,567,293,583,337,595,352,614,367,638,379,670,389,754,405,925,427,920,427,753,411,669,394,636,384,611,372,591,356,578,339,562,295,559,274,560,253,568,221"/>
+<area shape="rect" title=" " alt="" coords="722,266,845,294"/>
+<area shape="poly" title=" " alt="" coords="612,216,734,261,729,261,611,222"/>
+<area shape="rect" title=" " alt="" coords="1578,418,1634,445"/>
+<area shape="poly" title=" " alt="" coords="582,216,610,255,628,275,650,292,684,309,727,325,835,352,963,375,1102,393,1372,416,1565,429,1560,429,1372,421,1102,398,962,380,833,358,725,330,682,314,647,296,625,279,606,258,580,221"/>
+<area shape="rect" href="Core_8h.html" title=" " alt="" coords="1422,342,1486,370"/>
+<area shape="poly" title=" " alt="" coords="589,216,641,256,675,276,711,291,811,304,1011,320,1409,351,1404,352,1011,325,810,309,709,297,672,280,638,260,588,221"/>
+<area shape="rect" title=" " alt="" coords="418,342,492,370"/>
+<area shape="poly" title=" " alt="" coords="562,217,516,268,472,331,469,326,512,265,557,220"/>
+<area shape="poly" title=" " alt="" coords="1425,364,1393,372,1193,404,1030,426,1030,421,1192,399,1392,367,1419,364"/>
+<area shape="poly" title=" " alt="" coords="1482,368,1568,411,1563,410,1480,373"/>
+<area shape="rect" title=" " alt="" coords="232,418,294,445"/>
+<area shape="poly" title=" " alt="" coords="1424,360,1321,372,725,410,310,431,310,425,725,405,1320,367,1419,361"/>
+<area shape="poly" title=" " alt="" coords="575,133,576,176,572,174,572,137"/>
+<area shape="poly" title=" " alt="" coords="493,122,383,125,255,135,195,144,142,156,100,172,71,193,58,202,41,208,24,215,12,224,8,240,15,267,37,309,79,368,108,394,143,412,181,422,219,429,214,429,180,427,141,417,105,399,75,371,33,312,10,269,3,240,8,221,22,210,39,203,55,197,68,188,97,167,140,151,194,138,255,130,382,120,498,119"/>
+<area shape="rect" href="MeshActor_8h.html" title=" " alt="" coords="1165,191,1266,218"/>
+<area shape="poly" title=" " alt="" coords="652,131,716,140,1151,195,1146,197,715,145,653,136"/>
+<area shape="rect" title=" " alt="" coords="82,191,178,218"/>
+<area shape="poly" title=" " alt="" coords="500,137,197,193,195,194,192,189,196,188,503,132"/>
+<area shape="poly" title=" " alt="" coords="1161,215,860,269,859,263,1167,214"/>
+<area shape="poly" title=" " alt="" coords="1180,218,1148,235,1121,253,1107,272,1106,282,1112,292,1131,307,1161,319,1241,337,1330,346,1409,353,1404,353,1329,352,1240,342,1159,324,1129,312,1108,296,1101,283,1101,271,1117,249,1145,231,1175,220"/>
+<area shape="poly" title=" " alt="" coords="1180,218,1068,257,931,297,752,339,575,376,310,425,309,420,574,371,751,334,929,291,1066,252,1175,219"/>
+<area shape="poly" title=" " alt="" coords="1167,217,965,269,911,284,857,297,760,313,684,322,608,330,512,345,508,345,507,340,511,339,608,324,684,316,760,308,856,291,910,278,964,264,1162,218"/>
+<area shape="rect" href="MeshPipelineData_8h.html" title="GUI 线程持有的网格基础数据、面/体隐藏及裁剪管线。" alt="" coords="1530,266,1682,294"/>
+<area shape="poly" title=" " alt="" coords="1266,213,1523,263,1518,263,1266,218"/>
+<area shape="rect" title=" " alt="" coords="965,342,1103,370"/>
+<area shape="poly" title=" " alt="" coords="1167,215,1114,236,1089,250,1068,268,1050,296,1040,328,1036,324,1045,294,1064,265,1086,246,1112,231,1162,216"/>
+<area shape="poly" title=" " alt="" coords="1266,209,1795,272,1790,272,1266,214"/>
+<area shape="poly" title=" " alt="" coords="1221,217,1232,253,1227,250,1218,221"/>
+<area shape="poly" title=" " alt="" coords="1256,216,1390,261,1384,261,1255,222"/>
+<area shape="poly" title=" " alt="" coords="1566,294,1411,345,1321,372,1163,404,1030,426,1030,420,1162,399,1320,367,1409,339,1561,295"/>
+<area shape="poly" title=" " alt="" coords="1608,292,1608,403,1604,400,1604,296"/>
+<area shape="poly" title=" " alt="" coords="1581,294,1495,338,1494,332,1576,295"/>
+<area shape="poly" title=" " alt="" coords="1537,294,1433,318,1321,345,1279,359,1236,372,1151,385,1038,395,768,413,310,431,310,426,768,408,1038,390,1150,379,1235,367,1277,354,1320,339,1432,313,1531,295"/>
+<area shape="poly" title=" " alt="" coords="1533,293,1519,297,1220,322,927,339,509,356,508,350,927,334,1220,316,1519,291,1527,293"/>
+<area shape="poly" title=" " alt="" coords="1532,292,1520,297,1126,345,1119,346,1118,340,1126,339,1519,291,1527,293"/>
+<area shape="rect" title=" " alt="" coords="1138,342,1223,370"/>
+<area shape="poly" title=" " alt="" coords="1533,294,1238,347,1237,342,1527,295"/>
+<area shape="poly" title=" " alt="" coords="989,131,807,159,729,176,703,184,689,193,684,201,684,210,693,227,713,243,739,260,734,259,710,247,689,230,678,211,679,200,685,189,700,180,727,171,806,154,994,130"/>
+<area shape="poly" title=" " alt="" coords="1150,119,1244,123,1357,134,1478,155,1539,170,1597,188,1669,213,1696,232,1720,265,1727,286,1727,307,1720,328,1708,348,1676,383,1640,411,1638,406,1672,379,1704,344,1715,326,1722,306,1722,287,1716,268,1692,236,1667,218,1596,193,1538,175,1477,160,1356,139,1243,129,1151,124"/>
+<area shape="poly" title=" " alt="" coords="1151,125,1291,141,1455,168,1533,187,1603,209,1659,234,1680,249,1696,265,1707,289,1706,300,1700,309,1680,324,1650,336,1575,350,1501,356,1501,351,1574,345,1648,331,1677,320,1696,306,1700,298,1702,289,1692,268,1677,253,1656,239,1601,214,1532,192,1454,174,1290,146,1151,131"/>
+<area shape="poly" title=" " alt="" coords="989,131,873,145,781,151,702,151,567,146,503,147,435,153,360,167,272,193,234,206,204,218,179,236,158,267,153,290,155,319,163,348,172,368,194,391,221,411,216,411,190,395,168,371,158,349,150,320,148,289,153,265,176,233,201,213,232,201,270,188,358,162,434,147,502,141,567,141,702,146,780,146,872,140,994,130"/>
+<area shape="poly" title=" " alt="" coords="1095,132,1181,183,1176,182,1094,137"/>
+<area shape="poly" title=" " alt="" coords="1080,132,1094,159,1105,190,1105,220,1098,244,1094,267,1100,293,1117,315,1140,335,1135,333,1113,318,1096,295,1088,267,1093,243,1100,220,1099,191,1089,161,1078,137"/>
+<area shape="rect" href="MeshActorManagerSelectOp_8h.html" title=" " alt="" coords="283,191,500,218"/>
+<area shape="poly" title=" " alt="" coords="990,133,516,191,515,186,993,129"/>
+<area shape="rect" href="TopologyDiagnosticCategory_8h.html" title="定义拓扑诊断可视化类别" alt="" coords="699,191,916,218"/>
+<area shape="poly" title=" " alt="" coords="1031,134,865,188,863,183,1026,136"/>
+<area shape="rect" title=" " alt="" coords="941,191,1090,218"/>
+<area shape="poly" title=" " alt="" coords="1064,133,1034,180,1031,176,1060,136"/>
+<area shape="poly" title=" " alt="" coords="389,217,384,250,381,290,387,332,395,351,408,368,434,380,483,391,628,408,791,419,926,428,920,428,790,425,627,413,482,396,432,385,404,372,391,354,382,334,376,290,379,249,386,221"/>
+<area shape="poly" title=" " alt="" coords="462,216,708,263,703,265,462,222"/>
+<area shape="poly" title=" " alt="" coords="422,216,524,255,588,275,653,291,779,305,997,322,1409,351,1404,352,997,327,779,311,652,297,586,280,522,260,422,222"/>
+<area shape="poly" title=" " alt="" coords="301,220,224,241,193,254,173,268,165,285,163,303,168,322,177,341,205,376,237,408,231,407,201,380,173,344,163,324,158,304,160,284,169,265,190,249,222,236,306,217"/>
+<area shape="poly" title=" " alt="" coords="398,216,446,328,441,327,395,221"/>
+<area shape="poly" title=" " alt="" coords="366,220,300,261,298,256,371,217"/>
+<area shape="poly" title=" " alt="" coords="274,292,311,331,335,351,363,367,410,382,474,394,631,412,794,422,925,429,920,429,794,427,631,417,473,400,409,387,361,372,332,356,307,335,272,297"/>
+<area shape="poly" title=" " alt="" coords="265,293,266,403,261,401,261,296"/>
+<area shape="poly" title=" " alt="" coords="298,292,409,336,404,337,297,297"/>
+<area shape="poly" title=" " alt="" coords="344,286,950,344,948,349,344,292"/>
+<area shape="poly" title=" " alt="" coords="2159,218,2135,259,2117,280,2095,296,2070,307,2031,317,1918,337,1606,376,1272,409,1031,429,1030,423,1272,403,1606,371,1917,332,2029,312,2068,302,2093,292,2114,276,2131,256,2155,220"/>
+<area shape="poly" title=" " alt="" coords="2090,210,1929,221,860,277,860,272,1928,216,2096,209"/>
+<area shape="poly" title=" " alt="" coords="2154,218,2112,260,2083,280,2052,296,2019,305,1963,313,1807,329,1501,354,1501,349,1807,324,1962,308,2018,299,2050,292,2081,276,2109,255,2149,220"/>
+<area shape="poly" title=" " alt="" coords="2095,215,1698,270,1697,264,2090,215"/>
+<area shape="poly" title=" " alt="" coords="2110,219,1911,268,1910,262,2104,219"/>
+<area shape="rect" href="QModelQuery_8h.html" title="模型层查询的 QML 适配器" alt="" coords="1919,266,2039,294"/>
+<area shape="poly" title=" " alt="" coords="2133,218,2027,263,2025,258,2128,219"/>
+<area shape="poly" title=" " alt="" coords="2234,214,2253,216,2469,232,2639,236,2809,243,3029,266,3024,266,2809,248,2638,242,2468,237,2252,221,2234,219"/>
+<area shape="rect" href="SurfacePrecision_8h.html" title="曲面显示精细度的统一配置与校验。" alt="" coords="1957,342,2098,370"/>
+<area shape="poly" title=" " alt="" coords="2166,217,2164,255,2158,276,2148,296,2121,321,2089,339,2087,333,2118,316,2144,292,2153,274,2159,254,2162,220"/>
+<area shape="rect" title=" " alt="" coords="2882,266,3018,294"/>
+<area shape="poly" title=" " alt="" coords="2234,213,2253,216,2424,231,2558,239,2693,247,2869,266,2864,266,2693,252,2558,244,2423,236,2252,221,2234,219"/>
+<area shape="rect" title=" " alt="" coords="2216,266,2433,294"/>
+<area shape="poly" title=" " alt="" coords="2193,216,2285,260,2280,259,2192,222"/>
+<area shape="rect" title=" " alt="" coords="2458,266,2679,294"/>
+<area shape="poly" title=" " alt="" coords="2234,216,2484,263,2478,263,2234,221"/>
+<area shape="rect" title=" " alt="" coords="2703,266,2858,294"/>
+<area shape="poly" title=" " alt="" coords="2234,213,2253,216,2469,239,2690,266,2685,266,2468,245,2252,221,2234,219"/>
+<area shape="poly" title=" " alt="" coords="2234,210,2303,216,2541,230,2728,236,2914,245,3156,266,3151,266,2914,250,2727,242,2541,235,2303,221,2234,215"/>
+<area shape="poly" title=" " alt="" coords="1921,292,1908,297,1680,329,1501,351,1501,346,1679,324,1907,291,1916,292"/>
+<area shape="poly" title=" " alt="" coords="1959,369,1649,425,1649,420,1954,370"/>
+<area shape="poly" title=" " alt="" coords="1684,135,1282,196,1281,191,1689,134"/>
+<area shape="poly" title=" " alt="" coords="1800,141,1840,180,1835,179,1798,146"/>
 </map>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 函数</h2></td></tr>
 <tr class="memitem:ae8240ac665287c80bc40fb550bd364dc" id="r_ae8240ac665287c80bc40fb550bd364dc"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae8240ac665287c80bc40fb550bd364dc">TEST_CASE</a> (&quot;Mesh reload preserves non-scalar rendering and explicit scalar cancellation still works&quot;, &quot;[scalar-range][no-window]&quot;)</td></tr>
+<tr class="memitem:ac942a79d1789bfcafef35cbd68fb9a6d" id="r_ac942a79d1789bfcafef35cbd68fb9a6d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac942a79d1789bfcafef35cbd68fb9a6d">TEST_CASE</a> (&quot;Closing a mesh preserves selection on other meshes&quot;, &quot;[visibility][no-window]&quot;)</td></tr>
+<tr class="memdesc:ac942a79d1789bfcafef35cbd68fb9a6d"><td class="mdescLeft">&#160;</td><td class="mdescRight">对象树关闭网格后，真实框选回传只带仍可见组件的选中项。  <br /></td></tr>
+<tr class="memitem:a6b68d1d1896b029407671ee299eaaa9b" id="r_a6b68d1d1896b029407671ee299eaaa9b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6b68d1d1896b029407671ee299eaaa9b">TEST_CASE</a> (&quot;Isolating a mesh leaves hidden meshes pending until shown&quot;, &quot;[visibility][no-window]&quot;)</td></tr>
+<tr class="memdesc:a6b68d1d1896b029407671ee299eaaa9b"><td class="mdescLeft">&#160;</td><td class="mdescRight">通过实际视口入口验证关闭的网格在隔离时跳过裁剪，重新显示后补算。  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">详细描述</h2>
 <div class="textblock"><p>不显示窗口地验证网格更新与属性渲染取消之间的边界，需要可用的 OpenGL 上下文。 </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">函数说明</h2>
+<a id="ac942a79d1789bfcafef35cbd68fb9a6d" name="ac942a79d1789bfcafef35cbd68fb9a6d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac942a79d1789bfcafef35cbd68fb9a6d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;Closing a mesh preserves selection on other meshes&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[visibility][no-window]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>对象树关闭网格后，真实框选回传只带仍可见组件的选中项。 </p>
+
+</div>
+</div>
+<a id="a6b68d1d1896b029407671ee299eaaa9b" name="a6b68d1d1896b029407671ee299eaaa9b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6b68d1d1896b029407671ee299eaaa9b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;Isolating a mesh leaves hidden meshes pending until shown&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[visibility][no-window]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>通过实际视口入口验证关闭的网格在隔离时跳过裁剪，重新显示后补算。 </p>
+
+</div>
+</div>
 <a id="ae8240ac665287c80bc40fb550bd364dc" name="ae8240ac665287c80bc40fb550bd364dc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae8240ac665287c80bc40fb550bd364dc">&#9670;&#160;</a></span>TEST_CASE()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae8240ac665287c80bc40fb550bd364dc">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">

@@ -1,0 +1,350 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.14.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>PreCess: app/render/test/TestMeshSolidHiding.cpp 文件参考</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="ZenithGrid.ico"/></td>
+  <td id="projectalign">
+   <div id="projectname">PreCess
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 制作者 Doxygen 1.14.0 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+$(function() { codefold.init(); });
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+$(function() {
+  initMenu('',true,false,'search.php','搜索',false);
+  $(function() { init_search(); });
+});
+</script>
+<div id="main-nav"></div>
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">载入中...</div>
+<div class="SRStatus" id="Searching">搜索中...</div>
+<div class="SRStatus" id="NoMatches">未找到</div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="nav-path" class="navpath">
+  <ul>
+<li class="navelem"><a href="dir_d422163b96683743ed3963d4aac17747.html">app</a></li><li class="navelem"><a href="dir_364370753f3c0e27b80c476caf69e0e2.html">render</a></li><li class="navelem"><a href="dir_ea7bf32d4afef5a01f2beaa3de806056.html">test</a></li>  </ul>
+</div>
+</div><!-- top -->
+<div id="doc-content">
+<div class="header">
+  <div class="summary">
+<a href="#func-members">函数</a>  </div>
+  <div class="headertitle"><div class="title">TestMeshSolidHiding.cpp 文件参考</div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>体隐藏与隔离：SolidHideFilter 过滤链及 <a class="el" href="classMeshPipelineData.html" title="在创建线程串行修改网格数据，主动计算后向渲染端发布轻量快照。">MeshPipelineData</a> 体显隐管线的回归测试。  
+<a href="#details">更多...</a></p>
+<div class="textblock"><code>#include &quot;<a class="el" href="MakeMeshData_8h_source.html">MakeMeshData.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="MakeMeshDataVtk_8h_source.html">MakeMeshDataVtk.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="MeshPipelineData_8h_source.html">MeshPipelineData.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="SolidHideFilter_8h_source.html">SolidHideFilter.h</a>&quot;</code><br />
+<code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
+<code>#include &lt;vtkCellArray.h&gt;</code><br />
+<code>#include &lt;vtkCellData.h&gt;</code><br />
+<code>#include &lt;vtkDataSet.h&gt;</code><br />
+<code>#include &lt;vtkDoubleArray.h&gt;</code><br />
+<code>#include &lt;vtkIdList.h&gt;</code><br />
+<code>#include &lt;vtkIdTypeArray.h&gt;</code><br />
+<code>#include &lt;vtkNew.h&gt;</code><br />
+<code>#include &lt;vtkPoints.h&gt;</code><br />
+<code>#include &lt;vtkPolyData.h&gt;</code><br />
+<code>#include &lt;vtkSmartPointer.h&gt;</code><br />
+<code>#include &lt;vtkUnstructuredGrid.h&gt;</code><br />
+<code>#include &lt;vtkUnsignedCharArray.h&gt;</code><br />
+<code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;array&gt;</code><br />
+<code>#include &lt;string&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
+</div><div class="textblock"><div class="dynheader">
+TestMeshSolidHiding.cpp 的引用(Include)关系图:</div>
+<div class="dyncontent">
+<div class="center"><img src="TestMeshSolidHiding_8cpp__incl.png" border="0" usemap="#aapp_2render_2test_2TestMeshSolidHiding_8cpp" loading="lazy" alt=""/></div>
+<map name="aapp_2render_2test_2TestMeshSolidHiding_8cpp" id="aapp_2render_2test_2TestMeshSolidHiding_8cpp">
+<area shape="rect" title="体隐藏与隔离：SolidHideFilter 过滤链及 MeshPipelineData 体显隐管线的回归测试。" alt="" coords="2277,5,2462,50"/>
+<area shape="rect" href="MakeMeshData_8h.html" title=" " alt="" coords="161,174,295,201"/>
+<area shape="poly" title=" " alt="" coords="2274,30,1847,35,1250,45,952,54,688,66,484,81,412,90,365,101,334,113,304,130,256,165,252,161,301,125,331,108,363,95,411,85,483,76,688,60,952,49,1250,40,1847,30,2279,29"/>
+<area shape="rect" title=" " alt="" coords="347,435,402,462"/>
+<area shape="poly" title=" " alt="" coords="2273,29,1875,34,1304,43,1005,51,726,63,485,80,303,101,251,105,199,104,103,101,64,106,34,120,23,130,15,145,10,163,8,186,8,273,11,310,21,337,39,361,68,384,88,395,116,405,187,421,334,442,329,444,186,426,114,410,86,400,65,389,36,364,16,340,6,311,3,273,3,186,5,162,10,143,19,127,31,115,63,101,103,96,199,99,251,100,302,95,484,74,725,58,1005,46,1303,37,1874,28,2279,29"/>
+<area shape="rect" title=" " alt="" coords="963,435,1021,462"/>
+<area shape="poly" title=" " alt="" coords="2274,33,1852,56,1567,73,1268,97,981,126,730,161,627,181,544,203,482,226,460,239,446,251,440,261,439,270,446,293,458,316,478,343,500,368,520,384,577,411,627,425,674,431,720,430,816,424,872,425,936,432,950,437,945,437,936,437,872,430,816,429,720,435,674,436,626,430,575,416,517,389,497,372,474,347,454,319,442,295,434,271,435,259,442,248,457,234,480,222,542,198,626,176,730,156,980,121,1268,91,1567,68,1852,50,2279,32"/>
+<area shape="rect" title=" " alt="" coords="1757,435,1819,462"/>
+<area shape="poly" title=" " alt="" coords="2279,40,2161,66,2112,82,2080,100,2054,134,2041,169,2038,205,2040,241,2042,278,2039,315,2026,352,1999,389,1962,416,1918,434,1874,444,1835,449,1835,444,1874,439,1917,429,1959,411,1995,385,2021,350,2034,314,2036,278,2034,242,2033,205,2036,168,2049,132,2077,96,2110,77,2160,61,2274,41"/>
+<area shape="rect" href="MakeMeshDataVtk_8h.html" title=" " alt="" coords="1586,98,1742,126"/>
+<area shape="poly" title=" " alt="" coords="2273,40,1758,102,1757,97,2279,39"/>
+<area shape="rect" href="MeshPipelineData_8h.html" title="GUI 线程持有的网格基础数据、面/体隐藏及裁剪管线。" alt="" coords="1562,258,1713,286"/>
+<area shape="poly" title=" " alt="" coords="2274,33,2199,42,2109,54,2014,73,1922,101,1846,134,1775,175,1666,251,1664,246,1772,171,1844,129,1920,95,2013,68,2108,49,2198,37,2279,32"/>
+<area shape="rect" title=" " alt="" coords="1826,350,1964,378"/>
+<area shape="poly" title=" " alt="" coords="2274,36,2199,46,2118,59,2048,77,2022,88,2003,100,1983,122,1972,144,1967,166,1965,188,1963,238,1958,265,1946,295,1917,341,1914,336,1942,293,1953,264,1958,237,1960,188,1961,165,1967,142,1979,119,2000,96,2019,83,2047,72,2117,54,2198,41,2279,35"/>
+<area shape="rect" title=" " alt="" coords="2109,258,2238,286"/>
+<area shape="poly" title=" " alt="" coords="2279,40,2169,65,2125,81,2098,100,2089,117,2087,136,2090,156,2098,176,2122,214,2151,248,2146,246,2118,217,2093,178,2085,157,2081,136,2084,116,2094,96,2122,76,2167,60,2274,41"/>
+<area shape="rect" title=" " alt="" coords="1838,258,1932,286"/>
+<area shape="poly" title=" " alt="" coords="2274,34,2187,44,2092,56,2008,75,1975,87,1952,100,1925,132,1907,170,1896,209,1889,244,1886,241,1891,208,1902,168,1921,129,1949,96,1973,82,2006,70,2091,51,2186,39,2279,33"/>
+<area shape="rect" href="SolidHideFilter_8h.html" title="类型保真的 vtkUnstructuredGrid 整单元移除过滤器（右键隐藏体功能使用）" alt="" coords="2108,98,2236,126"/>
+<area shape="poly" title=" " alt="" coords="2320,50,2219,94,2217,89,2314,51"/>
+<area shape="rect" title=" " alt="" coords="2260,98,2478,126"/>
+<area shape="poly" title=" " alt="" coords="2371,48,2371,84,2367,81,2368,52"/>
+<area shape="rect" title=" " alt="" coords="2502,98,2615,126"/>
+<area shape="poly" title=" " alt="" coords="2420,48,2517,92,2512,91,2419,53"/>
+<area shape="rect" title=" " alt="" coords="2640,98,2750,126"/>
+<area shape="poly" title=" " alt="" coords="2456,48,2630,94,2625,94,2455,53"/>
+<area shape="rect" title=" " alt="" coords="2774,98,2880,126"/>
+<area shape="poly" title=" " alt="" coords="2463,42,2761,97,2755,97,2462,48"/>
+<area shape="rect" title=" " alt="" coords="2904,98,3037,126"/>
+<area shape="poly" title=" " alt="" coords="2462,38,2892,97,2886,98,2462,43"/>
+<area shape="rect" title=" " alt="" coords="3062,98,3151,126"/>
+<area shape="poly" title=" " alt="" coords="2462,32,2721,54,2882,72,3049,98,3044,98,2882,78,2721,60,2462,38"/>
+<area shape="rect" title=" " alt="" coords="3175,98,3257,126"/>
+<area shape="poly" title=" " alt="" coords="2462,30,2769,49,2962,68,3162,98,3157,98,2962,74,2768,55,2462,35"/>
+<area shape="rect" title=" " alt="" coords="3281,98,3394,126"/>
+<area shape="poly" title=" " alt="" coords="2462,30,2811,51,3036,70,3268,98,3262,98,3035,75,2811,56,2462,36"/>
+<area shape="rect" title=" " alt="" coords="3419,98,3584,126"/>
+<area shape="poly" title=" " alt="" coords="2462,31,2867,53,3132,72,3406,98,3401,98,3131,77,2867,58,2463,36"/>
+<area shape="rect" title=" " alt="" coords="3608,98,3786,126"/>
+<area shape="poly" title=" " alt="" coords="2462,29,2942,51,3263,70,3595,98,3590,98,3263,75,2942,56,2463,35"/>
+<area shape="rect" title=" " alt="" coords="3811,98,3896,126"/>
+<area shape="poly" title=" " alt="" coords="2462,29,3123,51,3505,71,3668,82,3799,98,3794,98,3668,88,3505,76,3123,56,2462,34"/>
+<area shape="rect" href="MeshData_8h.html" title=" " alt="" coords="196,258,295,286"/>
+<area shape="poly" title=" " alt="" coords="232,199,242,243,237,242,230,204"/>
+<area shape="rect" title=" " alt="" coords="735,435,812,462"/>
+<area shape="poly" title=" " alt="" coords="246,284,252,335,262,362,279,385,311,403,359,417,416,428,480,436,612,444,722,448,717,448,611,449,480,441,415,433,357,423,309,408,276,389,257,365,247,336,243,288"/>
+<area shape="rect" title=" " alt="" coords="333,350,456,378"/>
+<area shape="poly" title=" " alt="" coords="267,283,362,341,357,342,266,289"/>
+<area shape="rect" title=" " alt="" coords="94,350,208,378"/>
+<area shape="poly" title=" " alt="" coords="234,284,177,342,173,338,230,288"/>
+<area shape="poly" title=" " alt="" coords="193,281,166,290,134,302,106,319,84,343,75,365,77,375,83,385,99,398,124,409,191,425,266,436,334,445,329,445,265,442,190,431,122,414,97,402,79,388,72,376,70,365,79,341,103,315,132,297,164,285,197,278"/>
+<area shape="rect" href="Core_8h.html" title=" " alt="" coords="839,350,902,378"/>
+<area shape="poly" title=" " alt="" coords="296,278,825,354,822,359,295,283"/>
+<area shape="poly" title=" " alt="" coords="253,284,287,341,306,368,323,384,347,396,377,405,449,418,532,424,622,426,799,426,876,427,936,432,950,437,945,436,936,437,875,432,799,431,622,432,532,430,448,423,376,410,345,401,320,389,302,371,282,344,251,288"/>
+<area shape="rect" title=" " alt="" coords="531,350,605,378"/>
+<area shape="poly" title=" " alt="" coords="293,283,518,347,514,350,292,289"/>
+<area shape="poly" title=" " alt="" coords="858,378,801,427,799,422,853,380"/>
+<area shape="poly" title=" " alt="" coords="840,373,418,443,418,437,837,369"/>
+<area shape="rect" title=" " alt="" coords="835,435,925,462"/>
+<area shape="poly" title=" " alt="" coords="874,377,879,421,875,418,870,381"/>
+<area shape="rect" title=" " alt="" coords="1283,435,1333,462"/>
+<area shape="poly" title=" " alt="" coords="895,376,915,384,967,397,1011,405,1089,412,1168,416,1270,435,1265,434,1167,422,1088,417,1010,411,965,403,914,389,894,381"/>
+<area shape="poly" title=" " alt="" coords="891,376,963,426,958,425,889,381"/>
+<area shape="poly" title=" " alt="" coords="894,376,915,384,990,398,1089,410,1329,428,1568,439,1744,446,1739,446,1568,444,1328,433,1088,416,989,404,914,389,893,381"/>
+<area shape="poly" title=" " alt="" coords="1583,122,1089,175,406,252,311,264,310,259,405,247,1088,170,1588,120"/>
+<area shape="poly" title=" " alt="" coords="1719,124,1773,141,1834,167,1894,202,1921,223,1946,248,1963,270,1971,291,1979,341,1984,365,1984,376,1978,388,1948,416,1911,435,1871,445,1835,449,1834,444,1870,440,1909,429,1945,412,1974,385,1979,375,1979,366,1973,343,1966,292,1958,273,1942,251,1918,227,1891,206,1831,171,1771,146,1719,129"/>
+<area shape="rect" href="MeshActor_8h.html" title=" " alt="" coords="1397,174,1499,201"/>
+<area shape="poly" title=" " alt="" coords="1628,126,1501,171,1500,166,1623,127"/>
+<area shape="rect" title=" " alt="" coords="1616,174,1712,201"/>
+<area shape="poly" title=" " alt="" coords="1666,124,1666,160,1662,156,1662,128"/>
+<area shape="poly" title=" " alt="" coords="1394,189,1177,193,877,201,729,209,599,219,500,234,466,242,446,252,428,269,415,291,400,337,396,334,410,289,424,266,442,247,465,237,499,228,598,214,729,204,877,196,1177,188,1399,188"/>
+<area shape="poly" title=" " alt="" coords="1448,200,1434,249,1420,275,1399,296,1356,315,1300,326,1233,331,1162,333,1022,334,962,337,915,345,909,347,908,341,914,339,961,332,1021,328,1162,328,1233,326,1299,321,1355,310,1396,292,1415,272,1429,247,1444,204"/>
+<area shape="poly" title=" " alt="" coords="1499,191,1627,211,1687,227,1710,236,1727,247,1744,266,1758,287,1776,334,1786,380,1790,421,1785,418,1781,381,1771,336,1753,290,1740,269,1724,251,1708,241,1685,232,1626,216,1499,197"/>
+<area shape="poly" title=" " alt="" coords="1394,190,1171,199,866,211,591,229,501,240,473,246,460,251,454,261,453,270,461,293,472,308,486,321,520,344,514,344,483,326,468,312,456,295,447,271,449,259,457,247,472,241,500,234,591,224,865,206,1171,194,1399,190"/>
+<area shape="poly" title=" " alt="" coords="1479,199,1596,252,1591,251,1478,205"/>
+<area shape="rect" href="AttributeCommon_8h.html" title="属性渲染模式和统一的标量属性查找规则。" alt="" coords="926,342,1106,387"/>
+<area shape="poly" title=" " alt="" coords="1453,200,1460,247,1456,273,1443,296,1418,313,1382,325,1339,332,1291,336,1197,339,1124,345,1121,345,1120,340,1124,339,1196,334,1291,330,1338,326,1381,319,1416,308,1439,292,1451,271,1455,247,1450,204"/>
+<area shape="poly" title=" " alt="" coords="1499,192,1646,215,1719,230,1771,247,1820,285,1874,340,1869,339,1816,289,1768,252,1718,235,1645,220,1499,198"/>
+<area shape="rect" href="IAttributeRenderStrategy_8h.html" title=" " alt="" coords="1180,342,1364,387"/>
+<area shape="poly" title=" " alt="" coords="1462,199,1479,219,1494,243,1502,270,1500,283,1494,296,1476,310,1449,323,1379,345,1378,339,1447,318,1474,306,1490,292,1495,282,1496,270,1490,245,1475,222,1460,204"/>
+<area shape="rect" title=" " alt="" coords="471,258,558,286"/>
+<area shape="poly" title=" " alt="" coords="1395,191,983,212,745,229,646,240,571,252,559,255,558,250,570,247,645,234,744,224,983,206,1400,190"/>
+<area shape="rect" title=" " alt="" coords="583,258,814,286"/>
+<area shape="poly" title=" " alt="" coords="1394,193,1151,216,827,252,789,257,788,252,826,247,1151,211,1399,192"/>
+<area shape="poly" title=" " alt="" coords="1499,192,2096,261,2091,262,1499,197"/>
+<area shape="rect" title=" " alt="" coords="839,249,1046,294"/>
+<area shape="poly" title=" " alt="" coords="1394,197,1062,251,1061,246,1400,196"/>
+<area shape="rect" title=" " alt="" coords="1070,258,1212,286"/>
+<area shape="poly" title=" " alt="" coords="1401,201,1206,256,1205,251,1396,202"/>
+<area shape="poly" title=" " alt="" coords="1499,192,1645,212,1821,247,1836,253,1831,253,1819,252,1644,218,1499,197"/>
+<area shape="rect" title=" " alt="" coords="1236,258,1385,286"/>
+<area shape="poly" title=" " alt="" coords="1428,201,1347,252,1345,247,1423,203"/>
+<area shape="poly" title=" " alt="" coords="1558,280,1397,297,1270,299,1104,298,1020,301,943,309,877,323,850,332,828,344,811,360,798,379,781,421,778,417,793,377,807,356,825,340,848,327,876,317,942,303,1020,296,1104,293,1270,293,1397,291,1564,279"/>
+<area shape="poly" title=" " alt="" coords="1558,280,1398,297,1225,307,1091,312,957,321,787,345,702,365,618,389,418,439,417,434,617,384,701,359,786,339,957,316,1091,307,1225,302,1397,291,1564,280"/>
+<area shape="poly" title=" " alt="" coords="1558,282,1442,297,1292,305,1175,306,1060,314,993,326,915,345,909,347,908,341,914,339,992,320,1059,309,1175,301,1292,300,1441,291,1564,281"/>
+<area shape="poly" title=" " alt="" coords="1578,286,1503,311,1465,326,1428,344,1335,427,1332,422,1425,340,1462,321,1501,306,1573,287"/>
+<area shape="poly" title=" " alt="" coords="1564,283,1324,318,1169,344,1154,354,1144,365,1134,376,1119,389,1077,413,1036,432,1035,427,1075,408,1116,384,1130,373,1140,361,1150,350,1167,340,1323,313,1559,283"/>
+<area shape="poly" title=" " alt="" coords="1654,283,1714,340,1747,381,1774,423,1769,420,1743,385,1710,344,1652,288"/>
+<area shape="poly" title=" " alt="" coords="1559,280,1398,297,1194,309,1036,314,878,323,676,345,621,354,620,349,676,339,878,318,1036,309,1194,303,1397,291,1564,280"/>
+<area shape="poly" title=" " alt="" coords="1564,284,1492,297,1308,319,1124,345,1121,345,1120,340,1124,339,1307,314,1492,291,1559,285"/>
+<area shape="rect" title=" " alt="" coords="1439,350,1505,378"/>
+<area shape="poly" title=" " alt="" coords="1616,285,1510,345,1508,340,1611,287"/>
+<area shape="rect" title=" " alt="" coords="1528,350,1592,378"/>
+<area shape="poly" title=" " alt="" coords="1629,285,1582,341,1579,336,1624,287"/>
+<area shape="poly" title=" " alt="" coords="1675,283,1846,345,1841,345,1674,289"/>
+<area shape="rect" title=" " alt="" coords="1615,350,1700,378"/>
+<area shape="poly" title=" " alt="" coords="1642,284,1653,337,1649,334,1639,288"/>
+<area shape="poly" title=" " alt="" coords="1012,385,1002,421,998,417,1008,389"/>
+<area shape="poly" title=" " alt="" coords="1283,385,1298,422,1294,419,1280,389"/>
+<area shape="poly" title=" " alt="" coords="1200,387,1036,437,1035,432,1195,388"/>
+<area shape="rect" title=" " alt="" coords="1213,435,1259,462"/>
+<area shape="poly" title=" " alt="" coords="1265,386,1249,422,1246,418,1260,389"/>
+<area shape="poly" title=" " alt="" coords="2174,124,2175,244,2171,240,2170,128"/>
+<area shape="rect" title=" " alt="" coords="2209,174,2439,201"/>
+<area shape="poly" title=" " alt="" coords="2200,124,2286,167,2281,166,2199,129"/>
+</map>
+</div>
+</div><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+函数</h2></td></tr>
+<tr class="memitem:ae78632314530d1bb8b5265f8cb4767d6" id="r_ae78632314530d1bb8b5265f8cb4767d6"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae78632314530d1bb8b5265f8cb4767d6">TEST_CASE</a> (&quot;SolidHideFilter preserves typed attributes and polyhedron topology across restore&quot;)</td></tr>
+<tr class="memdesc:ae78632314530d1bb8b5265f8cb4767d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">体过滤保留原始身份、属性类型及多面体面流，并支持同一过滤器隐藏后恢复。  <br /></td></tr>
+<tr class="memitem:a2f95fb77127acda63c2569133b4eb12c" id="r_a2f95fb77127acda63c2569133b4eb12c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2f95fb77127acda63c2569133b4eb12c">TEST_CASE</a> (&quot;MeshPipelineData solid visibility preserves snapshots and reuses unchanged internal edges&quot;)</td></tr>
+<tr class="memdesc:a2f95fb77127acda63c2569133b4eb12c"><td class="mdescLeft">&#160;</td><td class="mdescRight">体显隐仅改变体输出，内部线框在隐藏集合不变时复用，旧快照保持可读。  <br /></td></tr>
+<tr class="memitem:a17aedf2f84fba35ee3b6cbedc2f2d3c6" id="r_a17aedf2f84fba35ee3b6cbedc2f2d3c6"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a17aedf2f84fba35ee3b6cbedc2f2d3c6">TEST_CASE</a> (&quot;MeshPipelineData keeps original solid <a class="el" href="TestComponentModel_8cpp.html#a5b425756f8f086f69cb81301d88866ca">ids</a> after clipping&quot;)</td></tr>
+<tr class="memdesc:a17aedf2f84fba35ee3b6cbedc2f2d3c6"><td class="mdescLeft">&#160;</td><td class="mdescRight">裁剪只剔除体，不得压缩幸存体的原始 ID（拾取与隐藏共用该 ID 空间）。  <br /></td></tr>
+<tr class="memitem:a8c52eee35e8291265b1f72e2b5935986" id="r_a8c52eee35e8291265b1f72e2b5935986"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8c52eee35e8291265b1f72e2b5935986">TEST_CASE</a> (&quot;MeshPipelineData maps hidden solid <a class="el" href="TestComponentModel_8cpp.html#a5b425756f8f086f69cb81301d88866ca">ids</a> onto filtered range output&quot;)</td></tr>
+<tr class="memdesc:a8c52eee35e8291265b1f72e2b5935986"><td class="mdescLeft">&#160;</td><td class="mdescRight">体范围筛选会压缩单元下标，人工隐藏仍须按原始体 ID 生效，并与裁剪组合。  <br /></td></tr>
+<tr class="memitem:aa7115fdf8709a8433bf2dc23ee064671" id="r_aa7115fdf8709a8433bf2dc23ee064671"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7115fdf8709a8433bf2dc23ee064671">TEST_CASE</a> (&quot;SolidHideFilter passes through empty grids with points intact&quot;)</td></tr>
+<tr class="memdesc:aa7115fdf8709a8433bf2dc23ee064671"><td class="mdescLeft">&#160;</td><td class="mdescRight">零单元输入按透传统一处理：保留点集，不再走独立的提前返回分支。  <br /></td></tr>
+</table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">详细描述</h2>
+<div class="textblock"><p>体隐藏与隔离：SolidHideFilter 过滤链及 <a class="el" href="classMeshPipelineData.html" title="在创建线程串行修改网格数据，主动计算后向渲染端发布轻量快照。">MeshPipelineData</a> 体显隐管线的回归测试。 </p>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">函数说明</h2>
+<a id="a17aedf2f84fba35ee3b6cbedc2f2d3c6" name="a17aedf2f84fba35ee3b6cbedc2f2d3c6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a17aedf2f84fba35ee3b6cbedc2f2d3c6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;MeshPipelineData keeps original solid <a class="el" href="TestComponentModel_8cpp.html#a5b425756f8f086f69cb81301d88866ca">ids</a> after clipping&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>裁剪只剔除体，不得压缩幸存体的原始 ID（拾取与隐藏共用该 ID 空间）。 </p>
+
+</div>
+</div>
+<a id="a8c52eee35e8291265b1f72e2b5935986" name="a8c52eee35e8291265b1f72e2b5935986"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8c52eee35e8291265b1f72e2b5935986">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;MeshPipelineData maps hidden solid <a class="el" href="TestComponentModel_8cpp.html#a5b425756f8f086f69cb81301d88866ca">ids</a> onto filtered range output&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>体范围筛选会压缩单元下标，人工隐藏仍须按原始体 ID 生效，并与裁剪组合。 </p>
+
+</div>
+</div>
+<a id="a2f95fb77127acda63c2569133b4eb12c" name="a2f95fb77127acda63c2569133b4eb12c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2f95fb77127acda63c2569133b4eb12c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;MeshPipelineData solid visibility preserves snapshots and reuses unchanged internal edges&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>体显隐仅改变体输出，内部线框在隐藏集合不变时复用，旧快照保持可读。 </p>
+
+</div>
+</div>
+<a id="aa7115fdf8709a8433bf2dc23ee064671" name="aa7115fdf8709a8433bf2dc23ee064671"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa7115fdf8709a8433bf2dc23ee064671">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;SolidHideFilter passes through empty grids with points intact&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>零单元输入按透传统一处理：保留点集，不再走独立的提前返回分支。 </p>
+
+</div>
+</div>
+<a id="ae78632314530d1bb8b5265f8cb4767d6" name="ae78632314530d1bb8b5265f8cb4767d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae78632314530d1bb8b5265f8cb4767d6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;SolidHideFilter preserves typed attributes and polyhedron topology across restore&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>体过滤保留原始身份、属性类型及多面体面流，并支持同一过滤器隐藏后恢复。 </p>
+
+</div>
+</div>
+</div><!-- contents -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+制作者&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.14.0
+</small></address>
+</div><!-- doc-content -->
+</body>
+</html>
