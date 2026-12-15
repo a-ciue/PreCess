@@ -32,6 +32,7 @@ public:
     void refreshHighlight();
     SelectionVtk get() const;
 
+    //! @brief 设置组件框选是否穿透，不影响单选。
     void setPenetrating(bool enabled);
 
 private:
