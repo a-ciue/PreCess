@@ -91,15 +91,9 @@ RowLayout {
             }
         }
         text: qsTr("穿透框选")
-        visible: App.selection.selectMode === "Vertex"
-            || App.selection.selectMode === "Edge"
-            || App.selection.selectMode === "Face"
-            || App.selection.selectMode === "Solid"
-            || App.selection.selectMode === "GeometryVertex"
-            || App.selection.selectMode === "GeometryEdge"
-            || App.selection.selectMode === "GeometryFace"
-            || App.selection.selectMode === "GeometrySolid"
-            || App.selection.selectMode === "Component"
+        // 所有有效选择模式均支持穿透；复用 ComboBox 的模式定义，避免两处各存一份名单。
+        visible: App.selection.selectMode !== "None"
+            && selectModeComboBox.indexOfValue(App.selection.selectMode) >= 0
         checked: App.selection.penetrating
         onToggled: App.selection.penetrating = checked
         ToolTip.visible: hovered
