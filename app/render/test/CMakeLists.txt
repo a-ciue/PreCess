@@ -107,6 +107,13 @@ precess_test_link_libraries(TestGeometrySolidBoxSelection vtkPart TestDeps spdlo
 )
 vtk_module_autoinit(TARGETS TestGeometrySolidBoxSelection MODULES VTK::RenderingCore VTK::RenderingUI VTK::RenderingOpenGL2)
 
+# TestComponentPenetratingSelection（回归：组件穿透框选命中前后层并遵守可见性）
+precess_add_test(TestComponentPenetratingSelection TestComponentPenetratingSelection.cpp)
+precess_test_link_libraries(TestComponentPenetratingSelection vtkPart TestDeps spdlog::spdlog
+    VTK::RenderingCore VTK::RenderingUI VTK::RenderingOpenGL2
+)
+vtk_module_autoinit(TARGETS TestComponentPenetratingSelection MODULES VTK::RenderingCore VTK::RenderingUI VTK::RenderingOpenGL2)
+
 # TestPenetratingSelection（回归：穿透框选经过真实数据路径的命中与编号还原）
 precess_add_test(TestPenetratingSelection TestPenetratingSelection.cpp)
 precess_test_link_libraries(TestPenetratingSelection vtkPart TestDeps spdlog::spdlog

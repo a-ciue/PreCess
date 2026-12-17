@@ -48,12 +48,13 @@ void SelectManager::selectArea(int xmin, int ymin, int xmax, int ymax, SelectOp 
         geom_->selectArea(xmin, ymin, xmax, ymax, op);
 }
 
+// TODO: 将渲染侧穿透配置收拢到 SelectManager，框选时按参数传递，
+// 避免网格、几何和组件选择器分别保存并同步同一配置。
 void SelectManager::setPenetrating(bool enabled)
 {
-    if (mesh_)
-        mesh_->setPenetrating(enabled);
-    if (geom_)
-        geom_->setPenetrating(enabled);
+    mesh_->setPenetrating(enabled);
+    geom_->setPenetrating(enabled);
+    component_selector_->setPenetrating(enabled);
 }
 
 void SelectManager::setSelectMode(const std::string& select_mode)

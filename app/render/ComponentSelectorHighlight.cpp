@@ -146,8 +146,14 @@ void ComponentSelectorHighlight::selectArea(int xmin, int ymin, int xmax, int ym
     if (targets.empty())
         return;
 
-    auto hits = area_pick::executeAreaPicks(renderer_, targets,
-        xmin, ymin, xmax, ymax, vtkDataObject::FIELD_ASSOCIATION_CELLS);
+    // TODO: 组件框选仅需判断是否命中。评估大模型下收集全部命中单元 ID
+    // 的开销，必要时支持组件首次精确命中后提前结束求交。
+    // 底层 executePenetratingAreaPicks 已处理空视锥（返回空集合），此处无需重复判断。
+    auto hits = penetrating_
+        ? area_pick::executePenetratingAreaPicks(targets,
+            area_pick::buildSelectionFrustum(renderer_, xmin, ymin, xmax, ymax))
+        : area_pick::executeAreaPicks(renderer_, targets,
+            xmin, ymin, xmax, ymax, vtkDataObject::FIELD_ASSOCIATION_CELLS);
 
     std::set<Index> hit_components;
     for (const auto& [prop, ids] : hits) {
@@ -178,6 +184,11 @@ void ComponentSelectorHighlight::selectArea(int xmin, int ymin, int xmax, int ym
     }
 
     updateHighlight();
+}
+
+void ComponentSelectorHighlight::setPenetrating(bool enabled)
+{
+    penetrating_ = enabled;
 }
 
 void ComponentSelectorHighlight::updateHighlight()

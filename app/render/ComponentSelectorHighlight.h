@@ -32,6 +32,9 @@ public:
     void refreshHighlight();
     SelectionVtk get() const;
 
+    //! @brief 设置组件框选是否穿透，不影响单选。
+    void setPenetrating(bool enabled);
+
 private:
     void updateHighlight();
 
@@ -45,6 +48,7 @@ private:
     vtkSmartPointer<vtkCompositePolyDataMapper> highlight_mapper_;
     vtkSmartPointer<vtkPartitionedDataSet> highlight_data_;
     vtkSmartPointer<vtkHardwarePicker> component_picker_;
+    bool penetrating_ { false };
 };
 
 #endif
