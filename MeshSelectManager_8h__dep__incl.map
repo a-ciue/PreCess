@@ -1,20 +1,22 @@
 <map id="app/render/MeshSelectManager.h" name="app/render/MeshSelectManager.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="309,5,547,33"/>
-<area shape="rect" id="Node000002" href="$MeshSelectManager_8cpp.html" title=" " alt="" coords="68,90,321,117"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="374,40,233,91,231,86,379,37"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="438,5,676,33"/>
+<area shape="rect" id="Node000002" href="$MeshSelectManager_8cpp.html" title=" " alt="" coords="197,90,450,117"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="503,39,362,91,360,86,508,38"/>
 <area shape="rect" id="Node000003" href="$SelectManager_8cpp.html" title=" " alt="" coords="5,182,224,210"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="413,45,380,89,358,110,335,128,299,147,262,163,189,184,188,179,260,158,297,142,332,123,355,106,376,85,409,48"/>
-<area shape="rect" id="Node000004" href="$SelectManager_8h.html" title=" " alt="" coords="396,90,599,117"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="450,43,489,90,484,89,448,48"/>
-<area shape="rect" id="Node000009" href="$TestPenetratingSelection_8cpp.html" title=" " alt="" coords="623,81,848,126"/>
-<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="492,35,657,80,651,81,492,40"/>
-<area shape="poly" id="edge7_Node000004_Node000003" title=" " alt="" coords="427,124,171,184,170,179,426,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="540,44,501,94,464,128,358,152,187,184,186,179,356,147,461,123,497,90,535,47"/>
+<area shape="rect" id="Node000004" href="$SelectManager_8h.html" title=" " alt="" coords="525,90,728,117"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="579,43,618,90,613,89,577,48"/>
+<area shape="rect" id="Node000010" href="$TestPenetratingSelection_8cpp.html" title=" " alt="" coords="752,81,978,126"/>
+<area shape="poly" id="edge10_Node000001_Node000010" title=" " alt="" coords="621,35,786,80,781,81,621,40"/>
+<area shape="poly" id="edge7_Node000004_Node000003" title=" " alt="" coords="538,123,190,184,189,179,537,118"/>
 <area shape="rect" id="Node000005" href="$InteractionService_8cpp.html" title="通用视口交互服务实现：拾取解析、标注绘制、事件路由" alt="" coords="248,182,488,210"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="469,125,388,184,386,179,464,127"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="577,122,406,184,405,179,572,123"/>
 <area shape="rect" id="Node000006" href="$QRenderWindow_8cpp.html" title=" " alt="" coords="512,182,741,210"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="529,124,610,182,605,181,527,129"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="628,131,629,183,624,180,625,134"/>
 <area shape="rect" id="Node000007" href="$QRenderWindowStyle_8cpp.html" title=" " alt="" coords="765,174,968,218"/>
-<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="566,119,780,173,775,173,565,124"/>
-<area shape="rect" id="Node000008" href="$TestInteractionService_8cpp.html" title="通用视口交互服务的独立测试：拾取转发、标注拉取、结果回调与生命周期" alt="" coords="992,174,1213,218"/>
-<area shape="poly" id="edge8_Node000004_Node000008" title=" " alt="" coords="580,118,612,123,796,147,980,171,995,176,990,175,979,176,795,153,611,128,580,123"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="676,120,811,173,806,173,675,126"/>
+<area shape="rect" id="Node000008" href="$TestComponentPenetratingSelection_8cpp.html" title=" " alt="" coords="992,174,1218,218"/>
+<area shape="poly" id="edge8_Node000004_Node000008" title=" " alt="" coords="711,118,995,173,989,174,710,123"/>
+<area shape="rect" id="Node000009" href="$TestInteractionService_8cpp.html" title="通用视口交互服务的独立测试：拾取转发、标注拉取、结果回调与生命周期" alt="" coords="1242,174,1462,218"/>
+<area shape="poly" id="edge9_Node000004_Node000009" title=" " alt="" coords="708,118,742,123,879,139,986,147,1093,155,1231,171,1244,175,1239,175,1230,176,1093,161,986,153,878,145,741,128,708,123"/>
 </map>

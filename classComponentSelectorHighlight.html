@@ -209,6 +209,8 @@ Public 成员函数</h2></td></tr>
 <tr class="memitem:a59eb6bf00a105daeca151b58b0d6afb1" id="r_a59eb6bf00a105daeca151b58b0d6afb1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a59eb6bf00a105daeca151b58b0d6afb1">clear</a> ()</td></tr>
 <tr class="memitem:a204a429ad6fad3f02f636aecf847d163" id="r_a204a429ad6fad3f02f636aecf847d163"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a204a429ad6fad3f02f636aecf847d163">refreshHighlight</a> ()</td></tr>
 <tr class="memitem:a4156638948bd102e0bc8589755081af7" id="r_a4156638948bd102e0bc8589755081af7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="ComponentSelectorHighlight_8h.html#a4ed5d94ee6c8a2c1894e4b4193672691">SelectionVtk</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4156638948bd102e0bc8589755081af7">get</a> () const</td></tr>
+<tr class="memitem:a49a3d109eb610383a041e4d29ecb8f78" id="r_a49a3d109eb610383a041e4d29ecb8f78"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a49a3d109eb610383a041e4d29ecb8f78">setPenetrating</a> (bool enabled)</td></tr>
+<tr class="memdesc:a49a3d109eb610383a041e4d29ecb8f78"><td class="mdescLeft">&#160;</td><td class="mdescRight">设置组件框选是否穿透，不影响单选。  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 静态 Public 成员函数</h2></td></tr>
@@ -228,6 +230,7 @@ Private 属性</h2></td></tr>
 <tr class="memitem:af52698555b81c5a5e1bd0cc68aaf86b3" id="r_af52698555b81c5a5e1bd0cc68aaf86b3"><td class="memItemLeft" align="right" valign="top">vtkSmartPointer&lt; vtkCompositePolyDataMapper &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af52698555b81c5a5e1bd0cc68aaf86b3">highlight_mapper_</a></td></tr>
 <tr class="memitem:a039748fb0c71c54983c3ae02a35a6060" id="r_a039748fb0c71c54983c3ae02a35a6060"><td class="memItemLeft" align="right" valign="top">vtkSmartPointer&lt; vtkPartitionedDataSet &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a039748fb0c71c54983c3ae02a35a6060">highlight_data_</a></td></tr>
 <tr class="memitem:a93351a217ba3b80242baf278db7562aa" id="r_a93351a217ba3b80242baf278db7562aa"><td class="memItemLeft" align="right" valign="top">vtkSmartPointer&lt; vtkHardwarePicker &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93351a217ba3b80242baf278db7562aa">component_picker_</a></td></tr>
+<tr class="memitem:af5a4325bd62b53302256087ad1aef803" id="r_af5a4325bd62b53302256087ad1aef803"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af5a4325bd62b53302256087ad1aef803">penetrating_</a> { false }</td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">构造及析构函数说明</h2>
 <a id="aa035a8f86b5e3645df539d5b74c571a6" name="aa035a8f86b5e3645df539d5b74c571a6"></a>
@@ -367,6 +370,25 @@ Private 属性</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a49a3d109eb610383a041e4d29ecb8f78" name="a49a3d109eb610383a041e4d29ecb8f78"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a49a3d109eb610383a041e4d29ecb8f78">&#9670;&#160;</a></span>setPenetrating()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ComponentSelectorHighlight::setPenetrating </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>enabled</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>设置组件框选是否穿透，不影响单选。 </p>
 
 </div>
 </div>
@@ -546,6 +568,28 @@ Private 属性</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="classMeshActorManagerSelectOp.html">MeshActorManagerSelectOp</a>&amp; ComponentSelectorHighlight::mesh_op_</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af5a4325bd62b53302256087ad1aef803" name="af5a4325bd62b53302256087ad1aef803"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af5a4325bd62b53302256087ad1aef803">&#9670;&#160;</a></span>penetrating_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool ComponentSelectorHighlight::penetrating_ { false }</td>
         </tr>
       </table>
   </td>
